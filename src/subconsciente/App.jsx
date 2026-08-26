@@ -457,9 +457,15 @@ export default function App() {
           setRems(parsed);
         } catch {}
       }
-      setAppState((localProfile || localReleases.length) ? "dashboard" : "welcome");
+      // Con datos locales arrancamos al instante. Sin ellos NO decidimos aún:
+      // Safari/ITP borra el localStorage del iframe y, si decidiéramos aquí,
+      // saldría el onboarding (test) en cada entrada aunque el servidor tenga
+      // el perfil. Seguimos en "loading" hasta resolver el bridge.
+      const hasLocal = !!(localProfile || localReleases.length);
+      if (hasLocal) setAppState("dashboard");
 
       const ok = await bridge.handshake();
+      let hasRemote = false;
       if (ok) {
         bridge.metric("open");
         try {
@@ -476,9 +482,12 @@ export default function App() {
             apply("releases", "nrm-releases", setReleases, []);
             apply("history", "nrm-history", setHistory, {});
             apply("reminders", "nrm-reminders", setRems, null);
+            hasRemote = !!((remote.profile && remote.profile.value) ||
+              (remote.releases && Array.isArray(remote.releases.value) && remote.releases.value.length));
           }
         } catch {}
       }
+      if (!hasLocal) setAppState(hasRemote ? "dashboard" : "welcome");
       __hydrating = false;
       flushPush();
     })();

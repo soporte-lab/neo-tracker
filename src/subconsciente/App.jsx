@@ -132,6 +132,10 @@ const getLocalTs = (k) => {
 
 const localDateKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/* Clave de día LOCAL de un ISO string (createdAt/closedAt van en UTC; comparar
+   su `.slice(0,10)` con localDateKey() fallaba de tarde en América o de noche
+   en España: la liberación "no existía" el día que se creó). */
+const isoToDateKey = (iso, fallback) => (iso ? localDateKey(new Date(iso)) : fallback);
 
 /* ───────────────── LANG ───────────────── */
 const detectLang = () => {
@@ -457,15 +461,28 @@ export default function App() {
           setRems(parsed);
         } catch {}
       }
+      // Pantalla de arranque según perfil + liberaciones. Si hizo el test pero
+      // aún no creó ninguna liberación, vuelve al mapa de memorias (antes ese
+      // resultado se perdía al cerrar: `detected` solo vivía en estado).
+      const enter = (p, rels) => {
+        if (!p && !rels.length) { setAppState("welcome"); return; }
+        if (p && !rels.length) {
+          const roots = ROOTS[lang] || ROOTS.es;
+          const det = (p.detectedRoots || []).map(id => roots.find(r => r.id === id)).filter(Boolean);
+          if (det.length) { setDetected(det); setAppState("result"); return; }
+        }
+        setAppState("dashboard");
+      };
+
       // Con datos locales arrancamos al instante. Sin ellos NO decidimos aún:
       // Safari/ITP borra el localStorage del iframe y, si decidiéramos aquí,
       // saldría el onboarding (test) en cada entrada aunque el servidor tenga
       // el perfil. Seguimos en "loading" hasta resolver el bridge.
       const hasLocal = !!(localProfile || localReleases.length);
-      if (hasLocal) setAppState("dashboard");
+      if (hasLocal) enter(localProfile, localReleases);
 
       const ok = await bridge.handshake();
-      let hasRemote = false;
+      let remProfile = null, remReleases = [];
       if (ok) {
         bridge.metric("open");
         try {
@@ -473,21 +490,22 @@ export default function App() {
           if (remote) {
             const apply = (short, localKey, setter, fallback) => {
               const r = remote[short];
-              if (r && r.ts > getLocalTs(localKey)) {
-                setter(r.value ?? fallback);
-                try { localStorage.setItem(localKey, JSON.stringify(r.value ?? fallback)); localStorage.setItem(localKey + "-ts", String(r.ts)); } catch {}
-              }
+              if (!(r && r.ts > getLocalTs(localKey))) return false;
+              setter(r.value ?? fallback);
+              try { localStorage.setItem(localKey, JSON.stringify(r.value ?? fallback)); localStorage.setItem(localKey + "-ts", String(r.ts)); } catch {}
+              return true;
             };
-            apply("profile", "nrm-profile", setProfile, null);
-            apply("releases", "nrm-releases", setReleases, []);
+            if (apply("profile", "nrm-profile", setProfile, null)) remProfile = remote.profile.value ?? null;
+            if (apply("releases", "nrm-releases", setReleases, [])) remReleases = remote.releases.value ?? [];
             apply("history", "nrm-history", setHistory, {});
             apply("reminders", "nrm-reminders", setRems, null);
-            hasRemote = !!((remote.profile && remote.profile.value) ||
-              (remote.releases && Array.isArray(remote.releases.value) && remote.releases.value.length));
           }
         } catch {}
       }
-      if (!hasLocal) setAppState(hasRemote ? "dashboard" : "welcome");
+      if (!hasLocal) enter(remProfile, remReleases);
+      // Con datos locales ya estamos dentro. Si el servidor trae liberaciones
+      // (otro dispositivo) y estábamos en el mapa de memorias, al dashboard.
+      else if (remReleases.length) setAppState(s => (s === "result" ? "dashboard" : s));
       __hydrating = false;
       flushPush();
     })();
@@ -502,7 +520,7 @@ export default function App() {
   /* ── Racha ── */
   const active = releases.filter(r => r.status === "active");
   const dayComplete = (dateKey, rels = active) => {
-    const existing = rels.filter(r => (r.createdAt || "").slice(0, 10) <= dateKey);
+    const existing = rels.filter(r => isoToDateKey(r.createdAt, "") <= dateKey);
     if (!existing.length) return false; // ningún release existía ese día → no cuenta
     const day = history[dateKey] || {};
     return existing.every(r => {
@@ -978,11 +996,13 @@ function Paper({ text, label, C }) {
 }
 
 
-function RemindersCard({ t, C, oswald, rems, onChange }) {
-  const Row = ({ slot, label }) => {
-    const r = rems[slot] || { time: slot === "am" ? "08:00" : "21:00", enabled: true };
-    const set = (patch) => onChange({ ...rems, [slot]: { ...r, ...patch } });
-    return (
+/* Fuera de RemindersCard a propósito: definido dentro, React lo trataba como
+   un componente nuevo en cada render y remontaba el <input type="time">
+   (en iOS el selector se cerraba al primer cambio; en Chrome perdía el foco). */
+function ReminderRow({ slot, label, rems, onChange }) {
+  const r = rems[slot] || { time: slot === "am" ? "08:00" : "21:00", enabled: true };
+  const set = (patch) => onChange({ ...rems, [slot]: { ...r, ...patch } });
+  return (
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: `1px solid ${C.border}` }}>
         <div style={{ flex: 1, fontSize: 13, color: r.enabled ? C.text : C.textGhost, fontWeight: 500 }}>{label}</div>
         <input
@@ -1011,8 +1031,10 @@ function RemindersCard({ t, C, oswald, rems, onChange }) {
           }} />
         </button>
       </div>
-    );
-  };
+  );
+}
+
+function RemindersCard({ t, C, oswald, rems, onChange }) {
   return (
     <div style={{
       background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16,
@@ -1022,8 +1044,8 @@ function RemindersCard({ t, C, oswald, rems, onChange }) {
         {t.rem_title}
       </div>
       <div style={{ fontSize: 11, color: C.textMuted, lineHeight: 1.5, margin: "4px 0 8px" }}>{t.rem_hint}</div>
-      <Row slot="am" label={t.rem_am} />
-      <Row slot="pm" label={t.rem_pm} />
+      <ReminderRow slot="am" label={t.rem_am} rems={rems} onChange={onChange} />
+      <ReminderRow slot="pm" label={t.rem_pm} rems={rems} onChange={onChange} />
     </div>
   );
 }
@@ -1286,8 +1308,8 @@ function ProgressView({ t, C, oswald, Card, releases, history, streak, dayComple
     let best = 0, cur = 0, prev = null;
     keys.forEach(k => {
       const existing = releases
-        .filter(r => r.status !== "closed" || (r.closedAt || "9999") >= k)
-        .filter(r => (r.createdAt || "").slice(0, 10) <= k);
+        .filter(r => r.status !== "closed" || isoToDateKey(r.closedAt, "9999") >= k)
+        .filter(r => isoToDateKey(r.createdAt, "") <= k);
       const ok = existing.length && existing.every(r => {
         const e = (history[k] || {})[r.id] || {};
         if (r.tool === "glass") return e.am && e.pm;
@@ -1397,81 +1419,85 @@ function MethodView({ t, C, oswald, Card }) {
     )
   };
 
-  const Rule = ({ children }) => (
+  return (
+    <div style={{ animation: "fadeIn 0.25s" }}>
+      <h2 style={{ fontFamily: oswald, fontSize: 20, fontWeight: 600, margin: "0 0 16px", textTransform: "uppercase", letterSpacing: "0.02em" }}>{t.method_title}</h2>
+
+      <MethodSection isOpen={open === "glass"} onToggle={() => setOpen(open === "glass" ? null : "glass")} oswald={oswald}
+        title={t.method_glass_title} icon={SIcon.glass} grad="linear-gradient(135deg,#0f6e56,#5DCAA5)">
+        {t.method_glass_rules.map((r, i) => <MethodRule key={i}>{r}</MethodRule>)}
+      </MethodSection>
+
+      <MethodSection isOpen={open === "mantra"} onToggle={() => setOpen(open === "mantra" ? null : "mantra")} oswald={oswald}
+        title={t.method_mantra_title} icon={SIcon.mantra} grad="linear-gradient(135deg,#534ab7,#8f87e8)">
+        {t.method_mantra_rules.map((r, i) => <MethodRule key={i}>{r}</MethodRule>)}
+      </MethodSection>
+
+      <MethodSection isOpen={open === "adn"} onToggle={() => setOpen(open === "adn" ? null : "adn")} oswald={oswald}
+        title={t.method_adn_title} icon={SIcon.adn} grad="linear-gradient(135deg,#b7791f,#e2b25e)">
+        <div style={{ fontSize: 12.5, lineHeight: 1.65, color: C.textDim }}>{t.method_adn_body}</div>
+      </MethodSection>
+
+      <MethodSection isOpen={open === "resist"} onToggle={() => setOpen(open === "resist" ? null : "resist")} oswald={oswald}
+        title={t.method_resist_title} icon={SIcon.resist} grad="linear-gradient(135deg,#993c1d,#d4795a)">
+        <div style={{ fontSize: 12.5, lineHeight: 1.65, color: C.textDim }}>{t.method_resist_body}</div>
+      </MethodSection>
+
+      <div style={{ fontSize: 10.5, color: C.textGhost, lineHeight: 1.55, textAlign: "center", padding: "4px 10px 20px" }}>
+        {t.disclaimer}
+      </div>
+    </div>
+  );
+}
+
+/* Fuera de MethodView a propósito (mismo motivo que ReminderRow): definidos
+   dentro se remontaban al abrir/cerrar y la transición de grid-template-rows
+   y el giro del chevron nunca llegaban a animarse. */
+function MethodRule({ children }) {
+  return (
     <div style={{ display: "flex", gap: 8, marginBottom: 8, fontSize: 12.5, lineHeight: 1.55, color: C.textDim }}>
       <span style={{ color: C.brand2, flexShrink: 0, marginTop: 1 }}>●</span>
       <span>{children}</span>
     </div>
   );
+}
 
-  const Section = ({ id, title, icon, grad, children }) => {
-    const isOpen = open === id;
-    return (
-      <div style={{
-        background: C.surface, border: `1px solid ${isOpen ? C.mind.border : C.border}`,
-        borderRadius: 16, marginBottom: 12, overflow: "hidden",
-        boxShadow: isOpen ? "0 6px 20px rgba(83,74,183,0.10)" : "0 4px 16px rgba(26,34,64,0.05)",
-        transition: "box-shadow 0.25s, border-color 0.25s"
-      }}>
-        <button onClick={() => { haptic(8); setOpen(isOpen ? null : id); }} style={{
-          width: "100%", display: "flex", alignItems: "center", gap: 12,
-          padding: "14px 16px", border: "none", background: "transparent",
-          cursor: "pointer", textAlign: "start"
-        }}>
-          <span style={{
-            width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            background: grad, color: "#fff",
-            boxShadow: isOpen ? "0 4px 12px rgba(26,34,64,0.18)" : "none",
-            transition: "box-shadow 0.25s"
-          }}>{icon}</span>
-          <span style={{
-            flex: 1, fontSize: 13, fontWeight: 700, color: C.text,
-            fontFamily: oswald, textTransform: "uppercase", letterSpacing: "0.04em"
-          }}>{title}</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={C.textMuted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-            style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.25s", flexShrink: 0 }}>
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </button>
-        <div style={{
-          display: "grid", gridTemplateRows: isOpen ? "1fr" : "0fr",
-          transition: "grid-template-rows 0.3s ease"
-        }}>
-          <div style={{ overflow: "hidden" }}>
-            <div style={{ padding: "2px 16px 16px" }}>{children}</div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
+function MethodSection({ title, icon, grad, isOpen, onToggle, oswald, children }) {
   return (
-    <div style={{ animation: "fadeIn 0.25s" }}>
-      <h2 style={{ fontFamily: oswald, fontSize: 20, fontWeight: 600, margin: "0 0 16px", textTransform: "uppercase", letterSpacing: "0.02em" }}>{t.method_title}</h2>
-
-      <Section id="glass" title={t.method_glass_title} icon={SIcon.glass}
-        grad="linear-gradient(135deg,#0f6e56,#5DCAA5)">
-        {t.method_glass_rules.map((r, i) => <Rule key={i}>{r}</Rule>)}
-      </Section>
-
-      <Section id="mantra" title={t.method_mantra_title} icon={SIcon.mantra}
-        grad="linear-gradient(135deg,#534ab7,#8f87e8)">
-        {t.method_mantra_rules.map((r, i) => <Rule key={i}>{r}</Rule>)}
-      </Section>
-
-      <Section id="adn" title={t.method_adn_title} icon={SIcon.adn}
-        grad="linear-gradient(135deg,#b7791f,#e2b25e)">
-        <div style={{ fontSize: 12.5, lineHeight: 1.65, color: C.textDim }}>{t.method_adn_body}</div>
-      </Section>
-
-      <Section id="resist" title={t.method_resist_title} icon={SIcon.resist}
-        grad="linear-gradient(135deg,#993c1d,#d4795a)">
-        <div style={{ fontSize: 12.5, lineHeight: 1.65, color: C.textDim }}>{t.method_resist_body}</div>
-      </Section>
-
-      <div style={{ fontSize: 10.5, color: C.textGhost, lineHeight: 1.55, textAlign: "center", padding: "4px 10px 20px" }}>
-        {t.disclaimer}
+    <div style={{
+      background: C.surface, border: `1px solid ${isOpen ? C.mind.border : C.border}`,
+      borderRadius: 16, marginBottom: 12, overflow: "hidden",
+      boxShadow: isOpen ? "0 6px 20px rgba(83,74,183,0.10)" : "0 4px 16px rgba(26,34,64,0.05)",
+      transition: "box-shadow 0.25s, border-color 0.25s"
+    }}>
+      <button onClick={() => { haptic(8); onToggle(); }} style={{
+        width: "100%", display: "flex", alignItems: "center", gap: 12,
+        padding: "14px 16px", border: "none", background: "transparent",
+        cursor: "pointer", textAlign: "start"
+      }}>
+        <span style={{
+          width: 40, height: 40, borderRadius: 12, flexShrink: 0,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          background: grad, color: "#fff",
+          boxShadow: isOpen ? "0 4px 12px rgba(26,34,64,0.18)" : "none",
+          transition: "box-shadow 0.25s"
+        }}>{icon}</span>
+        <span style={{
+          flex: 1, fontSize: 13, fontWeight: 700, color: C.text,
+          fontFamily: oswald, textTransform: "uppercase", letterSpacing: "0.04em"
+        }}>{title}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={C.textMuted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.25s", flexShrink: 0 }}>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      <div style={{
+        display: "grid", gridTemplateRows: isOpen ? "1fr" : "0fr",
+        transition: "grid-template-rows 0.3s ease"
+      }}>
+        <div style={{ overflow: "hidden" }}>
+          <div style={{ padding: "2px 16px 16px" }}>{children}</div>
+        </div>
       </div>
     </div>
   );

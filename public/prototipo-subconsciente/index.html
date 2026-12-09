@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .tabs button[aria-selected="true"]{background:var(--chip-on);color:var(--fg);box-shadow:0 2px 10px rgba(26,34,64,.08)}
 .scene-toggle{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;border:1px dashed var(--line);min-height:36px}
 .scene-toggle svg{width:20px;height:20px}
-.scene-toggle span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;font-size:12px;font-weight:600}
+.scene-toggle span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;font-size:12px;font-weight:600;white-space:nowrap}
 .scene-toggle small{font-size:9.5px;font-weight:500;color:var(--fg-mute);letter-spacing:.04em}
 </style>
 <div class="app is-am" id="app">
@@ -56,6 +56,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 <style>
 .view{flex:1;min-height:0;display:flex;flex-direction:column}
+#view-hoy{overflow-y:auto;overscroll-behavior:contain}
+#view-hoy>*{flex-shrink:0}
 .hud{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 20px 8px}
 .streak{display:flex;align-items:flex-end;gap:10px}
 .streak-num{font-family:var(--f-display);font-weight:600;font-size:54px;line-height:.86;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
@@ -89,7 +91,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .scene{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .sky-light{position:absolute;width:150px;height:150px;border-radius:50%;right:-18px;top:54%;transform:translateY(-50%);background:radial-gradient(circle,rgba(255,224,170,.95) 0 26%,rgba(255,214,150,.38) 46%,transparent 70%);transition:top 1.3s ease,right 1.3s ease,background 1.3s ease,width 1.3s,height 1.3s}
 .is-pm .sky-light{top:16%;right:26px;width:96px;height:96px;background:radial-gradient(circle,#f1eeff 0 25%,rgba(200,192,255,.3) 44%,transparent 70%)}
-.stars{position:absolute;inset:0 0 40% 0;opacity:0;transition:opacity 1.3s ease;background:radial-gradient(1.4px 1.4px at 12% 22%,#fff 99%,transparent),radial-gradient(1px 1px at 31% 9%,#fff 99%,transparent),radial-gradient(1.6px 1.6px at 47% 31%,#fff 99%,transparent),radial-gradient(1px 1px at 58% 14%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 22% 47%,#fff 99%,transparent),radial-gradient(1px 1px at 70% 41%,#fff 99%,transparent),radial-gradient(1.3px 1.3px at 8% 62%,#fff 99%,transparent)}
+.stars{position:absolute;top:0;right:0;bottom:40%;left:0;opacity:0;transition:opacity 1.3s ease;background:radial-gradient(1.4px 1.4px at 12% 22%,#fff 99%,transparent),radial-gradient(1px 1px at 31% 9%,#fff 99%,transparent),radial-gradient(1.6px 1.6px at 47% 31%,#fff 99%,transparent),radial-gradient(1px 1px at 58% 14%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 22% 47%,#fff 99%,transparent),radial-gradient(1px 1px at 70% 41%,#fff 99%,transparent),radial-gradient(1.3px 1.3px at 8% 62%,#fff 99%,transparent)}
 .is-pm .stars{opacity:.75}
 .surface{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(180deg,var(--surf-a),var(--surf-b));border-top:1px solid var(--line)}
 .paper{position:absolute;left:var(--px,40%);top:var(--py,78%);width:var(--pw,150px);height:var(--pw,150px);transform:translate(-50%,-50%) perspective(680px) rotateX(63deg) rotateZ(-5deg);
@@ -97,7 +99,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   border:1px solid #e3e0d6;border-radius:3px;box-shadow:0 22px 28px rgba(40,30,20,.2);display:flex;align-items:flex-end;justify-content:center;transition:filter 1.3s ease}
 .is-pm .paper{filter:brightness(.78) saturate(.9)}
 .paper span{font-family:var(--f-hand);font-weight:600;color:#33406e;font-size:calc(var(--pw,150px)*.2);line-height:1;text-align:center;padding:0 8% 9%;transform:rotate(-2deg)}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:none}
 .scene-eyebrow{position:absolute;left:20px;top:10px;margin:0}
 </style>
     <section class="scene" id="scene">
@@ -109,36 +111,25 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <p class="lbl scene-eyebrow" id="glass-eyebrow">Creencia · 12 días</p>
 
 <style>
-.mantra-layer{position:absolute;inset:0;background:var(--veil);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 24px;text-align:center;animation:fade .35s ease}
+.mantra-layer{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--veil);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 24px;text-align:center;animation:fade .35s ease;overflow-y:auto}
+/* Centrado que no recorta: si no cabe, empieza arriba y se puede desplazar */
+.intro>:first-child{margin-top:auto}
+.intro>:last-child{margin-bottom:auto}
+.mantra-layer>*{margin-top:auto;margin-bottom:auto}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .formula{max-width:300px;display:flex;flex-direction:column;gap:14px;align-items:center}
 .formula q{font-family:var(--f-hand);font-size:25px;line-height:1.15;quotes:none;color:var(--fg)}
-.pulse{position:relative;width:min(46vw,190px);aspect-ratio:1}
-.pulse svg{position:absolute;inset:0;width:100%;height:100%}
-.pulse .orb{position:absolute;inset:17%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b7efd9,var(--brand-2) 45%,var(--brand) 100%);box-shadow:0 0 44px rgba(93,202,165,.55);animation:breathe 8s ease-in-out infinite}
+.pulse{position:relative;width:min(46vw,190px);height:min(46vw,190px);flex:0 0 auto}
+.pulse svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.pulse .orb{position:absolute;top:17%;right:17%;bottom:17%;left:17%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b7efd9,var(--brand-2) 45%,var(--brand) 100%);box-shadow:0 0 44px rgba(93,202,165,.55);animation:breathe 8s ease-in-out infinite}
 .is-pm .pulse .orb{background:radial-gradient(circle at 35% 30%,#dcd8ff,#8f87e8 45%,#534ab7 100%);box-shadow:0 0 44px rgba(143,135,232,.6)}
 @keyframes breathe{0%,100%{transform:scale(.8)}50%{transform:scale(1)}}
-.pulse b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-weight:500;font-size:19px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.pulse b{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font-family:var(--f-display);font-weight:500;font-size:19px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
 .mantra-time{font-family:var(--f-display);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1}
 .mantra-time small{display:block;font-family:var(--f-body);font-size:11px;color:var(--fg-mute);margin-top:6px;font-weight:500}
 .btn{font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;padding:12px 22px;border-radius:999px;background:var(--accent);color:var(--on-accent);min-height:44px}
 .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
 </style>
-      <div class="mantra-layer" id="mantra-layer" hidden>
-        <div class="formula" id="formula">
-          <p class="lbl" style="margin:0">Solo la primera vez del día</p>
-          <q id="formula-text"></q>
-          <button class="btn" id="btn-formula">Ya la he dicho</button>
-        </div>
-        <div id="pulse-wrap" hidden style="display:flex;flex-direction:column;align-items:center;gap:14px">
-          <div class="pulse">
-            <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="6"/><circle id="pulse-ring" cx="100" cy="100" r="92" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="578.05" stroke-dashoffset="578.05" transform="rotate(-90 100 100)"/></svg>
-            <div class="orb"></div><b id="pulse-word">Gracias</b>
-          </div>
-          <div class="mantra-time"><span id="mantra-clock">12:00</span><small>de 30 min · aquí el tiempo corre 40 veces más rápido</small></div>
-          <button class="btn ghost" id="btn-parar">Parar</button>
-        </div>
-      </div>
     </section>
 
 <style>
@@ -189,7 +180,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   </main>
 
 <style>
-.intro{position:absolute;inset:0;z-index:5;background:var(--veil);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 26px;text-align:center;animation:fade .35s ease;overflow-y:auto}
+.intro{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;background:var(--veil);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 26px;text-align:center;animation:fade .35s ease;overflow-y:auto}
 .intro:focus{outline:none}
 .intro h2{font-family:var(--f-display);font-weight:600;font-size:27px;line-height:1.08;text-transform:uppercase;letter-spacing:.01em;margin:0;max-width:13ch;text-wrap:balance}
 .intro ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;max-width:310px;text-align:left;counter-reset:n}
@@ -198,6 +189,22 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .intro li b{font-weight:600}
 .intro .fine{margin:0;font-size:12px;line-height:1.45;color:var(--fg-mute);max-width:300px}
 </style>
+  <div class="mantra-layer" id="mantra-layer" hidden>
+    <div class="formula" id="formula">
+      <p class="lbl" style="margin:0">Solo la primera vez del día</p>
+      <q id="formula-text"></q>
+      <button class="btn" id="btn-formula">Ya la he dicho</button>
+    </div>
+    <div id="pulse-wrap" hidden style="display:flex;flex-direction:column;align-items:center;gap:14px">
+      <div class="pulse">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="6"/><circle id="pulse-ring" cx="100" cy="100" r="92" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="578.05" stroke-dashoffset="578.05" transform="rotate(-90 100 100)"/></svg>
+        <div class="orb"></div><b id="pulse-word">Gracias</b>
+      </div>
+      <div class="mantra-time"><span id="mantra-clock">12:00</span><small>de 30 min · aquí el tiempo corre 40 veces más rápido</small></div>
+      <button class="btn ghost" id="btn-parar">Parar</button>
+    </div>
+  </div>
+
   <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title" tabindex="-1" hidden>
     <p class="lbl" style="margin:0">Cómo funciona</p>
     <h2 id="intro-title">El vaso que cuenta es el de agua</h2>
@@ -306,7 +313,7 @@ var sim={x:0,y:0,ang:0,tx:0,ty:0,tang:0,slosh:0,wob:0,filling:false,needSettle:f
 function measure(){
   var r=scene.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(window.devicePixelRatio||1,2.5);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  GH=clamp(H*.46,116,224);tw=GH*.33;bw=GH*.25;
+  GH=Math.max(84,Math.min(clamp(H*.46,116,224),H*.79-30));tw=GH*.33;bw=GH*.25;
   rest.x=Math.round(W*.36);rest.y=Math.round(H*.79);
   sink.rx=Math.max(44,GH*.3);sink.ry=sink.rx*.3;sink.x=W-Math.max(sink.rx+10,W*.17);sink.y=rest.y+12;
   maxDX=Math.max(56,sink.x-.24*GH-rest.x);
@@ -541,5 +548,37 @@ if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data?hot.data:{});
 window.__proto={state:function(){return S},sim:sim,rest:rest,dims:function(){return{W:W,H:H,GH:GH,tw:tw,maxDX:maxDX,sink:sink}}};
 })();
 </script>
+
+<style>
+/* Pantallas bajas (móvil pequeño, o Safari con sus barras): se aprieta todo para que el vaso siga cabiendo */
+@media (max-height:680px){
+  .top{padding:8px 18px 4px}
+  .hud{padding:2px 20px 4px}
+  .streak-num{font-size:42px}
+  .tok i{width:30px;height:30px}
+  #tok-mantra svg{width:30px!important;height:30px!important}
+  .scene{min-height:170px}
+  .dock{padding:8px 18px 10px;gap:8px}
+  .real{padding:7px 12px}
+  .mantra-bar{padding:7px 10px 7px 8px}
+  .mantra-bar .mini{width:34px;height:34px}
+  .mantra-bar .btn{min-height:40px;padding:9px 18px}
+  .intro{gap:14px;padding:18px 22px}
+  .intro h2{font-size:23px}
+  .intro ol{gap:9px}
+  .intro li{font-size:13.5px}
+}
+@media (max-width:350px){
+  .top{padding-left:12px;padding-right:12px;gap:8px}
+  .tabs button{padding:8px 12px}
+  .scene-toggle small{display:none}
+  .hud,.dock{padding-left:14px;padding-right:14px}
+}
+@media (max-height:560px){
+  .streak-txt small,.tok span{display:none}
+  .scene{min-height:150px}
+  .hint{min-height:0}
+}
+</style>
 </body>
 </html>

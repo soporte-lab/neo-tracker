@@ -24,6 +24,8 @@ with sync_playwright() as p:
     ok('tipos propios (Oswald en titulares, Inter en el texto)', d['h1'].startswith('Oswald') and d['cuerpo'].startswith('Inter'), (d['h1'], d['cuerpo']))
     ok('los estilos del tema no tocan titulares, párrafos, enlaces ni listas', d['h1pb'] == '0px' and d['ppb'] == '0px' and d['a'] != 'rgb(46, 163, 242)' and d['ul'] == 'none' and d['ol'] == 'none' and d['ulp'] == '0px' and abs(d['flh'] - 1.5) < .02, d)
     ok('se puede ampliar con los dedos y el idioma es español', 'maximum-scale' not in d['vp'] and d['lang'] == 'es', (d['vp'], d['lang']))
+    ht = pg.evaluate("(()=>{const e=document.querySelector('#nrsub .nrs-h1');return {t:e.textContent,l:Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight))}})()")
+    ok('el título es «Reprograma tu subconsciente», en dos líneas', ht['t'] == 'Reprograma tu subconsciente' and ht['l'] == 2, ht)
     # 2 · Primer pantallazo del móvil: el vaso entero queda a la vista sobre el botón fijo
     v = pg.evaluate("""(()=>{const s=document.getElementById('nrs-scene').getBoundingClientRect(),b=document.getElementById('nrs-barra').getBoundingClientRect(),d=window.__nrsub.dims(),r=window.__nrsub.rest,
       g=document.getElementById('nrs-grab').getBoundingClientRect(),n=document.getElementById('nrs-now').getBoundingClientRect();
@@ -126,8 +128,9 @@ with sync_playwright() as p:
         pg, ctx, errs = abrir(b, w, h, mobile=mob, reduce=True); todos += [errs]; cargar(pg)
         m = pg.evaluate("""(()=>{const fuera=[...document.querySelectorAll('#nrsub *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.nrs-scene')&&!e.closest('.nrs-tarde')&&!e.closest('.nrs-duo')}).map(e=>e.className||e.tagName).slice(0,4);
           const s=document.getElementById('nrs-scene').getBoundingClientRect(),b=document.getElementById('nrs-barra'),r=window.__nrsub.rest;
-          return {overflowX:document.documentElement.scrollWidth>innerWidth+1,fuera,barra:getComputedStyle(b).display,base:Math.round(s.top+r.y),barTop:Math.round(b.getBoundingClientRect().top),h1:Math.round(document.querySelector('#nrsub .nrs-h1').getBoundingClientRect().height)}})()""")
+          return {overflowX:document.documentElement.scrollWidth>innerWidth+1,fuera,barra:getComputedStyle(b).display,base:Math.round(s.top+r.y),barTop:Math.round(b.getBoundingClientRect().top),h1:Math.round(document.querySelector('#nrsub .nrs-h1').getBoundingClientRect().height),h1l:(e=>Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight)))(document.querySelector('#nrsub .nrs-h1'))}})()""")
         ok(f'{w}×{h}: sin desbordes a los lados', not m['overflowX'] and not m['fuera'], m)
+        ok(f'{w}×{h}: el título ocupa dos líneas', m['h1l'] == 2, m)
         if w < 900: ok(f'{w}×{h}: botón fijo a la vista y la base del vaso por encima de él', m['barra'] == 'flex' and m['base'] <= m['barTop'], m)
         else: ok(f'{w}×{h}: en escritorio no hay botón fijo y el de la cabecera se ve', m['barra'] == 'none' and pg.evaluate("getComputedStyle(document.querySelector('#nrsub .nrs-desk')).display") != 'none', m)
         if (w, h) in ((320, 568), (768, 1024), (1024, 768)): pg.screenshot(path=f'{OUT}/t-{w}x{h}.png')

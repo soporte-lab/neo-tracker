@@ -26,6 +26,8 @@ with sync_playwright() as p:
     ok('se puede ampliar con los dedos y el idioma es español', 'maximum-scale' not in d['vp'] and d['lang'] == 'es', (d['vp'], d['lang']))
     ht = pg.evaluate("(()=>{const e=document.querySelector('#nrsub .nrs-h1');return {t:e.textContent,l:Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight))}})()")
     ok('el título es «Reprograma tu subconsciente», en dos líneas', ht['t'] == 'Reprograma tu subconsciente' and ht['l'] == 2, ht)
+    ld = pg.text_content('#nrsub .nrs-hero-tx .nrs-lead')
+    ok('debajo, qué se hace (el vaso) y de quién es el método', ld == 'Con un vaso de agua, mañana y noche, sueltas las creencias que no van contigo. Es el método de Antonio Moll, gratis en la app de NeoRejuvenation.', ld)
     # 2 · Primer pantallazo del móvil: el vaso entero queda a la vista sobre el botón fijo
     v = pg.evaluate("""(()=>{const s=document.getElementById('nrs-scene').getBoundingClientRect(),b=document.getElementById('nrs-barra').getBoundingClientRect(),d=window.__nrsub.dims(),r=window.__nrsub.rest,
       g=document.getElementById('nrs-grab').getBoundingClientRect(),n=document.getElementById('nrs-now').getBoundingClientRect();

@@ -3,7 +3,7 @@ import { mountGame } from "./core.js";
 
 /* Pantalla de hoy. El dibujo y los gestos viven en core.js (sin React); este componente
    solo lo monta una vez, le pasa el modelo en cada cambio y le presta las acciones de la app. */
-const ACTIONS = ["onCheck", "onMantra", "onTimes", "onPause", "onEnablePush", "onIntroSeen", "onCreate", "onRename", "onClose", "onOpen", "onExit"];
+const ACTIONS = ["onCheck", "onMantra", "onTimes", "onReminders", "onPause", "onEnablePush", "onIntroSeen", "onCreate", "onRename", "onClose", "onOpen", "onExit"];
 
 export default function GameToday({ model, api }) {
   const host = useRef(null);

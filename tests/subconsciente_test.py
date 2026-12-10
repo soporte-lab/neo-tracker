@@ -118,6 +118,20 @@ with sync_playwright() as p:
     pg.click('#btn-hora'); pg.wait_for_timeout(400); r = LS(pg, 'nrm-reminders')
     ok('retomar quita la pausa y cierra su intervalo', r.get('paused') is False and r['pauses'] == [{'from': TODAY, 'to': D(1)}] and T(pg, 'now-title') == 'Anotado', r)
 
+    # 4b · Parar solo los avisos de Subconsciente desde «Tus avisos»: la práctica sigue
+    sw = lambda pg: pg.locator('#sw-avisos').get_attribute('aria-checked')
+    menu(pg, 'm-avisos')
+    ok('«Tus avisos» del menú ofrece pararlos con un interruptor encendido', not hid(pg, 'sw-avisos') and sw(pg) == 'true')
+    pg.click('#sw-avisos'); pg.wait_for_timeout(300); r = LS(pg, 'nrm-reminders')
+    ok('al pararlos se guarda para el servidor (mañana y noche sin aviso) sin pausar la práctica', r['am']['enabled'] is False and r['pm']['enabled'] is False and not r.get('paused') and r['am']['time'] == '08:00', r)
+    pg.fill('#t-pm', '21:45'); pg.click('#btn-avisos-ok'); pg.wait_for_timeout(400); r = LS(pg, 'nrm-reminders')
+    ok('cambiar la hora con los avisos parados no los vuelve a encender', r['pm'] == {'time': '21:45', 'enabled': False}, r)
+    ok('la frase ya no promete aviso', T(pg, 'hint') == 'Van 7 vaciados. Esta noche toca el de la noche.', T(pg, 'hint'))
+    menu(pg)
+    ok('el menú dice que están parados', T(pg, 'm-avisos-sub') == 'Parados', T(pg, 'm-avisos-sub'))
+    pg.click('#m-avisos'); pg.wait_for_timeout(300); pg.click('#sw-avisos'); pg.wait_for_timeout(300); pg.fill('#t-pm', '22:00'); pg.click('#btn-avisos-ok'); pg.wait_for_timeout(400); r = LS(pg, 'nrm-reminders')
+    ok('y se reanudan desde el mismo sitio', r['am']['enabled'] is True and r['pm'] == {'time': '22:00', 'enabled': True} and T(pg, 'hint') == 'Van 7 vaciados. Esta noche te avisamos a las 22:00.', (r, T(pg, 'hint')))
+
     # 5 · Camino y vuelta a las pantallas de siempre
     menu(pg, 'm-camino')
     rows = pg.locator('#vasos-list .vaso-row').all_text_contents()
@@ -187,6 +201,9 @@ with sync_playwright() as p:
     ok('a las 4:00 empieza el día nuevo: toca el vaciado de la mañana', st(pg, 'scene') == 'am' and T(pg, 'now-title') == 'Cambia el agua de tu vaso real', st(pg, 'scene'))
     pg.click('#btn-skip'); pg.wait_for_timeout(300); h = LS(pg, 'nrm-history')
     ok('y lo anotado va al día nuevo', h.get('2026-12-11', {}).get('a', {}).get('am') is True, list(h)[-2:])
+    pg = new(seed(**{'nrm-reminders': dict(REMS, am={'time': '08:00', 'enabled': False}, pm={'time': '22:00', 'enabled': False})}))
+    menu(pg)
+    ok('con los avisos parados en la cuenta (también desde otro móvil), el menú lo sabe al entrar', T(pg, 'm-avisos-sub') == 'Parados', T(pg, 'm-avisos-sub'))
     hueco = {D(1): full('ab'), D(4): full('ab'), D(5): full('ab')}                 # faltan D2 y D3
     pg = new(seed(**{'nrm-history': hueco}))
     ok('sin pausa, dos días sin anotar rompen la racha (1)', st(pg, 'streak') == 1, st(pg, 'streak'))

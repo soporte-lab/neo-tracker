@@ -641,6 +641,7 @@ export default function App() {
       total: releases.reduce((n, r) => n + countFor(r.id), 0),
       times: { am: rems.am.time, pm: rems.pm.time },
       paused: !!rems.paused,
+      remindersOff: !(rems.am && rems.am.enabled) && !(rems.pm && rems.pm.enabled),
       // Solo se avisa de "avisos apagados" cuando la página lo confirma: admite avisos y no hay suscripción
       pushOff: !!(st && st.supported && !st.subscribed),
       pushDenied: !!(st && st.permission === "denied"),
@@ -675,10 +676,18 @@ export default function App() {
       mantraRels.forEach(r => { const e = { ...(day[r.id] || {}) }; e.mantraMin = Math.min(600, (e.mantraMin || 0) + min); day[r.id] = e; });
       saveHistory({ ...h, [k]: day });
     },
+    // Cambiar las horas no enciende ni apaga los avisos: eso va aparte (onReminders)
     onTimes: ({ am, pm }) => {
       const r = remsRef.current;
-      if (r.am.time === am && r.pm.time === pm && r.am.enabled && r.pm.enabled && storage.get("nrm-reminders")) return;
-      saveRems({ ...r, am: { ...r.am, time: am, enabled: true }, pm: { ...r.pm, time: pm, enabled: true } });
+      if (r.am.time === am && r.pm.time === pm && storage.get("nrm-reminders")) return;
+      saveRems({ ...r, am: { ...r.am, time: am }, pm: { ...r.pm, time: pm } });
+    },
+    // Parar o reanudar los avisos de Subconsciente (el servidor mira am/pm.enabled). La práctica sigue.
+    onReminders: (on) => {
+      const r = remsRef.current;
+      if (!!r.am.enabled === !!on && !!r.pm.enabled === !!on && storage.get("nrm-reminders")) return;
+      saveRems({ ...r, am: { ...r.am, enabled: !!on }, pm: { ...r.pm, enabled: !!on } });
+      bridge.metric(on ? "reminders_on" : "reminders_off");
     },
     // Pausa de toda la práctica: el servidor deja de enviar los avisos de Subconsciente y la racha se congela
     onPause: (on) => {

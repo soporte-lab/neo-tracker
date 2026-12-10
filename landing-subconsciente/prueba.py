@@ -68,6 +68,12 @@ with sync_playwright() as p:
     ok('y cargan', pg.evaluate("[...document.querySelectorAll('#nrsub img')].every(i=>i.naturalWidth>0)"))
     f = pg.evaluate("(()=>{const r=document.querySelector('#nrsub .nrs-foto').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()")
     ok('la foto se ve cuadrada, sin deformar', f[0] == f[1] and f[0] >= 100, f)
+    for w2, h2, mob2 in ((320, 568, True), (390, 844, True), (768, 1024, True), (1280, 800, False)):
+        p2, c2, e2 = abrir(b, w2, h2, mobile=mob2, reduce=True); todos += [e2]
+        a = p2.evaluate("""(()=>{const q=s=>document.querySelector('#nrsub .nrs-autor-in'+s).getBoundingClientRect(),f=q(' .nrs-foto'),t=q(' .nrs-h2'),l=q(' .nrs-lead');
+          return {foto:[Math.round(f.left),Math.round(f.right)],titulo:Math.round(t.right),derecha:f.left>=t.right-1,sinPisar:l.top>=f.bottom-1||l.right<=f.left+1,dentro:f.right<=innerWidth-16&&document.documentElement.scrollWidth<=innerWidth+1}})()""")
+        ok('la foto de Antonio va a la derecha del título (mira hacia el texto) y no pisa nada · %d' % w2, a['derecha'] and a['sinPisar'] and a['dentro'], a)
+        c2.close()
     pg.evaluate("document.getElementById('nrs-noche').scrollIntoView()"); pg.wait_for_timeout(700)
     ok('al llegar a la parte de noche, el botón fijo pasa a oscuro', pg.evaluate("document.getElementById('nrs-barra').classList.contains('is-noche')"))
     pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(700)

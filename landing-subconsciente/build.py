@@ -18,7 +18,7 @@ BASE = 'https://neo-tracker-dun.vercel.app/landing-subconsciente/'
 CTA = sys.argv[1] if len(sys.argv) > 1 else 'https://neorejuvenation.app/register-free/'
 LOGO = 'https://neorejuvenation.com/wp-content/uploads/2021/02/marca-neorejuvenation-2.png'
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">')
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;family=Inter:wght@400;500;600;700&amp;family=Oswald:wght@500;600&amp;display=swap">')
 
 def cut(s, a, b):
     assert s.count(a) == 1, (s.count(a), a[:60]); i = s.index(a); j = s.index(b, i + len(a)); return s[i:j]

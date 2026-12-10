@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   <header class="top">
     <button class="streak" id="btn-camino">
       <span class="streak-num" id="streak-num">12</span>
-      <span class="streak-txt">días<span class="long">&nbsp;sostenidos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+      <span class="streak-txt">días<span class="long" id="streak-long">&nbsp;sostenidos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
     </button>
     <button class="back" id="btn-hoy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Hoy</button>
     <ul class="tokens" id="tokens" aria-label="Lo de hoy">
@@ -94,6 +94,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .vaso-sw{position:absolute;left:18px;top:2px;display:flex;align-items:center;gap:1px;min-height:36px;font-size:13px;font-weight:600;color:var(--fg-soft)}
 .vaso-sw svg{width:14px;height:14px}
 /* Control solo del prototipo: cambia la escena para verla de noche */
+.demo+.demo{top:42px}
 .demo{position:absolute;right:16px;top:4px;min-height:32px;padding:0 11px;border-radius:999px;border:1px dashed var(--line);font-size:11.5px;font-weight:500;color:var(--fg-mute)}
 </style>
     <section class="scene" id="scene">
@@ -104,6 +105,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <canvas id="cv" role="img" aria-label="Registro de tu vaso de agua. Después de cambiar el agua de tu vaso de verdad, repite el gesto aquí: arrastra este vaso hacia el desagüe para vaciarlo y mantén pulsado para llenarlo."></canvas>
       <button class="vaso-sw" id="btn-vaso" hidden><span id="vaso-txt">Vaso 1 de 2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="demo" id="btn-escena">Demo: <span id="txt-escena">ver la noche</span></button>
+      <button class="demo" id="btn-demo-avisos">Demo: <span id="txt-demo-avisos">apagar avisos</span></button>
 
 <style>
 .mantra-layer{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--veil);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 24px;text-align:center;animation:fade .35s ease;overflow-y:auto}
@@ -137,7 +139,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .hint{margin:5px 0 0;font-size:15px;line-height:1.4;color:var(--fg-soft);max-width:36ch}
 .now-acts{display:flex;align-items:center;gap:14px;min-height:36px}
 .skip{font-size:13px;color:var(--fg-soft);text-decoration:underline;text-underline-offset:3px;min-height:36px}
-.next{margin-top:8px;font-size:14px;font-weight:700;padding:9px 16px;border-radius:12px;background:var(--accent);color:var(--on-accent);min-height:40px}
+.next{margin-top:6px;font-size:14px;font-weight:700;padding:9px 16px;border-radius:12px;background:var(--accent);color:var(--on-accent);min-height:40px}
 .mantra-bar{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;padding:8px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);min-height:56px;transition:background .5s ease,color .5s ease,border-color .5s ease}
 .mantra-bar .mini{width:38px;height:38px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 35% 30%,#b7efd9,var(--brand-2) 45%,var(--brand));animation:breathe 8s ease-in-out infinite}
 .is-pm .mantra-bar .mini{background:radial-gradient(circle at 35% 30%,#dcd8ff,#8f87e8 45%,#534ab7)}
@@ -163,6 +165,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
           <button class="skip" id="btn-skip">Anotar sin gesto</button>
           <button class="next" id="btn-next" hidden>Siguiente vaso</button>
           <button class="skip" id="btn-hora" hidden>Cambiar hora</button>
+          <button class="next" id="btn-reactivar" hidden>Reactivar avisos</button>
         </div>
       </div>
       <button class="mantra-bar" id="btn-mantra">
@@ -323,13 +326,17 @@ var T={
 };
 function nextPending(){for(var i=0;i<S.glasses.length;i++)if(i!==S.current&&!S.glasses[i][S.scene])return i;return -1}
 // Qué toca ahora: el vaso, el mantra o nada más por hoy. Lo que toca es lo único que destaca.
-function turn(){var all=S.glasses.every(function(g){return g[S.scene]}),m=S.mantraMin>=30,on=!S.paused;
+function turn(){var all=S.glasses.every(function(g){return g[S.scene]}),m=S.mantraMin>=30,on=!S.paused&&!S.notifOff;app.classList.toggle('is-paused',!!S.paused);
   app.classList.toggle('turn-glass',on&&!all);app.classList.toggle('turn-mantra',on&&all&&!m);app.classList.toggle('turn-done',on&&all&&m)}
 function at(t){var h=parseInt(t,10);return(h===1?'a la ':'a las ')+h+':'+t.slice(3)}
 function nextAviso(){return S.scene==='am'?'Esta noche te avisamos '+at(S.times.pm)+'.':'Mañana te avisamos '+at(S.times.am)+'.'}
 function hint(k){
   var g=G(),done=g.phase==='done',day=k==='dayDone',nx=nextPending(),sub=T[k]||k,hora=$('btn-hora');
-  if(S.paused){$('now-title').textContent='Práctica en pausa';$('hint').textContent='No te llegan avisos hasta que la retomes.';
+  $('btn-reactivar').hidden=!S.notifOff;
+  // Sin avisos en el móvil la práctica no puede seguir: es lo primero que se dice
+  if(S.notifOff){$('now-title').textContent='Tus avisos están apagados';$('hint').textContent='Sin avisos no podemos recordarte el cambio de agua.';
+    $('btn-skip').hidden=true;$('btn-next').hidden=true;hora.hidden=true;turn();return}
+  if(S.paused){$('now-title').textContent='Práctica en pausa';$('hint').textContent='Tu racha de '+S.streak+' días queda congelada. No te llegan avisos de Subconsciente.';
     $('btn-skip').hidden=true;$('btn-next').hidden=true;hora.hidden=false;hora.textContent='Retomar la práctica';turn();return}
   if(done&&!day)sub='Van '+g.count+' vaciados. '+(nx>=0?'Te queda el vaso de «'+S.glasses[nx].text+'».':nextAviso());
   $('now-title').textContent=day?T.dayT:done?T.doneT:g.phase==='pending'?T.change:T.fillT;
@@ -394,7 +401,7 @@ function complete(){
 }
 function checkDay(){
   var am=S.glasses.every(function(g){return g.am}),pm=S.glasses.every(function(g){return g.pm});
-  if(am&&pm&&S.mantraMin>=30&&!S.dayCounted){S.dayCounted=true;S.streak++;S.glasses.forEach(function(g){g.days++});
+  if(am&&pm&&S.mantraMin>=30&&!S.dayCounted&&!S.paused){S.dayCounted=true;S.streak++;S.glasses.forEach(function(g){g.days++});
     app.classList.remove('celebrate');void app.offsetWidth;app.classList.add('celebrate');renderHUD();hint('dayDone');buzz([20,50,20,50,40])}
 }
 
@@ -416,7 +423,7 @@ function draw(t){
     ell(sink.x,sink.y+1,sink.rx*.3,sink.ry*.34);ctx.fillStyle=C.hole;ctx.fill();
     sim.rips.forEach(function(r){ctx.globalAlpha=sa*(1-r.t)*.7;ell(r.x,sink.y,6+r.t*sink.rx*.5,(6+r.t*sink.rx*.5)*.3);ctx.strokeStyle=C.stream;ctx.lineWidth=1.4;ctx.stroke()});
     ctx.globalAlpha=sa*.9;ctx.fillStyle=C.txt;ctx.font='500 11.5px Inter, system-ui, sans-serif';ctx.textAlign='center';ctx.fillText('desagüe',sink.x,sink.y+sink.ry+16);ctx.globalAlpha=1}
-  if(!drag&&!mantra.open&&!S.paused){
+  if(!drag&&!mantra.open&&!S.paused&&!S.notifOff){
     if(g.phase==='pending'||(g.phase==='adjust'&&g.vol>.81)){var x0=sim.x+tw+16,x1=sink.x-sink.rx*.55,yy0=rest.y-GH*.5;ctx.strokeStyle=C.txt;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
       for(var c=0;c<3;c++){var ph=((t*.9+c*.22)%1),xx=lerp(x0,x1,ph);ctx.globalAlpha=Math.sin(ph*Math.PI)*.8;ctx.beginPath();ctx.moveTo(xx-5,yy0-6);ctx.lineTo(xx+1,yy0);ctx.lineTo(xx-5,yy0+6);ctx.stroke()}ctx.globalAlpha=1}
     else if(g.phase==='empty'||(g.phase==='adjust'&&g.vol<.69)){var pr=tw*(.62+.16*Math.sin(t*3.2));ctx.globalAlpha=.3+.25*Math.sin(t*3.2);ell(sim.x,sim.y-GH*.45,pr,pr);ctx.strokeStyle=C.ok;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}
@@ -469,7 +476,7 @@ function draw(t){
 var drag=null,holdT=0;
 function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 cv.addEventListener('pointerdown',function(e){
-  if(mantra.open||S.paused)return;var p=pos(e);
+  if(mantra.open||S.paused||S.notifOff)return;var p=pos(e);
   if(Math.abs(p.x-sim.x)>tw+34||p.y<sim.y-GH-26||p.y>sim.y+40)return;
   e.preventDefault();var g=G();
   if(g.phase==='done'){sim.wob=1;hint('done');return}
@@ -501,24 +508,28 @@ function openAvisos(setup,from){
   avisosSetup=!!setup;avisosFrom=from||null;
   $('avisos-title').textContent=setup?'¿A qué hora te avisamos?':'Tus avisos';
   $('avisos-lead').textContent=setup?'Uno al levantarte y otro antes de acostarte, para cambiar el agua.':'Te avisamos para cambiar el agua de tu vaso.';
-  $('avisos-fine').textContent=setup?'Al activarlos, el móvil te pedirá permiso. Sin avisos no se puede empezar la práctica.':'Si a esa hora no lo has anotado, te lo recordamos una vez más.';
+  $('avisos-fine').textContent=setup?'Al activarlos, el móvil te pedirá permiso. Sin avisos no se puede empezar la práctica.':'Si a esa hora no lo has anotado, te lo recordamos una vez más. La pausa solo detiene los avisos de Subconsciente: los demás se gestionan en tu panel.';
   $('btn-avisos-ok').textContent=setup?'Activar avisos':'Listo';
   $('btn-pausa').hidden=!!setup;$('btn-pausa').textContent=S.paused?'Retomar la práctica':'Pausar la práctica';
   $('t-am').value=S.times.am;$('t-pm').value=S.times.pm;$('avisos').hidden=false;$('avisos').focus();
 }
 function closeAvisos(){
   S.times.am=$('t-am').value||S.times.am;S.times.pm=$('t-pm').value||S.times.pm;if(avisosSetup)S.introSeen=true;
-  $('avisos').hidden=true;baseHint();if(avisosFrom)avisosFrom.focus();
+  $('avisos').hidden=true;renderHUD();baseHint();if(avisosFrom)avisosFrom.focus();
 }
 $('btn-avisos-ok').addEventListener('click',closeAvisos);
 $('btn-pausa').addEventListener('click',function(){S.paused=!S.paused;closeAvisos()});
 $('btn-tok-am').addEventListener('click',function(){openAvisos(false,$('btn-tok-am'))});
 $('btn-tok-pm').addEventListener('click',function(){openAvisos(false,$('btn-tok-pm'))});
-$('btn-hora').addEventListener('click',function(){if(S.paused){S.paused=false;baseHint()}else openAvisos(false,$('btn-hora'))});
+$('btn-hora').addEventListener('click',function(){if(S.paused){S.paused=false;renderHUD();baseHint()}else openAvisos(false,$('btn-hora'))});
+// En la app real esto lo dice el móvil (permiso quitado o suscripción perdida); aquí se simula con el botón de demo
+$('btn-demo-avisos').addEventListener('click',function(){if(drag)return;S.notifOff=!S.notifOff;$('txt-demo-avisos').textContent=S.notifOff?'encender avisos':'apagar avisos';baseHint()});
+$('btn-reactivar').addEventListener('click',function(){S.notifOff=false;$('txt-demo-avisos').textContent='apagar avisos';baseHint()});
 
 /* ───────── Marcador, vasos y escena ───────── */
 function renderHUD(){
-  $('streak-num').textContent=S.streak;$('btn-camino').setAttribute('aria-label',S.streak+' días sostenidos. Ver tu camino');
+  $('streak-num').textContent=S.streak;$('streak-long').textContent='\u00a0'+(S.paused?'en pausa':'sostenidos');
+  $('btn-camino').setAttribute('aria-label',S.streak+' días sostenidos'+(S.paused?', en pausa':'')+'. Ver tu camino');
   $('tok-am').classList.toggle('on',S.glasses.every(function(g){return g.am}));
   $('tok-pm').classList.toggle('on',S.glasses.every(function(g){return g.pm}));
   var m=Math.min(30,S.mantraMin),f=m/30;$('tok-mantra').classList.toggle('on',m>=30);
@@ -601,7 +612,7 @@ if(window.ResizeObserver)new ResizeObserver(function(){if(!$('view-hoy').hidden&
 function start(data){
   S=(data&&data.glasses)?data:fresh();
   S.glasses.forEach(function(g){if(typeof g.count!=='number')g.count=g.days*2+(g.am?1:0)+(g.pm?1:0)});
-  if(!S.times)S.times={am:'08:00',pm:'22:00'};S.paused=!!S.paused;
+  if(!S.times)S.times={am:'08:00',pm:'22:00'};S.paused=!!S.paused;S.notifOff=false;
   app.classList.toggle('is-pm',S.scene==='pm');app.classList.toggle('is-am',S.scene==='am');
   setScene(S.scene);show('hoy');
   if(!S.introSeen)openIntro();
@@ -635,7 +646,7 @@ window.__proto={state:function(){return S},sim:sim,rest:rest,dims:function(){ret
 }
 @media (max-width:350px){
   .top{padding-left:14px;padding-right:14px}
-  .streak-txt .long{display:none}
+  .app:not(.is-paused) .streak-txt .long{display:none}
   .dock{padding-left:14px;padding-right:14px}
   .now h2{font-size:22px}
 }

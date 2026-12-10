@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .top-r{display:flex;align-items:center;flex:0 0 auto}
 .ic{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--fg)}
 .ic svg{width:25px;height:25px}
-/* El número del sobre: un aviso que ha llegado y falta anotar, o «!» si los avisos están apagados */
+/* El número del sobre: vasos nuevos cuyo papel aún no tiene nombre */
 .badge{position:absolute;top:5px;right:3px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#d64545;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg-a)}
 .app.celebrate #btn-menu{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.28);color:var(--gold)}100%{transform:scale(1)}}
@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <button class="back" id="btn-hoy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Hoy</button>
     </div>
     <div class="top-r">
-      <button class="ic" id="btn-avisos" aria-label="Tus avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7.2 8.4 6.1 8.4-6.1"/></svg><span class="badge" id="avisos-badge" hidden></span></button>
+      <button class="ic" id="btn-sobre" aria-label="Tu papel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7.2 8.4 6.1 8.4-6.1"/></svg><span class="badge" id="sobre-badge" hidden></span></button>
       <button class="ic" id="btn-menu" aria-label="Menú" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
@@ -93,6 +93,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   border:1px solid #e3e0d6;border-radius:3px;box-shadow:0 22px 28px rgba(40,30,20,.2);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:filter 1.3s ease}
 .is-pm .paper{filter:brightness(.78) saturate(.9)}
 .paper .pt{font-family:var(--f-hand);font-weight:600;color:#33406e;font-size:calc(var(--pw,150px)*var(--pf,.2));line-height:1;text-align:center;padding:0 8% 9%;transform:rotate(-2deg);max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.paper.blank .pt{opacity:.42}
 .paper .pen{display:inline-block;width:.4em;height:.4em;vertical-align:.04em;opacity:.5}
 /* Toque sobre la parte del papel que asoma bajo el vaso: abre «Tu papel» para cambiar lo escrito */
 .paper-btn{position:absolute;z-index:1;border-radius:10px}
@@ -213,22 +214,27 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .menu{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;background:var(--veil);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;flex-direction:column;padding:8px 8px 22px 22px;overflow-y:auto;animation:fade .25s ease}
 .menu:focus{outline:none}
 .menu-head{display:flex;justify-content:flex-end;align-items:center;min-height:48px}
-.m-days{display:flex;align-items:center;gap:14px;text-align:left;padding:2px 14px 20px 0;min-height:44px}
+.m-days{display:flex;align-items:center;gap:14px;padding:2px 14px 20px 0}
 .m-days .n{font-family:var(--f-display);font-weight:600;font-size:60px;line-height:1;font-variant-numeric:tabular-nums}
-.m-days .t{display:flex;flex-direction:column;gap:4px}
 .m-days b{font-size:18px;font-weight:600}
-.m-days small{display:flex;align-items:center;gap:2px;font-size:14px;font-weight:500;color:var(--fg-soft)}
-.m-days svg,.m-list svg{width:16px;height:16px;flex:0 0 auto;opacity:.7}
 .m-list{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-right:14px}
-.m-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:13px 0;min-height:62px;border-bottom:1px solid var(--line)}
-.m-list span{display:flex;flex-direction:column;gap:3px}
+.m-list button{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 0;min-height:66px;border-bottom:1px solid var(--line)}
+.m-list .mi{flex:0 0 auto;width:40px;height:40px;box-sizing:border-box;border-radius:12px;display:grid;place-items:center;background:var(--chip);border:1px solid var(--line);color:var(--accent)}
+.m-list .mi svg{width:21px;height:21px}
+.m-list .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .m-list b{font-size:16.5px;font-weight:600}
 .m-list small{font-size:13px;color:var(--fg-mute);line-height:1.35}
+.m-list .chev{flex:0 0 auto;width:16px;height:16px;opacity:.6}
+/* Tu camino va destacado: icono lleno y una barra hasta la primera etapa del método */
+.m-list .hl .mi{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.m-list .hl b{font-size:17.5px}
+.m-bar{display:block;height:5px;border-radius:99px;background:var(--line);margin-top:5px;overflow:hidden}
+.m-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .5s ease}
 .m-note{margin:12px 14px 0 0;font-size:12.5px;line-height:1.45;color:var(--fg-mute)}
 .m-demo{margin-top:auto;padding-top:24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .m-demo p{width:100%;margin:0;font-size:12px;color:var(--fg-mute)}
 .m-demo button{min-height:36px;padding:0 13px;border-radius:999px;border:1px dashed var(--line);font-size:13px;color:var(--fg-soft)}
-/* Recorrido de la primera vez: oscurece todo menos lo que se explica */
+/* Tutorial de la primera vez: oscurece todo menos lo que se explica */
 .tour{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;overflow:hidden}
 .tour .spot{position:absolute;border-radius:18px;box-shadow:0 0 0 2400px rgba(6,10,26,.66);pointer-events:none;transition:left .35s cubic-bezier(.3,.9,.3,1),top .35s cubic-bezier(.3,.9,.3,1),width .35s cubic-bezier(.3,.9,.3,1),height .35s cubic-bezier(.3,.9,.3,1),border-radius .35s ease}
 .tour .bubble{position:absolute;left:16px;right:16px;max-width:340px;margin:0 auto;box-sizing:border-box;padding:16px 18px 12px;border-radius:18px;background:var(--card);color:var(--fg);box-shadow:0 14px 44px rgba(0,0,0,.28);transition:top .35s cubic-bezier(.3,.9,.3,1)}
@@ -307,14 +313,15 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
   <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menú" tabindex="-1" hidden>
     <div class="menu-head"><button class="ic" id="btn-menu-x" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <button class="m-days" id="m-camino"><span class="n" id="m-streak">12</span><span class="t"><b id="m-streak-txt">días sostenidos</b><small>Ver tu camino<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></small></span></button>
+    <div class="m-days"><span class="n" id="m-streak">12</span><b id="m-streak-txt">días sostenidos</b></div>
     <nav class="m-list" aria-label="Opciones">
-      <button id="m-avisos"><span><b>Tus avisos</b><small id="m-avisos-sub"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button id="m-tour"><span><b>Ver el recorrido</b><small>Dónde está cada cosa</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button id="m-pausa"><span><b id="m-pausa-t">Pausar la práctica</b><small id="m-pausa-s"></small></span></button>
+      <button id="m-camino" class="hl"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8"/></svg></i><span class="tx"><b>Ver tu camino</b><small id="m-camino-s"></small><span class="m-bar"><i id="m-bar"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button id="m-avisos"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></i><span class="tx"><b>Tus avisos</b><small id="m-avisos-sub"></small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button id="m-tour"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5"/><path d="M12 17.2v.1"/></svg></i><span class="tx"><b>Ver el tutorial</b><small>Dónde está cada cosa</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button id="m-pausa"><i class="mi" id="m-pausa-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg></i><span class="tx"><b id="m-pausa-t">Pausar la práctica</b><small id="m-pausa-s"></small></span></button>
     </nav>
     <p class="m-note">La pausa solo afecta a Subconsciente. Para apagar todos los avisos de la app, ve a tu panel.</p>
-    <div class="m-demo"><p>Solo en el prototipo</p><button id="btn-escena">Ver <span id="txt-escena">la noche</span></button><button id="btn-demo-avisos"><span id="txt-demo-avisos">Apagar</span> los avisos del móvil</button></div>
+    <div class="m-demo"><p>Solo en el prototipo</p><button id="btn-escena">Ver <span id="txt-escena">la noche</span></button><button id="btn-hora-real" hidden>Volver a la hora real</button><button id="btn-demo-avisos"><span id="txt-demo-avisos">Apagar</span> los avisos del móvil</button></div>
   </div>
 
   <div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-t" hidden>
@@ -423,6 +430,32 @@ function nextPending(){for(var i=0;i<S.glasses.length;i++)if(i!==S.current&&!S.g
 function turn(){var all=S.glasses.every(function(g){return g[S.scene]}),m=S.mantraMin>=30,on=!S.paused&&!S.notifOff&&S.glasses.length>0;app.classList.toggle('is-paused',!!S.paused);
   app.classList.toggle('turn-glass',on&&!all);app.classList.toggle('turn-mantra',on&&all&&!m);app.classList.toggle('turn-done',on&&all&&m);renderBadge()}
 function at(t){var h=parseInt(t,10);return(h===1?'a la ':'a las ')+h+':'+t.slice(3)}
+/* ───────── Hora local: el vaciado que toca y la luz del cielo ─────────
+   El vaciado (mañana o noche) va por tus horas de aviso: el de la mañana hasta medio camino entre las dos,
+   y el de la noche desde ahí hasta las 4:00 (quien lo hace de madrugada aún está en su noche).
+   La luz va por el sol: de día entre la salida y la puesta en tu zona horaria. */
+// Coordenadas aproximadas por zona horaria; si la zona no está, se estima por el desfase horario
+// Coordenadas aproximadas (grados enteros) de cada zona horaria, de la tabla oficial zone.tab,
+// más los nombres antiguos que da Chrome (America/Buenos_Aires, Asia/Calcutta...)
+var ZONAS={'Africa/Abidjan':[5,-4],'Africa/Accra':[6,0],'Africa/Addis_Ababa':[9,39],'Africa/Algiers':[37,3],'Africa/Asmara':[15,39],'Africa/Bamako':[13,-8],'Africa/Bangui':[4,19],'Africa/Banjul':[13,-17],'Africa/Bissau':[12,-16],'Africa/Blantyre':[-16,35],'Africa/Brazzaville':[-4,15],'Africa/Bujumbura':[-3,29],'Africa/Cairo':[30,31],'Africa/Casablanca':[34,-8],'Africa/Ceuta':[36,-5],'Africa/Conakry':[10,-14],'Africa/Dakar':[15,-17],'Africa/Dar_es_Salaam':[-7,39],'Africa/Djibouti':[12,43],'Africa/Douala':[4,10],'Africa/El_Aaiun':[27,-13],'Africa/Freetown':[8,-13],'Africa/Gaborone':[-25,26],'Africa/Harare':[-18,31],'Africa/Johannesburg':[-26,28],'Africa/Juba':[5,32],'Africa/Kampala':[0,32],'Africa/Khartoum':[16,33],'Africa/Kigali':[-2,30],'Africa/Kinshasa':[-4,15],'Africa/Lagos':[6,3],'Africa/Libreville':[0,9],'Africa/Lome':[6,1],'Africa/Luanda':[-9,13],'Africa/Lubumbashi':[-12,27],'Africa/Lusaka':[-15,28],'Africa/Malabo':[4,9],'Africa/Maputo':[-26,33],'Africa/Maseru':[-29,28],'Africa/Mbabane':[-26,31],'Africa/Mogadishu':[2,45],'Africa/Monrovia':[6,-11],'Africa/Nairobi':[-1,37],'Africa/Ndjamena':[12,15],'Africa/Niamey':[14,2],'Africa/Nouakchott':[18,-16],'Africa/Ouagadougou':[12,-2],'Africa/Porto-Novo':[6,3],'Africa/Sao_Tome':[0,7],'Africa/Tripoli':[33,13],'Africa/Tunis':[37,10],'Africa/Windhoek':[-23,17],'America/Adak':[52,-177],'America/Anchorage':[61,-150],'America/Anguilla':[18,-63],'America/Antigua':[17,-62],'America/Araguaina':[-7,-48],'America/Argentina/Buenos_Aires':[-35,-58],'America/Argentina/Catamarca':[-28,-66],'America/Argentina/Cordoba':[-31,-64],'America/Argentina/Jujuy':[-24,-65],'America/Argentina/La_Rioja':[-29,-67],'America/Argentina/Mendoza':[-33,-69],'America/Argentina/Rio_Gallegos':[-52,-69],'America/Argentina/Salta':[-25,-65],'America/Argentina/San_Juan':[-32,-69],'America/Argentina/San_Luis':[-33,-66],'America/Argentina/Tucuman':[-27,-65],'America/Argentina/Ushuaia':[-55,-68],'America/Aruba':[12,-70],'America/Asuncion':[-25,-58],'America/Atikokan':[49,-92],'America/Bahia':[-13,-39],'America/Bahia_Banderas':[21,-105],'America/Barbados':[13,-60],'America/Belem':[-1,-48],'America/Belize':[18,-88],'America/Blanc-Sablon':[51,-57],'America/Boa_Vista':[3,-61],'America/Bogota':[5,-74],'America/Boise':[44,-116],'America/Cambridge_Bay':[69,-105],'America/Campo_Grande':[-20,-55],'America/Cancun':[21,-87],'America/Caracas':[10,-67],'America/Cayenne':[5,-52],'America/Cayman':[19,-81],'America/Chicago':[42,-88],'America/Chihuahua':[29,-106],'America/Ciudad_Juarez':[32,-106],'America/Costa_Rica':[10,-84],'America/Coyhaique':[-46,-72],'America/Creston':[49,-117],'America/Cuiaba':[-16,-56],'America/Curacao':[12,-69],'America/Danmarkshavn':[77,-19],'America/Dawson':[64,-139],'America/Dawson_Creek':[56,-120],'America/Denver':[40,-105],'America/Detroit':[42,-83],'America/Dominica':[15,-61],'America/Edmonton':[54,-113],'America/Eirunepe':[-7,-70],'America/El_Salvador':[14,-89],'America/Fort_Nelson':[59,-123],'America/Fortaleza':[-4,-38],'America/Glace_Bay':[46,-60],'America/Goose_Bay':[53,-60],'America/Grand_Turk':[21,-71],'America/Grenada':[12,-62],'America/Guadeloupe':[16,-62],'America/Guatemala':[15,-91],'America/Guayaquil':[-2,-80],'America/Guyana':[7,-58],'America/Halifax':[45,-64],'America/Havana':[23,-82],'America/Hermosillo':[29,-111],'America/Indiana/Indianapolis':[40,-86],'America/Indiana/Knox':[41,-87],'America/Indiana/Marengo':[38,-86],'America/Indiana/Petersburg':[38,-87],'America/Indiana/Tell_City':[38,-87],'America/Indiana/Vevay':[39,-85],'America/Indiana/Vincennes':[39,-88],'America/Indiana/Winamac':[41,-87],'America/Inuvik':[68,-134],'America/Iqaluit':[64,-68],'America/Jamaica':[18,-77],'America/Juneau':[58,-134],'America/Kentucky/Louisville':[38,-86],'America/Kentucky/Monticello':[37,-85],'America/Kralendijk':[12,-68],'America/La_Paz':[-16,-68],'America/Lima':[-12,-77],'America/Los_Angeles':[34,-118],'America/Lower_Princes':[18,-63],'America/Maceio':[-10,-36],'America/Managua':[12,-86],'America/Manaus':[-3,-60],'America/Marigot':[18,-63],'America/Martinique':[15,-61],'America/Matamoros':[26,-98],'America/Mazatlan':[23,-106],'America/Menominee':[45,-88],'America/Merida':[21,-90],'America/Metlakatla':[55,-132],'America/Mexico_City':[19,-99],'America/Miquelon':[47,-56],'America/Moncton':[46,-65],'America/Monterrey':[26,-100],'America/Montevideo':[-35,-56],'America/Montserrat':[17,-62],'America/Nassau':[25,-77],'America/New_York':[41,-74],'America/Nome':[65,-165],'America/Noronha':[-4,-32],'America/North_Dakota/Beulah':[47,-102],'America/North_Dakota/Center':[47,-101],'America/North_Dakota/New_Salem':[47,-101],'America/Nuuk':[64,-52],'America/Ojinaga':[30,-104],'America/Panama':[9,-80],'America/Paramaribo':[6,-55],'America/Phoenix':[33,-112],'America/Port-au-Prince':[19,-72],'America/Port_of_Spain':[11,-62],'America/Porto_Velho':[-9,-64],'America/Puerto_Rico':[18,-66],'America/Punta_Arenas':[-53,-71],'America/Rankin_Inlet':[63,-92],'America/Recife':[-8,-35],'America/Regina':[50,-105],'America/Resolute':[75,-95],'America/Rio_Branco':[-10,-68],'America/Santarem':[-2,-55],'America/Santiago':[-33,-71],'America/Santo_Domingo':[18,-70],'America/Sao_Paulo':[-24,-47],'America/Scoresbysund':[70,-22],'America/Sitka':[57,-135],'America/St_Barthelemy':[18,-63],'America/St_Johns':[48,-53],'America/St_Kitts':[17,-63],'America/St_Lucia':[14,-61],'America/St_Thomas':[18,-65],'America/St_Vincent':[13,-61],'America/Swift_Current':[50,-108],'America/Tegucigalpa':[14,-87],'America/Thule':[77,-69],'America/Tijuana':[33,-117],'America/Toronto':[44,-79],'America/Tortola':[18,-65],'America/Vancouver':[49,-123],'America/Whitehorse':[61,-135],'America/Winnipeg':[50,-97],'America/Yakutat':[60,-140],'Antarctica/Casey':[-66,111],'Antarctica/Davis':[-69,78],'Antarctica/DumontDUrville':[-67,140],'Antarctica/Macquarie':[-54,159],'Antarctica/Mawson':[-68,63],'Antarctica/McMurdo':[-78,167],'Antarctica/Palmer':[-65,-64],'Antarctica/Rothera':[-68,-68],'Antarctica/Syowa':[-69,40],'Antarctica/Troll':[-72,3],'Antarctica/Vostok':[-78,107],'Arctic/Longyearbyen':[78,16],'Asia/Aden':[13,45],'Asia/Almaty':[43,77],'Asia/Amman':[32,36],'Asia/Anadyr':[65,177],'Asia/Aqtau':[45,50],'Asia/Aqtobe':[50,57],'Asia/Ashgabat':[38,58],'Asia/Atyrau':[47,52],'Asia/Baghdad':[33,44],'Asia/Bahrain':[26,51],'Asia/Baku':[40,50],'Asia/Bangkok':[14,101],'Asia/Barnaul':[53,84],'Asia/Beirut':[34,36],'Asia/Bishkek':[43,75],'Asia/Brunei':[5,115],'Asia/Chita':[52,113],'Asia/Colombo':[7,80],'Asia/Damascus':[34,36],'Asia/Dhaka':[24,90],'Asia/Dili':[-9,126],'Asia/Dubai':[25,55],'Asia/Dushanbe':[39,69],'Asia/Famagusta':[35,34],'Asia/Gaza':[32,34],'Asia/Hebron':[32,35],'Asia/Ho_Chi_Minh':[11,107],'Asia/Hong_Kong':[22,114],'Asia/Hovd':[48,92],'Asia/Irkutsk':[52,104],'Asia/Jakarta':[-6,107],'Asia/Jayapura':[-3,141],'Asia/Jerusalem':[32,35],'Asia/Kabul':[35,69],'Asia/Kamchatka':[53,159],'Asia/Karachi':[25,67],'Asia/Kathmandu':[28,85],'Asia/Khandyga':[63,136],'Asia/Kolkata':[23,88],'Asia/Krasnoyarsk':[56,93],'Asia/Kuala_Lumpur':[3,102],'Asia/Kuching':[2,110],'Asia/Kuwait':[29,48],'Asia/Macau':[22,114],'Asia/Magadan':[60,151],'Asia/Makassar':[-5,119],'Asia/Manila':[15,121],'Asia/Muscat':[24,59],'Asia/Nicosia':[35,33],'Asia/Novokuznetsk':[54,87],'Asia/Novosibirsk':[55,83],'Asia/Omsk':[55,73],'Asia/Oral':[51,51],'Asia/Phnom_Penh':[12,105],'Asia/Pontianak':[0,109],'Asia/Pyongyang':[39,126],'Asia/Qatar':[25,52],'Asia/Qostanay':[53,64],'Asia/Qyzylorda':[45,65],'Asia/Riyadh':[25,47],'Asia/Sakhalin':[47,143],'Asia/Samarkand':[40,67],'Asia/Seoul':[38,127],'Asia/Shanghai':[31,121],'Asia/Singapore':[1,104],'Asia/Srednekolymsk':[67,154],'Asia/Taipei':[25,122],'Asia/Tashkent':[41,69],'Asia/Tbilisi':[42,45],'Asia/Tehran':[36,51],'Asia/Thimphu':[27,90],'Asia/Tokyo':[36,140],'Asia/Tomsk':[56,85],'Asia/Ulaanbaatar':[48,107],'Asia/Urumqi':[44,88],'Asia/Ust-Nera':[65,143],'Asia/Vientiane':[18,103],'Asia/Vladivostok':[43,132],'Asia/Yakutsk':[62,130],'Asia/Yangon':[17,96],'Asia/Yekaterinburg':[57,61],'Asia/Yerevan':[40,44],'Atlantic/Azores':[38,-26],'Atlantic/Bermuda':[32,-65],'Atlantic/Canary':[28,-15],'Atlantic/Cape_Verde':[15,-24],'Atlantic/Faroe':[62,-7],'Atlantic/Madeira':[33,-17],'Atlantic/Reykjavik':[64,-22],'Atlantic/South_Georgia':[-54,-37],'Atlantic/St_Helena':[-16,-6],'Atlantic/Stanley':[-52,-58],'Australia/Adelaide':[-35,139],'Australia/Brisbane':[-27,153],'Australia/Broken_Hill':[-32,141],'Australia/Darwin':[-12,131],'Australia/Eucla':[-32,129],'Australia/Hobart':[-43,147],'Australia/Lindeman':[-20,149],'Australia/Lord_Howe':[-32,159],'Australia/Melbourne':[-38,145],'Australia/Perth':[-32,116],'Australia/Sydney':[-34,151],'Europe/Amsterdam':[52,5],'Europe/Andorra':[42,2],'Europe/Astrakhan':[46,48],'Europe/Athens':[38,24],'Europe/Belgrade':[45,20],'Europe/Berlin':[52,13],'Europe/Bratislava':[48,17],'Europe/Brussels':[51,4],'Europe/Bucharest':[44,26],'Europe/Budapest':[48,19],'Europe/Busingen':[48,9],'Europe/Chisinau':[47,29],'Europe/Copenhagen':[56,13],'Europe/Dublin':[53,-6],'Europe/Gibraltar':[36,-5],'Europe/Guernsey':[49,-3],'Europe/Helsinki':[60,25],'Europe/Isle_of_Man':[54,-4],'Europe/Istanbul':[41,29],'Europe/Jersey':[49,-2],'Europe/Kaliningrad':[55,20],'Europe/Kirov':[59,50],'Europe/Kyiv':[50,31],'Europe/Lisbon':[39,-9],'Europe/Ljubljana':[46,15],'Europe/London':[52,0],'Europe/Luxembourg':[50,6],'Europe/Madrid':[40,-4],'Europe/Malta':[36,15],'Europe/Mariehamn':[60,20],'Europe/Minsk':[54,28],'Europe/Monaco':[44,7],'Europe/Moscow':[56,38],'Europe/Oslo':[60,11],'Europe/Paris':[49,2],'Europe/Podgorica':[42,19],'Europe/Prague':[50,14],'Europe/Riga':[57,24],'Europe/Rome':[42,12],'Europe/Samara':[53,50],'Europe/San_Marino':[44,12],'Europe/Sarajevo':[44,18],'Europe/Saratov':[52,46],'Europe/Simferopol':[45,34],'Europe/Skopje':[42,21],'Europe/Sofia':[43,23],'Europe/Stockholm':[59,18],'Europe/Tallinn':[59,25],'Europe/Tirane':[41,20],'Europe/Ulyanovsk':[54,48],'Europe/Vaduz':[47,10],'Europe/Vatican':[42,12],'Europe/Vienna':[48,16],'Europe/Vilnius':[55,25],'Europe/Volgograd':[49,44],'Europe/Warsaw':[52,21],'Europe/Zagreb':[46,16],'Europe/Zurich':[47,9],'Indian/Antananarivo':[-19,48],'Indian/Chagos':[-7,72],'Indian/Christmas':[-10,106],'Indian/Cocos':[-12,97],'Indian/Comoro':[-12,43],'Indian/Kerguelen':[-49,70],'Indian/Mahe':[-5,55],'Indian/Maldives':[4,74],'Indian/Mauritius':[-20,58],'Indian/Mayotte':[-13,45],'Indian/Reunion':[-21,55],'Pacific/Apia':[-14,-172],'Pacific/Auckland':[-37,175],'Pacific/Bougainville':[-6,156],'Pacific/Chatham':[-44,-177],'Pacific/Chuuk':[7,152],'Pacific/Easter':[-27,-109],'Pacific/Efate':[-18,168],'Pacific/Fakaofo':[-9,-171],'Pacific/Fiji':[-18,178],'Pacific/Funafuti':[-9,179],'Pacific/Galapagos':[-1,-90],'Pacific/Gambier':[-23,-135],'Pacific/Guadalcanal':[-10,160],'Pacific/Guam':[13,145],'Pacific/Honolulu':[21,-158],'Pacific/Kanton':[-3,-172],'Pacific/Kiritimati':[2,-157],'Pacific/Kosrae':[5,163],'Pacific/Kwajalein':[9,167],'Pacific/Majuro':[7,171],'Pacific/Marquesas':[-9,-140],'Pacific/Midway':[28,-177],'Pacific/Nauru':[-1,167],'Pacific/Niue':[-19,-170],'Pacific/Norfolk':[-29,168],'Pacific/Noumea':[-22,166],'Pacific/Pago_Pago':[-14,-171],'Pacific/Palau':[7,134],'Pacific/Pitcairn':[-25,-130],'Pacific/Pohnpei':[7,158],'Pacific/Port_Moresby':[-10,147],'Pacific/Rarotonga':[-21,-160],'Pacific/Saipan':[15,146],'Pacific/Tahiti':[-18,-150],'Pacific/Tarawa':[1,173],'Pacific/Tongatapu':[-21,-175],'Pacific/Wake':[19,167],'Pacific/Wallis':[-13,-176],'Africa/Asmera':[15,39],'America/Buenos_Aires':[-35,-58],'America/Catamarca':[-28,-66],'America/Coral_Harbour':[49,-92],'America/Cordoba':[-31,-64],'America/Godthab':[64,-52],'America/Indianapolis':[40,-86],'America/Jujuy':[-24,-65],'America/Louisville':[38,-86],'America/Mendoza':[-33,-69],'Asia/Calcutta':[23,88],'Asia/Katmandu':[28,85],'Asia/Rangoon':[17,96],'Asia/Saigon':[11,107],'Atlantic/Faeroe':[62,-7],'Europe/Kiev':[50,31],'Pacific/Enderbury':[-3,-172],'Pacific/Ponape':[7,158],'Pacific/Truk':[7,152]};
+function lugar(now){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  return ZONAS[tz]||[40,-now.getTimezoneOffset()/4]}
+// Salida y puesta del sol en minutos de la hora local (fórmulas aproximadas de la NOAA)
+function sol(now){var ll=lugar(now),rad=Math.PI/180,y0=new Date(now.getFullYear(),0,1),
+  n=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-y0)/864e5)+1,g=2*Math.PI/365*(n-1),
+  eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
+  de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
+  c=(Math.cos(90.833*rad)-Math.sin(ll[0]*rad)*Math.sin(de))/(Math.cos(ll[0]*rad)*Math.cos(de));
+  if(c>1)return{up:-1,down:-1};if(c<-1)return{up:0,down:1440};
+  var ha=Math.acos(c)/rad,noon=720-4*ll[1]-eq-now.getTimezoneOffset();return{up:noon-4*ha,down:noon+4*ha}}
+function cielo(now){var s=sol(now),m=now.getHours()*60+now.getMinutes();return(m>=s.up&&m<s.down)?'day':'night'}
+function hm(t){var x=/^(\d{1,2}):(\d{2})/.exec(t||'');return x?(+x[1])*60+(+x[2]):null}
+function tramo(now){var m=now.getHours()*60+now.getMinutes(),a=hm(S.times.am),p=hm(S.times.pm);if(a==null)a=480;if(p==null)p=1320;if(p<=a)p+=1440;
+  var mid=Math.round((a+p)/2)%1440,start=Math.max(0,Math.min(240,a-60));
+  return mid>start?(m>=start&&m<mid?'am':'pm'):(m>=start||m<mid?'am':'pm')}
+function setSky(k){S.sky=k;app.classList.toggle('is-pm',k==='night');app.classList.toggle('is-am',k!=='night')}
+// Cada minuto (y al volver a la app) se comprueba la hora; en la demo se puede forzar desde el menú
+function clock(){if(S.manual||drag||mantra.open)return;var now=new Date(),sc=tramo(now),k=cielo(now);if(k!==S.sky)setSky(k);if(sc!==S.scene)setScene(sc)}
 function nextAviso(){return S.scene==='am'?'Esta noche te avisamos '+at(S.times.pm)+'.':'Mañana te avisamos '+at(S.times.am)+'.'}
 function hint(k){
   var g=G(),done=g.phase==='done',day=k==='dayDone',nx=nextPending(),sub=T[k]||k,hora=$('btn-hora');
@@ -434,6 +467,8 @@ function hint(k){
     $('btn-skip').hidden=true;$('btn-next').hidden=true;hora.hidden=false;hora.textContent='Retomar la práctica';turn();return}
   if(!S.glasses.length){$('now-title').textContent='Crea tu primer vaso';$('hint').textContent='Escribe en un papel lo que quieres liberar y pon encima un vaso con agua hasta ¾.';
     $('btn-skip').hidden=true;$('btn-next').hidden=true;hora.hidden=true;$('btn-crear').hidden=false;turn();return}
+  if(!g.text){$('now-title').textContent='Ponle nombre a tu papel';$('hint').textContent='Toca el sobre de arriba y escribe lo que quieres liberar.';
+    $('btn-skip').hidden=true;$('btn-next').hidden=true;hora.hidden=true;turn();return}
   if(done&&!day)sub=(g.count===1?'Va 1 vaciado. ':'Van '+g.count+' vaciados. ')+(nx>=0?'Te queda el vaso de «'+S.glasses[nx].text+'».':nextAviso());
   $('now-title').textContent=day?T.dayT:done?T.doneT:g.phase==='pending'?T.change:T.fillT;
   $('hint').textContent=sub;$('btn-skip').hidden=done;$('btn-next').hidden=!(done&&nx>=0)||day;
@@ -511,7 +546,7 @@ function mix(a,b,t){return'rgba('+Math.round(lerp(a[0],b[0],t))+','+Math.round(l
 var specks=[];for(var s0=0;s0<16;s0++)specks.push({u:Math.random(),v:Math.random(),r:.8+Math.random()*1.6,p:Math.random()*6.28});
 function ell(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.2832)}
 function draw(t){
-  var g=G(),C=PAL[S.scene],lift=clamp((rest.y-sim.y)/(GH*.3),0,1);
+  var g=G(),night=S.sky==='night',C=PAL[night?'pm':'am'],lift=clamp((rest.y-sim.y)/(GH*.3),0,1);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   if(!S.glasses.length)return;
   // desagüe (aparece al levantar el vaso)
@@ -527,7 +562,7 @@ function draw(t){
     else if(g.phase==='empty'||(g.phase==='adjust'&&g.vol<.69)){var pr=tw*(.62+.16*Math.sin(t*3.2));ctx.globalAlpha=.3+.25*Math.sin(t*3.2);ell(sim.x,sim.y-GH*.45,pr,pr);ctx.strokeStyle=C.ok;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}
   }
   // la luz atraviesa el agua y tiñe la mesa del color que tenga: gris si está turbia, verde agua si está limpia
-  if(g.vol>.05){var cl=(1-lift)*Math.min(1,g.vol/.75),lx=sim.x+(S.scene==='am'?-bw*1.25:bw*1.1),ly=rest.y+bw*.16,cr=bw*1.9,wc=mix(C.wB,C.mB,g.murk).replace(/[\d.]+\)$/,'');
+  if(g.vol>.05){var cl=(1-lift)*Math.min(1,g.vol/.75),lx=sim.x+(night?bw*1.1:-bw*1.25),ly=rest.y+bw*.16,cr=bw*1.9,wc=mix(C.wB,C.mB,g.murk).replace(/[\d.]+\)$/,'');
     var cg=ctx.createRadialGradient(lx,ly,1,lx,ly,cr);cg.addColorStop(0,wc+(.42*cl).toFixed(3)+')');cg.addColorStop(.55,wc+(.16*cl).toFixed(3)+')');cg.addColorStop(1,wc+'0)');
     ctx.save();ctx.translate(lx,ly);ctx.scale(1,.3);ctx.translate(-lx,-ly);ell(lx,ly,cr,cr);ctx.fillStyle=cg;ctx.fill();ctx.restore()}
   // sombra del vaso
@@ -552,9 +587,9 @@ function draw(t){
       ell(sx,sy,g.murk>.05?s.r:s.r*.6,g.murk>.05?s.r:s.r*.6);ctx.fill()});ctx.globalAlpha=1;ctx.restore()}
   // cristal (frente): base, contorno, brillos y marca de ¾
   ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-bw+1.5,GH/2-9);ctx.lineTo(bw-1.5,GH/2-9);ctx.lineTo(bw,GH/2);ctx.lineTo(-bw,GH/2);ctx.closePath();ctx.fillStyle=S.scene==='am'?'rgba(255,255,255,.62)':'rgba(238,237,254,.2)';ctx.fill();
+  ctx.beginPath();ctx.moveTo(-bw+1.5,GH/2-9);ctx.lineTo(bw-1.5,GH/2-9);ctx.lineTo(bw,GH/2);ctx.lineTo(-bw,GH/2);ctx.closePath();ctx.fillStyle=night?'rgba(238,237,254,.2)':'rgba(255,255,255,.62)';ctx.fill();
   ctx.beginPath();ctx.moveTo(-tw,-GH/2);ctx.lineTo(-bw,GH/2);ctx.ellipse(0,GH/2,bw,bw*.13,0,Math.PI,0,true);ctx.lineTo(tw,-GH/2);ctx.strokeStyle=C.line;ctx.lineWidth=2.4;ctx.stroke();
-  ctx.beginPath();ctx.ellipse(0,-GH/2,tw,tw*.11,0,0,6.2832);ctx.fillStyle=S.scene==='am'?'rgba(255,255,255,.22)':'rgba(238,237,254,.06)';ctx.fill();ctx.lineWidth=1.6;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,-GH/2,tw,tw*.11,0,0,6.2832);ctx.fillStyle=night?'rgba(238,237,254,.06)':'rgba(255,255,255,.22)';ctx.fill();ctx.lineWidth=1.6;ctx.stroke();
   ctx.beginPath();ctx.moveTo(-tw*.76,-GH/2+14);ctx.lineTo(-bw*.74,GH/2-22);ctx.strokeStyle=C.hi;ctx.lineWidth=Math.max(4,GH*.028);ctx.stroke();
   ctx.beginPath();ctx.moveTo(tw*.8,-GH/2+18);ctx.lineTo(bw*.86,-GH*.02);ctx.lineWidth=1.8;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;
   if(g.phase!=='pending'){var my=GH/2-9-(GH-9)*markH,mw=lerp(bw,tw,markH)-3,ok=g.vol>=.69&&g.vol<=.81;
@@ -574,7 +609,7 @@ function draw(t){
 var drag=null,holdT=0;
 function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 cv.addEventListener('pointerdown',function(e){
-  if(mantra.open||S.paused||S.notifOff||!S.glasses.length)return;var p=pos(e);
+  if(mantra.open||S.paused||S.notifOff||!G().text)return;var p=pos(e);
   if(Math.abs(p.x-sim.x)>tw+34||p.y<sim.y-GH-26||p.y>sim.y+40)return;
   e.preventDefault();var g=G();
   if(g.phase==='done'){sim.wob=1;hint('done');return}
@@ -603,10 +638,9 @@ $('btn-intro').addEventListener('click',function(){$('intro').hidden=true;if(!S.
 /* ───────── Avisos: el sobre de arriba ───────── */
 // El aviso de un tramo «ha llegado» cuando pasa su hora. En el prototipo la escena ya marca el tramo.
 function arrived(slot){return true}
-function pendingNow(){return !S.paused&&!S.notifOff&&S.glasses.length>0&&arrived(S.scene)&&S.glasses.some(function(g){return !g[S.scene]})}
-function renderBadge(){var b=$('avisos-badge'),p=pendingNow();
-  b.hidden=!(S.notifOff||p);b.textContent=S.notifOff?'!':'1';
-  $('btn-avisos').setAttribute('aria-label','Tus avisos'+(S.notifOff?': apagados en este móvil':p?': 1 pendiente':''))}
+function unnamed(){var n=0;S.glasses.forEach(function(g){if(!g.text)n++});return n}
+function renderBadge(){var b=$('sobre-badge'),n=unnamed();b.hidden=!n;b.textContent=String(n);
+  $('btn-sobre').setAttribute('aria-label','Tu papel'+(n?(n===1?': 1 vaso sin nombre':': '+n+' vasos sin nombre'):''))}
 function slotState(slot){
   if(S.paused)return['En pausa',''];
   if(S.glasses.length&&S.glasses.every(function(g){return g[slot]}))return['Anotado','ok'];
@@ -631,10 +665,14 @@ function closeAvisos(){
   if(first&&!S.tourSeen)startTour();else if(avisosFrom)avisosFrom.focus();
 }
 $('btn-avisos-ok').addEventListener('click',closeAvisos);
-$('btn-avisos').addEventListener('click',function(){openAvisos(false,$('btn-avisos'))});
+// El sobre abre tu papel; si hay un vaso nuevo sin nombre, va directo a ese
+$('btn-sobre').addEventListener('click',function(){
+  if(!S.glasses.length){addGlass();return}
+  if(G().text)for(var i=0;i<S.glasses.length;i++)if(!S.glasses[i].text){goGlass(i);break}
+  openPapel($('btn-sobre'))});
 $('btn-hora').addEventListener('click',function(){if(S.paused){S.paused=false;renderHUD();baseHint()}else openAvisos(false,$('btn-hora'))});
 $('btn-reactivar').addEventListener('click',function(){S.notifOff=false;renderHUD();baseHint()});
-$('btn-crear').addEventListener('click',function(){openPapel('new',$('btn-crear'))});
+$('btn-crear').addEventListener('click',addGlass);
 
 /* ───────── Vasos en pequeño, papel y escena ───────── */
 var GLASS_SVG='<svg viewBox="0 0 22 28" aria-hidden="true"><path class="g" d="M2.5 2h17l-2.1 23a1.8 1.8 0 0 1-1.8 1.6H6.4a1.8 1.8 0 0 1-1.8-1.6z"/><path class="w" d="M4.3 9.5h13.4l-1.3 15.1a1 1 0 0 1-1 .9H6.6a1 1 0 0 1-1-.9z"/><g class="sp"><circle cx="9" cy="17" r=".95"/><circle cx="13.4" cy="21.2" r=".75"/><circle cx="12.2" cy="13.4" r=".65"/></g><path class="h" d="M5.6 4.6 6.8 20"/></svg>';
@@ -644,18 +682,18 @@ function renderTop(){
   box.textContent='';
   S.glasses.forEach(function(g,i){var b=document.createElement('button'),done=!!g[S.scene];b.className='vt'+(done?' done':'');
     if(i===S.current)b.setAttribute('aria-current','true');
-    b.setAttribute('aria-label',g.text+(done?', anotado':', falta anotarlo'));b.innerHTML=GLASS_SVG;
+    b.setAttribute('aria-label',(g.text||'Vaso sin nombre')+(g.text?(done?', anotado':', falta anotarlo'):''));b.innerHTML=GLASS_SVG;
     // Tocar el vaso que ya está a la vista abre su papel
-    b.addEventListener('click',function(){if(i===S.current)openPapel('edit',b);else goGlass(i)});box.appendChild(b)});
+    b.addEventListener('click',function(){if(i===S.current)openPapel(b);else goGlass(i)});box.appendChild(b)});
   if(S.glasses.length<5){var a=document.createElement('button');a.className='vt add';a.id='btn-add';
     a.setAttribute('aria-label','Añadir un vaso ('+S.glasses.length+' de 5)');a.innerHTML=ADD_SVG;
-    a.addEventListener('click',function(){openPapel('new',a)});box.appendChild(a)}
+    a.addEventListener('click',addGlass);box.appendChild(a)}
   if(fi>=0&&box.children[fi])box.children[fi].focus();
 }
 // Letra más pequeña cuanto más largo es lo escrito, para que quepa en el papel
-function setPaper(t){var n=(t||'').length;$('paper-text').textContent=t;$('paper').hidden=!S.glasses.length;
+function setPaper(t){var n=(t||'').length;$('paper-text').textContent=t||'Escribe aquí';$('paper').hidden=!S.glasses.length;$('paper').classList.toggle('blank',!t);
   $('paper').style.setProperty('--pf',(n<=20?.2:Math.max(.1,.2*20/n)).toFixed(3));
-  $('btn-papel').setAttribute('aria-label','Tu papel: '+t+'. Cambiar lo que has escrito');placePaperBtn()}
+  $('btn-papel').setAttribute('aria-label',t?'Tu papel: '+t+'. Cambiar lo que has escrito':'Tu papel, aún sin nombre. Escribir lo que quieres liberar');placePaperBtn()}
 function placePaperBtn(){var b=$('btn-papel'),s=scene.getBoundingClientRect(),r=$('paper-text').parentNode.getBoundingClientRect();
   if(!s.width||!r.width||!S.glasses.length){b.hidden=true;return}
   var top=Math.max(r.top-s.top-6,rest.y+6),bot=Math.min(r.bottom-s.top+8,H-2);
@@ -669,50 +707,56 @@ function renderHUD(){
 function goGlass(i){if(drag||i<0)return;S.current=i;sim.parts.length=0;sim.filling=false;renderHUD();baseHint()}
 $('btn-next').addEventListener('click',function(){goGlass(nextPending())});
 function setScene(sc){
-  S.scene=sc;app.classList.toggle('is-pm',sc==='pm');app.classList.toggle('is-am',sc==='am');
+  S.scene=sc;
   syncPhases();renderHUD();baseHint();
 }
 
 /* ───────── Tu papel: cambiar lo escrito, añadir un vaso o cerrarlo ───────── */
-var papel={mode:'edit',kind:'Creencia',from:null};
+var papel={kind:'Creencia',from:null,quit:false};
 function setKind(k){papel.kind=k;$('k-creencia').setAttribute('aria-checked',String(k==='Creencia'));$('k-efecto').setAttribute('aria-checked',String(k==='Efecto'));
   $('papel-txt').placeholder=k==='Creencia'?'La edad me envejece':'Las canas'}
 function okPapel(){$('btn-papel-ok').disabled=!$('papel-txt').value.trim()}
-function openPapel(mode,from){
-  var nw=mode==='new',g=G();if(nw&&S.glasses.length>=5)return;if(!nw&&!g.id)return;
-  papel.mode=mode;papel.from=from||null;
-  $('papel-title').textContent=nw?'Nuevo vaso':'Tu papel';
-  $('papel-lead').textContent=nw?'Escribe en un papel lo que quieres liberar, pon encima un vaso con agua hasta ¾ y escríbelo también aquí.':'Si cambias lo que pone en tu papel de verdad, cámbialo también aquí.';
-  setKind(nw?'Creencia':g.kind);$('papel-txt').value=nw?'':g.text;$('btn-papel-ok').textContent=nw?'Crear vaso':'Guardar';
-  $('papel-cerrar').hidden=nw;$('papel-motivos').hidden=true;$('btn-papel-cerrar').setAttribute('aria-expanded','false');
+// Un vaso nuevo empieza sobre un papel en blanco: el sobre avisa de que le falta el nombre
+function addGlass(){if(S.glasses.length>=5)return;
+  S.glasses.push({id:'g'+Date.now().toString(36),kind:'Creencia',text:'',days:1,count:0,am:false,pm:false,vol:.75,murk:1,phase:'pending'});
+  if($('view-hoy').hidden)show('hoy');goGlass(S.glasses.length-1);buzz(10)}
+function openPapel(from){
+  var g=G();if(!g.id)return;papel.from=from||null;papel.quit=!g.text&&!g.count;
+  $('papel-title').textContent='Tu papel';
+  $('papel-lead').textContent=g.text?'Si cambias lo que pone en tu papel de verdad, cámbialo también aquí.':'Escribe lo mismo que en tu papel de verdad: lo que quieres liberar.';
+  setKind(g.kind||'Creencia');$('papel-txt').value=g.text;$('btn-papel-ok').textContent='Guardar';
+  $('btn-papel-cerrar').textContent=papel.quit?'Quitar este vaso':'Cerrar este vaso';
+  $('papel-motivos').hidden=true;$('btn-papel-cerrar').setAttribute('aria-expanded','false');
   okPapel();$('papel').hidden=false;$('papel').focus();
 }
 function closePapel(){$('papel').hidden=true;var f=papel.from;if(f&&f.isConnected&&!f.hidden)f.focus()}
 function savePapel(){var t=$('papel-txt').value.trim().replace(/\s+/g,' ');if(!t)return;
-  if(papel.mode==='new'){S.glasses.push({id:'g'+Date.now().toString(36),kind:papel.kind,text:t,days:1,count:0,am:false,pm:false,vol:.75,murk:1,phase:'pending'});
-    $('papel').hidden=true;if($('view-hoy').hidden)show('hoy');goGlass(S.glasses.length-1);return}
   var g=G();g.text=t;g.kind=papel.kind;closePapel();renderHUD();baseHint();
 }
 // Cerrar un vaso: solo por las razones del método
-function closeGlass(r){var g=G();if(!g.id)return;S.glasses.splice(S.current,1);S.closedList.push({text:g.text,r:r});$('papel').hidden=true;
+function closeGlass(r){var g=G();if(!g.id)return;S.glasses.splice(S.current,1);if(r)S.closedList.push({text:g.text,r:r});$('papel').hidden=true;
   S.current=0;for(var i=0;i<S.glasses.length;i++)if(!S.glasses[i][S.scene]){S.current=i;break}
   sim.parts.length=0;sim.filling=false;renderHUD();baseHint();var f=$('vasos-top').querySelector('[aria-current]')||$('btn-add');if(f)f.focus()}
 $('k-creencia').addEventListener('click',function(){setKind('Creencia')});$('k-efecto').addEventListener('click',function(){setKind('Efecto')});
 $('papel-txt').addEventListener('input',okPapel);
 $('papel-txt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();savePapel()}});
 $('btn-papel-ok').addEventListener('click',savePapel);$('btn-papel-x').addEventListener('click',closePapel);
-$('btn-papel').addEventListener('click',function(){openPapel('edit',$('btn-papel'))});
-$('btn-papel-cerrar').addEventListener('click',function(){var m=$('papel-motivos'),o=m.hidden;m.hidden=!o;$('btn-papel-cerrar').setAttribute('aria-expanded',String(o))});
+$('btn-papel').addEventListener('click',function(){openPapel($('btn-papel'))});
+$('btn-papel-cerrar').addEventListener('click',function(){if(papel.quit){closeGlass(null);return}var m=$('papel-motivos'),o=m.hidden;m.hidden=!o;$('btn-papel-cerrar').setAttribute('aria-expanded',String(o))});
 [].forEach.call($('papel-motivos').querySelectorAll('.motivo'),function(b){b.addEventListener('click',function(){closeGlass(b.getAttribute('data-r'))})});
 
 /* ───────── Menú: días y camino, avisos, recorrido y pausa ───────── */
 function renderMenu(){
   $('m-streak').textContent=S.streak;$('m-streak-txt').textContent=(S.streak===1?'día sostenido':'días sostenidos')+(S.paused?', en pausa':'');
+  var left=Math.max(0,30-S.streak);$('m-camino-s').textContent=!left?'Primera etapa superada':left===1?'Te queda 1 día para la primera etapa':'Te quedan '+left+' días para la primera etapa';
+  $('m-bar').style.width=Math.min(100,S.streak/30*100).toFixed(1)+'%';
+  $('m-pausa-i').innerHTML=S.paused?PLAY_SVG:PAUSE_SVG;
   $('m-avisos-sub').textContent=S.notifOff?'Apagados en este móvil':S.paused?'En pausa':'Mañana '+at(S.times.am)+' y noche '+at(S.times.pm);
   $('m-pausa-t').textContent=S.paused?'Retomar la práctica':'Pausar la práctica';
   $('m-pausa-s').textContent=S.paused?'Vuelven los avisos y tu racha sigue donde la dejaste.':'Dejan de llegarte sus avisos y tu racha se congela.';
-  $('txt-escena').textContent=S.scene==='am'?'la noche':'la mañana';$('txt-demo-avisos').textContent=S.notifOff?'Encender':'Apagar';
+  $('txt-escena').textContent=S.sky==='night'?'el día':'la noche';$('btn-hora-real').hidden=!S.manual;$('txt-demo-avisos').textContent=S.notifOff?'Encender':'Apagar';
 }
+var PAUSE_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',PLAY_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 function openMenu(){renderMenu();$('menu').hidden=false;$('btn-menu').setAttribute('aria-expanded','true');$('menu').focus()}
 function closeMenu(focus){$('menu').hidden=true;$('btn-menu').setAttribute('aria-expanded','false');if(focus!==false)$('btn-menu').focus()}
 $('btn-menu').addEventListener('click',openMenu);$('btn-menu-x').addEventListener('click',function(){closeMenu()});
@@ -721,18 +765,18 @@ $('m-avisos').addEventListener('click',function(){closeMenu(false);openAvisos(fa
 $('m-tour').addEventListener('click',function(){closeMenu(false);startTour()});
 $('m-pausa').addEventListener('click',function(){S.paused=!S.paused;closeMenu();renderHUD();baseHint()});
 // Solo en el prototipo: ver la noche y simular que el móvil tiene los avisos apagados
-$('btn-escena').addEventListener('click',function(){if(drag)return;closeMenu();setScene(S.scene==='am'?'pm':'am')});
+$('btn-escena').addEventListener('click',function(){if(drag)return;closeMenu();S.manual=true;var n=S.sky!=='night';setSky(n?'night':'day');setScene(n?'pm':'am')});
+$('btn-hora-real').addEventListener('click',function(){closeMenu();S.manual=false;clock()});
 $('btn-demo-avisos').addEventListener('click',function(){closeMenu();S.notifOff=!S.notifOff;renderHUD();baseHint()});
 
-/* ───────── Recorrido de la primera vez ───────── */
+/* ───────── Tutorial de la primera vez ───────── */
 var tour={on:false,i:0,steps:[]};
 function tourSteps(){
   var st=[];
-  if(S.glasses.length){st.push({k:'glass',t:'Tu vaso',b:'Cuando cambies el agua de tu vaso real, arrastra este hasta el desagüe para anotarlo.'});
-    st.push({k:'btn-papel',t:'Tu papel',b:'Es lo que has escrito en tu papel de verdad. Tócalo si quieres cambiarlo.'})}
+  if(S.glasses.length)st.push({k:'glass',t:'Tu vaso',b:'Cuando cambies el agua de tu vaso real, arrastra este hasta el desagüe para anotarlo.'});
+  st.push({k:'btn-sobre',t:'Tu papel',b:'Aquí escribes lo que pone en tu papel de verdad. Si un vaso nuevo aún no tiene nombre, verás un número.',round:true});
   st.push({k:'vasos-top',t:'Tus vasos',b:'Toca uno para verlo. Con el punteado añades otro, hasta 5.'});
-  st.push({k:'btn-avisos',t:'Tus avisos',b:'A qué hora te avisamos. Si tienes un cambio de agua pendiente, verás un número.',round:true});
-  st.push({k:'btn-menu',t:'Menú',b:'Tus días sostenidos, tu camino y la pausa, por si te vas de viaje.',round:true});
+  st.push({k:'btn-menu',t:'Menú',b:'Tu camino, tus avisos, este tutorial y la pausa, por si te vas de viaje.',round:true});
   st.push({k:'btn-mantra',t:'Tu mantra',b:'Gracias, Te Amo: 30 minutos al día, repartidos como quieras.',pill:true});
   return st.filter(function(s){var e=s.k==='glass'?scene:$(s.k);return e&&!e.hidden&&e.getClientRects().length>0});
 }
@@ -765,7 +809,7 @@ document.addEventListener('keydown',onKey);
 var mantra={open:false,on:false,el:0},SPEED=40,RING=578.05;
 function openMantra(){
   mantra.open=true;$('mantra-layer').hidden=false;
-  if(!S.formulaSeen&&G().id){var g=G();$('formula-text').textContent='¿Qué memorias hay en mí que me hacen '+(g.kind==='Creencia'?'creer':'experimentar')+' «'+g.text.toLowerCase()+'»? Quiero liberarlas.';$('formula').hidden=false;$('pulse-wrap').hidden=true}
+  if(!S.formulaSeen&&G().text){var g=G();$('formula-text').textContent='¿Qué memorias hay en mí que me hacen '+(g.kind==='Creencia'?'creer':'experimentar')+' «'+g.text.toLowerCase()+'»? Quiero liberarlas.';$('formula').hidden=false;$('pulse-wrap').hidden=true}
   else startPulse();
 }
 function startPulse(){S.formulaSeen=true;$('formula').hidden=true;$('pulse-wrap').hidden=false;mantra.on=true;mantra.el=0;paintMantra()}
@@ -819,7 +863,7 @@ function show(v){
   cancelAnimationFrame(raf);if(hoy){measure();last=performance.now();raf=requestAnimationFrame(loop)}else renderCamino();
 }
 $('btn-hoy').addEventListener('click',function(){show('hoy')});
-$('btn-nueva').addEventListener('click',function(){openPapel('new',$('btn-nueva'))});
+$('btn-nueva').addEventListener('click',addGlass);
 window.addEventListener('resize',function(){if(!$('view-hoy').hidden)measure()});
 if(window.ResizeObserver)new ResizeObserver(function(){if(!$('view-hoy').hidden&&!drag)measure()}).observe(scene);
 function start(data){
@@ -827,15 +871,15 @@ function start(data){
   S.glasses.forEach(function(g){if(typeof g.count!=='number')g.count=g.days*2+(g.am?1:0)+(g.pm?1:0)});
   if(!S.times)S.times={am:'08:00',pm:'22:00'};S.paused=!!S.paused;S.notifOff=false;
   if(!S.closedList)S.closedList=[{text:'Resistencias a hacer deporte',r:'indiff'}];if(S.current>=S.glasses.length)S.current=0;
-  app.classList.toggle('is-pm',S.scene==='pm');app.classList.toggle('is-am',S.scene==='am');
-  setScene(S.scene);show('hoy');
+  S.manual=false;var now0=new Date();setSky(cielo(now0));setScene(tramo(now0));show('hoy');
+  setInterval(clock,30000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')clock()});
   if(!S.introSeen)openIntro();else if(!S.tourSeen)startTour();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!$('view-hoy').hidden)measure()});
 }
 var hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(function(){return S});
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data?hot.data:{});
-window.__proto={state:function(){return S},sim:sim,rest:rest,dims:function(){return{W:W,H:H,GH:GH,tw:tw,maxDX:maxDX,sink:sink}}};
+window.__proto={tramo:tramo,cielo:cielo,sol:sol,state:function(){return S},sim:sim,rest:rest,dims:function(){return{W:W,H:H,GH:GH,tw:tw,maxDX:maxDX,sink:sink}}};
 })();
 </script>
 

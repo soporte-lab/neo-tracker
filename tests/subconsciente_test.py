@@ -29,6 +29,9 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         pg.on('response', lambda r: errors.append(('http', r.status, r.url)) if r.status >= 400 and 'favicon' not in r.url and not r.url.endswith('/home/') else None)
         pg.goto(base + path); pg.wait_for_timeout(900); return pg
+    def espera(fr, sel, texto, ms=6000):
+        try: fr.locator(sel).filter(has_text=texto).wait_for(timeout=ms)
+        except Exception: pass
     LS = lambda pg, k: json.loads(pg.evaluate("localStorage.getItem('%s')" % k) or 'null')
     T = lambda pg, i: pg.locator('#' + i).text_content()
     hid = lambda pg, i: pg.locator('#' + i).evaluate('e=>e.hidden')
@@ -42,6 +45,8 @@ with sync_playwright() as p:
     ok('primera vez: explicación con «Siguiente»', not hid(pg, 'intro') and T(pg, 'btn-intro') == 'Siguiente')
     pg.click('#btn-intro'); pg.wait_for_timeout(300)
     ok('después pide las horas', not hid(pg, 'avisos') and T(pg, 'avisos-title') == '¿A qué hora te avisamos?')
+    c = pg.locator('#avisos').evaluate("e=>{const r=e.getBoundingClientRect(),k=[...e.children].filter(c=>c.offsetParent!==null);return {arriba:Math.round(k[0].getBoundingClientRect().top-r.top),abajo:Math.round(r.bottom-k[k.length-1].getBoundingClientRect().bottom)}}")
+    ok('la hoja de las horas queda centrada en la pantalla', abs(c['arriba'] - c['abajo']) <= 4 and c['arriba'] > 40, c)
     pg.fill('#t-pm', '21:30'); pg.click('#btn-avisos-ok'); pg.wait_for_timeout(400)
     r = LS(pg, 'nrm-reminders')
     ok('al activar se guardan las horas para el servidor (con zona horaria) y no se vuelve a preguntar', r and r['am'] == {'time': '08:00', 'enabled': True} and r['pm'] == {'time': '21:30', 'enabled': True} and r.get('tz') == 'Europe/Madrid' and pg.evaluate("localStorage.getItem('nrm-game-intro')") == '1', r)
@@ -132,14 +137,14 @@ with sync_playwright() as p:
     # 7 · Dentro de la página de la app: avisos apagados y reactivación por el puente
     pg = new(seed(), path='/parent-test.html?sub=0')
     fr = pg.frame_locator('#f')
-    pg.wait_for_timeout(1200)
+    espera(fr, '#now-title', 'Tus avisos están apagados')
     ok('avisos apagados en el móvil: la app lo dice y ofrece reactivarlos', fr.locator('#now-title').text_content() == 'Tus avisos están apagados' and not fr.locator('#btn-reactivar').evaluate('e=>e.hidden'), fr.locator('#now-title').text_content())
     fr.locator('#btn-reactivar').click(); pg.clock.run_for(4000); pg.wait_for_timeout(600)
     ok('reactivar pasa por la página y, al quedar suscrito, vuelve a lo normal', pg.evaluate('window.__enabled') == 1 and fr.locator('#now-title').text_content() == 'Cambia el agua de tu vaso real', (pg.evaluate('window.__enabled'), fr.locator('#now-title').text_content()))
     pushed = pg.evaluate('window.__pushed')
-    pg = new(seed(), path='/parent-test.html?sub=0&perm=denied'); fr = pg.frame_locator('#f'); pg.wait_for_timeout(1200)
+    pg = new(seed(), path='/parent-test.html?sub=0&perm=denied'); fr = pg.frame_locator('#f'); espera(fr, '#hint', 'Actívalos en sus ajustes')
     ok('avisos bloqueados en el móvil: se explica y no se ofrece un botón que no puede funcionar', 'Actívalos en sus ajustes' in fr.locator('#hint').text_content() and fr.locator('#btn-reactivar').evaluate('e=>e.hidden'), fr.locator('#hint').text_content())
-    pg = new(seed(), path='/parent-test.html?sub=1'); fr = pg.frame_locator('#f'); pg.wait_for_timeout(1200)
+    pg = new(seed(), path='/parent-test.html?sub=1'); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Cambia el agua'); pg.wait_for_timeout(800)
     ok('con avisos activos no se dice nada', fr.locator('#now-title').text_content() == 'Cambia el agua de tu vaso real')
     ok('dentro de la página hay botón para volver a la app', not fr.locator('#btn-salir').evaluate('e=>e.hidden'))
     fr.locator('#btn-skip').click(); pg.clock.run_for(1000); pg.wait_for_timeout(500)

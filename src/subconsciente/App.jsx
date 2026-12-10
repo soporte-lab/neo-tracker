@@ -55,11 +55,15 @@ const bridge = (() => {
     });
   }
 
-  const handshake = async () => {
+  let handshaking = null;
+  const handshake = () => handshaking || (handshaking = (async () => {
     if (!inIframe) { available = false; return false; }
     try { await send("nrm-bridge-ping", null, 2000); available = true; return true; }
     catch { available = false; return false; }
-  };
+  })());
+  // Con datos guardados la app entra al panel antes de terminar de conectar con la página:
+  // estas consultas esperan a que la conexión acabe en vez de darse por perdidas.
+  const afterHandshake = (fn) => handshake().then(ok => (ok ? fn() : null));
 
   return {
     handshake,
@@ -69,8 +73,8 @@ const bridge = (() => {
     metric: (event, meta) => send("nrm-metric", { event, meta: meta || "" }, 4000).catch(() => {}),
     // Estado de los avisos en este móvil y petición de reactivarlos. Si la página no contesta
     // (snippet sin activar, app abierta fuera de WordPress) devuelven null: no se sabe.
-    pushStatus: () => (available === true ? send("nrp-status", null, 4000).then(r => r.data || null).catch(() => null) : Promise.resolve(null)),
-    pushEnable: () => (available === true ? send("nrp-enable", null, 8000).then(r => r.data || null).catch(() => null) : Promise.resolve(null)),
+    pushStatus: () => afterHandshake(() => send("nrp-status", null, 4000).then(r => r.data || null).catch(() => null)),
+    pushEnable: () => afterHandshake(() => send("nrp-enable", null, 8000).then(r => r.data || null).catch(() => null)),
     // Dentro de la página de la app la herramienta ocupa toda la pantalla: salir es llevar la página a la portada
     embedded: inIframe,
     exit: (lang) => { try { window.top.location.href = (parentOrigin !== "*" ? parentOrigin : "") + (lang && lang !== "es" ? "/" + lang : "") + "/home/"; } catch {} }

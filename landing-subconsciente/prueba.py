@@ -8,7 +8,7 @@ fails, total = [], [0]
 def ok(name, cond, extra=''):
     total[0] += 1
     if not cond: fails.append(name); print('FALLA ' + name + '  -> ' + str(extra)[:500])
-CTA = 'https://neorejuvenation.app/register-free/'
+CTA = 'https://neorejuvenation.app/subconsciente/'
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     todos = []
@@ -58,7 +58,9 @@ with sync_playwright() as p:
     # 4 · Botones, preguntas e imágenes
     hrefs = pg.evaluate("[...document.querySelectorAll('#nrsub a[data-nrs-cta]')].map(a=>a.href)")
     ok('los cuatro botones de empezar llevan al alta', len(hrefs) == 5 and all(h == CTA for h in hrefs), hrefs)
-    ok('«Ya tengo cuenta» lleva a la entrada de la app', pg.get_attribute('#nrsub .nrs-in', 'href') == 'https://neorejuvenation.app/login/')
+    ok('«Ya tengo cuenta» pasa por la app, que lleva al login y devuelve a Subconsciente', pg.get_attribute('#nrsub .nrs-in', 'href') == 'https://neorejuvenation.app/subconsciente/?entrar=1')
+    txt = pg.evaluate("document.querySelector('#nrsub').textContent")
+    ok('el móvil se presenta como opcional: no se pide en los pasos y la pregunta lo dice', 'Tu nombre, tu correo y una contraseña. Sin tarjeta.' in txt and 'tu correo y tu móvil' not in txt and '¿Tengo que dar mi número de móvil?' in txt and 'No, es opcional.' in txt and 'solo te escribimos por WhatsApp o SMS si marcas la casilla' in txt)
     pg.locator('#nrsub .nrs-faq summary').nth(3).click(); pg.wait_for_timeout(200)
     ok('las preguntas se abren al tocarlas', pg.evaluate("document.querySelectorAll('#nrsub .nrs-faq details')[3].open") and 'puedes parar los avisos' in pg.evaluate("document.querySelectorAll('#nrsub .nrs-faq details')[3].textContent"))
     im = pg.evaluate("[...document.querySelectorAll('#nrsub img')].map(i=>({alt:i.alt.length,w:i.getAttribute('width'),h:i.getAttribute('height'),lazy:i.loading,src:i.getAttribute('src')}))")

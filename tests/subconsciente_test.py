@@ -63,7 +63,8 @@ with sync_playwright() as p:
     ok('el mapa enseña las creencias que aparecen, con sus frases, y la primera elegida', [x['p'] for x in rr] == ['La edad me envejece', 'Envejecer es lo natural', 'Cuidarme es superficial'] and rr[0]['ev'] == ['que me estoy haciendo mayor', 'más vieja'] and rr[0]['on'] == 'true', rr)
     pg.click('#onb-elegir'); pg.wait_for_timeout(500)
     rs = LS(pg, 'nrm-releases'); pf = LS(pg, 'nrm-profile')
-    ok('al elegir se crea su primer vaso con la frase corta', rs and len(rs) == 1 and rs[0]['text'] == 'La edad me envejece' and rs[0]['type'] == 'belief' and rs[0]['tool'] == 'glass' and rs[0]['status'] == 'active', rs)
+    ok('al elegir se crea su primer vaso con la frase corta, con vaso y mantra', rs and len(rs) == 1 and rs[0]['text'] == 'La edad me envejece' and rs[0]['type'] == 'belief' and rs[0]['tool'] == 'both' and rs[0]['status'] == 'active', rs)
+    ok('y el mantra forma parte de su día desde el primer vaso', st(pg, 'hasMantra') is True and pg.locator('.mantra-bar').evaluate("e=>getComputedStyle(e).display") != 'none', st(pg, 'hasMantra'))
     ok('y se guarda el test (sin las frases saltadas) con lo que salió', pf and sorted(pf['testAnswers']) == ['belleza', 'cuidarme', 'deterioro', 'edad10', 'espejo'] and pf['detectedRoots'] == ['tiempo', 'normal', 'espiritual'] and not pf.get('skipped'), pf)
     ok('la explicación le dice qué escribir en su papel', not hid(pg, 'intro') and T(pg, 'intro-1') == 'Escribe «La edad me envejece» en un papel y pon encima un vaso con agua hasta ¾.' and T(pg, 'btn-intro') == 'Siguiente', T(pg, 'intro-1'))
     pg.click('#btn-intro'); pg.wait_for_timeout(250); pg.click('#btn-avisos-ok'); pg.wait_for_timeout(500)
@@ -198,7 +199,7 @@ with sync_playwright() as p:
     ok('su papel se puede quitar sin motivo', T(pg, 'btn-papel-cerrar') == 'Quitar este vaso' and pg.locator('#papel-txt').input_value() == '')
     pg.fill('#papel-txt', 'Me cuesta dormir'); pg.click('#btn-papel-ok'); pg.wait_for_timeout(400)
     rs = LS(pg, 'nrm-releases'); nv = rs[-1] if len(rs) == 4 else {}
-    ok('al ponerle nombre se crea la liberación (vaso, creencia, activa)', len(rs) == 4 and nv.get('text') == 'Me cuesta dormir' and nv.get('type') == 'belief' and nv.get('tool') == 'glass' and nv.get('status') == 'active', rs[-1:])
+    ok('al ponerle nombre se crea la liberación (vaso y mantra, creencia, activa)', len(rs) == 4 and nv.get('text') == 'Me cuesta dormir' and nv.get('type') == 'belief' and nv.get('tool') == 'both' and nv.get('status') == 'active', rs[-1:])
     ok('y queda a la vista, lista para el gesto', T(pg, 'paper-text') == 'Me cuesta dormir' and T(pg, 'now-title') == 'Cambia el agua de tu vaso real' and hid(pg, 'sobre-badge') and st(pg, 'glasses[2].id') == nv.get('id') and st(pg, 'current') == 2, (T(pg, 'now-title'), st(pg, 'current')))
     pg.click('#btn-skip'); pg.wait_for_timeout(400); h = LS(pg, 'nrm-history')
     ok('lo anotado en el vaso nuevo va a su id', h.get(TODAY, {}).get(nv.get('id'), {}).get('am') is True, h.get(TODAY))

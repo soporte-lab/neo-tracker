@@ -650,16 +650,17 @@ export default function App() {
     },
     onIntroSeen: () => { try { localStorage.setItem("nrm-game-intro", "1"); } catch {} setIntroSeen(true); },
     // Un vaso nuevo existe cuando se le pone nombre en «Tu papel». Devuelve su id (o null si ya hay 5).
+    // Nace con las dos herramientas del método, vaso y mantra (tool "both"); los anteriores siguen como estaban.
     onCreate: ({ text, kind }) => {
       const list = releasesRef.current;
       if (list.filter(r => r.status === "active").length >= 5) { showToast(t.release_limit); return null; }
       const rel = {
         id: Math.random().toString(36).slice(2) + Date.now().toString(36),
-        type: kind === "Efecto" ? "effect" : "belief", text: String(text).trim(), tool: "glass",
+        type: kind === "Efecto" ? "effect" : "belief", text: String(text).trim(), tool: "both",
         createdAt: new Date().toISOString(), status: "active"
       };
       saveReleases([...list, rel]);
-      bridge.metric("release_create", "glass");
+      bridge.metric("release_create", "both");
       return rel.id;
     },
     // Fin del inicio: guarda las respuestas del test (o que lo saltó) y crea el primer vaso con la frase elegida

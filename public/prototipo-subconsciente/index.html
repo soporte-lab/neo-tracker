@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
-/* Plan: el vaso es la pantalla. Arriba, los días y las tres marcas de hoy; abajo, una sola frase con lo que toca ahora, apoyada en la mesa. Dos luces: amanecer y noche. Tipos de la app: Oswald para titulares, Inter para el resto. */
+/* Plan: el vaso es la pantalla. Arriba, tus vasos en pequeño a la izquierda y, a la derecha, tus avisos y el menú; abajo, una sola frase con lo que toca ahora, apoyada en la mesa. Dos luces: amanecer y noche. Tipos de la app: Oswald para titulares, Inter para el resto. */
 @property --bg-a{syntax:'<color>';inherits:true;initial-value:#fffaf3}
 @property --bg-b{syntax:'<color>';inherits:true;initial-value:#fde9cf}
 @property --surf-a{syntax:'<color>';inherits:true;initial-value:#f4e2c8}
@@ -26,46 +26,49 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <body>
 
 <style>
-.app{--bg-a:#d6e7f0;--bg-b:#fde8d2;--surf-a:#f3e3cb;--surf-b:#e7d1ae;--fg:rgba(0,19,35,.92);--fg-soft:#36424f;--fg-mute:#525d6c;--line:rgba(0,19,35,.16);--chip:rgba(255,255,255,.55);--chip-on:#fff;--accent:#0f6e56;--on-accent:#fff;--veil:rgba(240,246,249,.95);color-scheme:light;
+.app{--bg-a:#d6e7f0;--bg-b:#fde8d2;--surf-a:#f3e3cb;--surf-b:#e7d1ae;--fg:rgba(0,19,35,.92);--fg-soft:#36424f;--fg-mute:#525d6c;--line:rgba(0,19,35,.16);--chip:rgba(255,255,255,.55);--chip-on:#fff;--accent:#0f6e56;--on-accent:#fff;--veil:rgba(240,246,249,.95);--card:#fff;--w-clean:#5fb7a7;--w-murk:#9a95a6;--pend:#b45309;color-scheme:light;
   position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;color:var(--fg);
   background:linear-gradient(180deg,var(--bg-a) 0%,var(--bg-b) 46%);
   transition:--bg-a 1.3s ease,--bg-b 1.3s ease,--surf-a 1.3s ease,--surf-b 1.3s ease,color .8s ease;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
-.app.is-pm{--bg-a:#141338;--bg-b:#2b2769;--surf-a:#242158;--surf-b:#16143c;--fg:#eeedfe;--fg-soft:#cbc7f1;--fg-mute:#938fc6;--line:rgba(238,237,254,.15);--chip:rgba(238,237,254,.08);--chip-on:rgba(238,237,254,.2);--accent:#8fe0c4;--on-accent:#12113a;--veil:rgba(22,20,60,.9);color-scheme:dark}
+.app.is-pm{--bg-a:#141338;--bg-b:#2b2769;--surf-a:#242158;--surf-b:#16143c;--fg:#eeedfe;--fg-soft:#cbc7f1;--fg-mute:#938fc6;--line:rgba(238,237,254,.15);--chip:rgba(238,237,254,.08);--chip-on:rgba(238,237,254,.2);--accent:#8fe0c4;--on-accent:#12113a;--veil:rgba(22,20,60,.9);--card:#29265f;--w-clean:#8b9dff;--w-murk:#5b5784;--pend:#ffb27a;color-scheme:dark}
 .lbl{font-size:12.5px;font-weight:600;color:var(--fg-mute)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px 2px;min-height:56px;box-sizing:border-box}
-.streak{display:flex;align-items:baseline;gap:8px;min-height:44px;text-align:left}
-.streak-num{font-family:var(--f-display);font-weight:600;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
-.streak-txt{display:flex;align-items:center;gap:1px;font-size:13.5px;font-weight:500;color:var(--fg-soft)}
-.streak-txt svg{width:15px;height:15px;opacity:.75}
-.app.celebrate .streak-num{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 2px 16px;min-height:56px;box-sizing:border-box}
+.top-l{display:flex;align-items:center;min-width:0}
+.top-r{display:flex;align-items:center;flex:0 0 auto}
+.ic{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--fg)}
+.ic svg{width:25px;height:25px}
+/* El número del sobre: un aviso que ha llegado y falta anotar, o «!» si los avisos están apagados */
+.badge{position:absolute;top:5px;right:3px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#d64545;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg-a)}
+.app.celebrate #btn-menu{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.28);color:var(--gold)}100%{transform:scale(1)}}
 .back{display:flex;align-items:center;gap:2px;min-height:44px;font-size:15px;font-weight:600}
 .back svg{width:19px;height:19px}
-.tokens{display:flex;gap:2px;list-style:none;margin:0 -4px 0 0;padding:0}
-.tok{position:relative}
-.tok button{display:grid;place-items:center;width:38px;height:44px}
-.tok i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--chip);color:var(--fg-mute);transition:background .4s,color .4s,border-color .4s,transform .4s cubic-bezier(.3,1.6,.5,1)}
-.tok svg{width:16px;height:16px}
-.tok span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.tok.on i{transform:scale(1.1);border-color:transparent;color:#fff}
-#tok-am.on i{background:var(--gold)} #tok-pm.on i{background:#7a70e0} #tok-mantra.on i{background:var(--brand)}
-#tok-mantra i{border-color:transparent;background:none;color:var(--accent)}
-#tok-mantra svg{width:30px;height:30px}
-#tok-mantra circle.prog{transition:stroke-dashoffset .3s linear}
+/* Tus vasos en pequeño: agua limpia si ya está anotado este tramo, turbia si falta. El punteado añade otro. */
+.vasos-top{display:flex;align-items:center;margin-left:-8px}
+.vt{position:relative;display:grid;place-items:center;width:36px;height:44px;border-radius:12px}
+.vt svg{width:22px;height:28px;overflow:visible}
+.vt .g{fill:var(--chip);stroke:var(--fg-mute);stroke-width:1.4;stroke-linejoin:round}
+.vt .w{fill:var(--w-murk);transition:fill .5s ease}
+.vt .h{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.2;stroke-linecap:round}
+.vt .sp{fill:rgba(40,34,60,.55)}
+.vt.done .w{fill:var(--w-clean)}
+.vt.done .sp{display:none}
+.vt[aria-current="true"] .g{stroke:var(--fg);stroke-width:1.9}
+.vt[aria-current="true"]::after{content:"";position:absolute;bottom:2px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
+.vt.add .g{fill:none;stroke-dasharray:2.4 2.2}
+.vt.add .plus{fill:none;stroke:var(--fg-mute);stroke-width:1.7;stroke-linecap:round}
 </style>
 <div class="app is-am" id="app">
   <header class="top">
-    <button class="streak" id="btn-camino">
-      <span class="streak-num" id="streak-num">12</span>
-      <span class="streak-txt">días<span class="long" id="streak-long">&nbsp;sostenidos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
-    </button>
-    <button class="back" id="btn-hoy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Hoy</button>
-    <ul class="tokens" id="tokens" aria-label="Lo de hoy">
-      <li class="tok" id="tok-am"><button id="btn-tok-am" aria-label="Aviso de la mañana"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></i></button><span>Mañana</span></li>
-      <li class="tok" id="tok-pm"><button id="btn-tok-pm" aria-label="Aviso de la noche"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></i></button><span>Noche</span></li>
-      <li class="tok" id="tok-mantra"><button id="btn-tok-mantra" aria-label="Mantra"><i><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="3"/><circle class="prog" cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25" transform="rotate(-90 18 18)"/><circle cx="18" cy="18" r="5.5" fill="currentColor"/></svg></i></button><span id="tok-mantra-txt">12 de 30 min</span></li>
-    </ul>
+    <div class="top-l">
+      <div class="vasos-top" id="vasos-top" role="group" aria-label="Tus vasos"></div>
+      <button class="back" id="btn-hoy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Hoy</button>
+    </div>
+    <div class="top-r">
+      <button class="ic" id="btn-avisos" aria-label="Tus avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.6 7.2 8.4 6.1 8.4-6.1"/></svg><span class="badge" id="avisos-badge" hidden></span></button>
+      <button class="ic" id="btn-menu" aria-label="Menú" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
   </header>
 
 <style>
@@ -87,25 +90,21 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .is-pm .surface::before{opacity:.12}
 .paper{position:absolute;left:var(--px,40%);top:var(--py,78%);width:var(--pw,150px);height:var(--pw,150px);transform:translate(-50%,-50%) perspective(680px) rotateX(63deg) rotateZ(-5deg);
   background:linear-gradient(90deg,transparent 49.5%,rgba(90,90,95,.13) 50%,transparent 50.5%),linear-gradient(0deg,transparent 49.5%,rgba(90,90,95,.13) 50%,transparent 50.5%),linear-gradient(160deg,#fff,#f4f2ea);
-  border:1px solid #e3e0d6;border-radius:3px;box-shadow:0 22px 28px rgba(40,30,20,.2);display:flex;align-items:flex-end;justify-content:center;transition:filter 1.3s ease}
+  border:1px solid #e3e0d6;border-radius:3px;box-shadow:0 22px 28px rgba(40,30,20,.2);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:filter 1.3s ease}
 .is-pm .paper{filter:brightness(.78) saturate(.9)}
-.paper span{font-family:var(--f-hand);font-weight:600;color:#33406e;font-size:calc(var(--pw,150px)*.2);line-height:1;text-align:center;padding:0 8% 9%;transform:rotate(-2deg)}
+.paper .pt{font-family:var(--f-hand);font-weight:600;color:#33406e;font-size:calc(var(--pw,150px)*var(--pf,.2));line-height:1;text-align:center;padding:0 8% 9%;transform:rotate(-2deg);max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.paper .pen{display:inline-block;width:.4em;height:.4em;vertical-align:.04em;opacity:.5}
+/* Toque sobre la parte del papel que asoma bajo el vaso: abre «Tu papel» para cambiar lo escrito */
+.paper-btn{position:absolute;z-index:1;border-radius:10px}
 #cv{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;touch-action:none}
-.vaso-sw{position:absolute;left:18px;top:2px;display:flex;align-items:center;gap:1px;min-height:36px;font-size:13px;font-weight:600;color:var(--fg-soft)}
-.vaso-sw svg{width:14px;height:14px}
-/* Control solo del prototipo: cambia la escena para verla de noche */
-.demo+.demo{top:42px}
-.demo{position:absolute;right:16px;top:4px;min-height:32px;padding:0 11px;border-radius:999px;border:1px dashed var(--line);font-size:11.5px;font-weight:500;color:var(--fg-mute)}
 </style>
     <section class="scene" id="scene">
       <div class="stars" aria-hidden="true"></div>
       <div class="sky-light" aria-hidden="true"></div>
       <div class="surface" aria-hidden="true"></div>
-      <div class="paper" aria-hidden="true"><span id="paper-text">La edad me envejece</span></div>
+      <div class="paper" id="paper" aria-hidden="true"><span class="pt"><span id="paper-text">La edad me envejece</span>&nbsp;<svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19 4 20z"/></svg></span></div>
       <canvas id="cv" role="img" aria-label="Registro de tu vaso de agua. Después de cambiar el agua de tu vaso de verdad, repite el gesto aquí: arrastra este vaso hacia el desagüe para vaciarlo y mantén pulsado para llenarlo."></canvas>
-      <button class="vaso-sw" id="btn-vaso" hidden><span id="vaso-txt">Vaso 1 de 2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="demo" id="btn-escena">Demo: <span id="txt-escena">ver la noche</span></button>
-      <button class="demo" id="btn-demo-avisos">Demo: <span id="txt-demo-avisos">apagar avisos</span></button>
+      <button class="paper-btn" id="btn-papel" aria-label="Tu papel: cambiar lo que has escrito"></button>
 
 <style>
 .mantra-layer{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--veil);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 24px;text-align:center;animation:fade .35s ease;overflow-y:auto}
@@ -165,6 +164,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
           <button class="next" id="btn-next" hidden>Siguiente vaso</button>
           <button class="skip" id="btn-hora" hidden>Cambiar hora</button>
           <button class="next" id="btn-reactivar" hidden>Reactivar avisos</button>
+          <button class="next" id="btn-crear" hidden>Nuevo vaso</button>
         </div>
       </div>
       <button class="mantra-bar" id="btn-mantra">
@@ -188,10 +188,60 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .intro .lead{margin:-8px 0 0;font-size:15px;line-height:1.4;color:var(--fg-soft);max-width:30ch}
 .times{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px}
 .times label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;box-sizing:border-box;padding:8px 12px 8px 16px;border-radius:16px;background:var(--chip-on);border:1px solid var(--line);font-size:16px;font-weight:600}
-.times label span{display:flex;align-items:center;gap:10px}
+.times label>span{display:flex;align-items:center;gap:10px}
+.times .tl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
+.times .tl small{font-size:12px;font-weight:500;color:var(--fg-mute);white-space:nowrap}
+.times .tl small.ok{color:var(--accent)}
+.times .tl small.pend{color:var(--pend)}
 .times svg{width:22px;height:22px;color:var(--gold)}
 .times label+label svg{color:#7a70e0}
 .times input{font-family:var(--f-display);font-size:26px;font-weight:600;color:inherit;border:0;background:transparent;text-align:right;min-height:44px;padding:0;font-variant-numeric:tabular-nums;color-scheme:inherit}
+/* Tu papel / Nuevo vaso */
+.kinds{display:flex;gap:8px;width:100%;max-width:300px}
+.kinds button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-size:14.5px;font-weight:600;color:var(--fg-soft)}
+.kinds button[aria-checked="true"]{background:var(--card);color:var(--fg);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.field{display:flex;flex-direction:column;gap:6px;width:100%;max-width:300px;text-align:left}
+.field span{font-size:13px;font-weight:600;color:var(--fg-mute)}
+.field input{font-family:var(--f-hand);font-size:27px;font-weight:600;color:#33406e;min-height:52px;padding:4px 14px;border-radius:12px;border:1px solid var(--line);background:#fffdf8;box-sizing:border-box;width:100%}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn[disabled]{opacity:.45;cursor:default}
+.cerrar{display:flex;flex-direction:column;align-items:center;width:100%;max-width:300px}
+.motivos{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
+.motivos .fine{margin-bottom:2px}
+.motivo{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);font-size:14.5px;font-weight:600}
+/* Menú */
+.menu{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;background:var(--veil);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;flex-direction:column;padding:8px 8px 22px 22px;overflow-y:auto;animation:fade .25s ease}
+.menu:focus{outline:none}
+.menu-head{display:flex;justify-content:flex-end;align-items:center;min-height:48px}
+.m-days{display:flex;align-items:center;gap:14px;text-align:left;padding:2px 14px 20px 0;min-height:44px}
+.m-days .n{font-family:var(--f-display);font-weight:600;font-size:60px;line-height:1;font-variant-numeric:tabular-nums}
+.m-days .t{display:flex;flex-direction:column;gap:4px}
+.m-days b{font-size:18px;font-weight:600}
+.m-days small{display:flex;align-items:center;gap:2px;font-size:14px;font-weight:500;color:var(--fg-soft)}
+.m-days svg,.m-list svg{width:16px;height:16px;flex:0 0 auto;opacity:.7}
+.m-list{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-right:14px}
+.m-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:13px 0;min-height:62px;border-bottom:1px solid var(--line)}
+.m-list span{display:flex;flex-direction:column;gap:3px}
+.m-list b{font-size:16.5px;font-weight:600}
+.m-list small{font-size:13px;color:var(--fg-mute);line-height:1.35}
+.m-note{margin:12px 14px 0 0;font-size:12.5px;line-height:1.45;color:var(--fg-mute)}
+.m-demo{margin-top:auto;padding-top:24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.m-demo p{width:100%;margin:0;font-size:12px;color:var(--fg-mute)}
+.m-demo button{min-height:36px;padding:0 13px;border-radius:999px;border:1px dashed var(--line);font-size:13px;color:var(--fg-soft)}
+/* Recorrido de la primera vez: oscurece todo menos lo que se explica */
+.tour{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;overflow:hidden}
+.tour .spot{position:absolute;border-radius:18px;box-shadow:0 0 0 2400px rgba(6,10,26,.66);pointer-events:none;transition:left .35s cubic-bezier(.3,.9,.3,1),top .35s cubic-bezier(.3,.9,.3,1),width .35s cubic-bezier(.3,.9,.3,1),height .35s cubic-bezier(.3,.9,.3,1),border-radius .35s ease}
+.tour .bubble{position:absolute;left:16px;right:16px;max-width:340px;margin:0 auto;box-sizing:border-box;padding:16px 18px 12px;border-radius:18px;background:var(--card);color:var(--fg);box-shadow:0 14px 44px rgba(0,0,0,.28);transition:top .35s cubic-bezier(.3,.9,.3,1)}
+.tour .bubble:focus{outline:none}
+.tour h3{margin:0 0 4px;font-family:var(--f-display);font-weight:600;font-size:22px;line-height:1.15}
+.tour p{margin:0;font-size:15px;line-height:1.42;color:var(--fg-soft)}
+.tour .t-acts{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.tour .t-step{font-size:12.5px;color:var(--fg-mute);font-variant-numeric:tabular-nums}
+.tour .t-btns{display:flex;align-items:center;gap:14px}
+.tour .next{margin-top:0}
+.tour .arrow{position:absolute;width:14px;height:14px;background:var(--card);transform:rotate(45deg);border-radius:2px}
+.tour .arrow.up{top:-6px}
+.tour .arrow.down{bottom:-6px}
 </style>
   <div class="mantra-layer" id="mantra-layer" hidden>
     <div class="formula" id="formula">
@@ -226,12 +276,55 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <h2 id="avisos-title">¿A qué hora te avisamos?</h2>
     <p class="lead" id="avisos-lead"></p>
     <div class="times">
-      <label for="t-am"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>Mañana</span><input type="time" id="t-am" value="08:00"></label>
-      <label for="t-pm"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Noche</span><input type="time" id="t-pm" value="22:00"></label>
+      <label for="t-am"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><span class="tl"><b>Mañana</b><small id="st-am"></small></span></span><input type="time" id="t-am" value="08:00"></label>
+      <label for="t-pm"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="tl"><b>Noche</b><small id="st-pm"></small></span></span><input type="time" id="t-pm" value="22:00"></label>
     </div>
     <p class="fine" id="avisos-fine"></p>
     <button class="btn" id="btn-avisos-ok">Activar avisos</button>
-    <button class="skip" id="btn-pausa" hidden>Pausar la práctica</button>
+  </div>
+
+  <div class="intro" id="papel" role="dialog" aria-modal="true" aria-labelledby="papel-title" tabindex="-1" hidden>
+    <svg class="intro-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h20l8 8v26a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M30 6v8h8M15 24h12M15 31h8"/></svg>
+    <h2 id="papel-title">Tu papel</h2>
+    <p class="lead" id="papel-lead"></p>
+    <div class="kinds" role="radiogroup" aria-label="Qué has escrito">
+      <button role="radio" id="k-creencia" aria-checked="true">Una creencia</button>
+      <button role="radio" id="k-efecto" aria-checked="false">Un efecto</button>
+    </div>
+    <label class="field" for="papel-txt"><span>Lo que has escrito</span><input id="papel-txt" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+    <button class="btn" id="btn-papel-ok">Guardar</button>
+    <div class="cerrar" id="papel-cerrar">
+      <button class="skip" id="btn-papel-cerrar" aria-expanded="false">Cerrar este vaso</button>
+      <div class="motivos" id="papel-motivos" hidden>
+        <p class="fine">Ciérralo cuando se cumpla una de estas:</p>
+        <button class="motivo" data-r="mirror">Ya veo el cambio</button>
+        <button class="motivo" data-r="solved">Se ha solucionado</button>
+        <button class="motivo" data-r="indiff">Ha dejado de importarme</button>
+      </div>
+    </div>
+    <button class="skip" id="btn-papel-x">Cancelar</button>
+  </div>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menú" tabindex="-1" hidden>
+    <div class="menu-head"><button class="ic" id="btn-menu-x" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <button class="m-days" id="m-camino"><span class="n" id="m-streak">12</span><span class="t"><b id="m-streak-txt">días sostenidos</b><small>Ver tu camino<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></small></span></button>
+    <nav class="m-list" aria-label="Opciones">
+      <button id="m-avisos"><span><b>Tus avisos</b><small id="m-avisos-sub"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button id="m-tour"><span><b>Ver el recorrido</b><small>Dónde está cada cosa</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button id="m-pausa"><span><b id="m-pausa-t">Pausar la práctica</b><small id="m-pausa-s"></small></span></button>
+    </nav>
+    <p class="m-note">La pausa solo afecta a Subconsciente. Para apagar todos los avisos de la app, ve a tu panel.</p>
+    <div class="m-demo"><p>Solo en el prototipo</p><button id="btn-escena">Ver <span id="txt-escena">la noche</span></button><button id="btn-demo-avisos"><span id="txt-demo-avisos">Apagar</span> los avisos del móvil</button></div>
+  </div>
+
+  <div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-t" hidden>
+    <div class="spot" id="tour-spot"></div>
+    <div class="bubble" id="tour-bubble">
+      <i class="arrow" id="tour-arrow" aria-hidden="true"></i>
+      <h3 id="tour-t"></h3>
+      <p id="tour-b"></p>
+      <div class="t-acts"><span class="t-step" id="tour-n"></span><span class="t-btns"><button class="skip" id="tour-skip">Saltar</button><button class="next" id="tour-next">Siguiente</button></span></div>
+    </div>
   </div>
 
 <style>
@@ -269,7 +362,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .dots u{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--fg-mute);text-decoration:none}
 .dots u.on:first-child{background:var(--gold);border-color:var(--gold)} .dots u.on:last-child{background:#7a70e0;border-color:#7a70e0}
 .nueva{align-self:flex-start;min-height:40px;padding:0 14px;border-radius:12px;border:1px dashed var(--line);font-size:13.5px;font-weight:600;color:var(--fg-soft)}
-.nueva-note,.demo-note{margin:0;font-size:12.5px;color:var(--fg-mute)}
+.nueva[disabled]{opacity:.5;cursor:default}
+.demo-note{margin:0;font-size:12.5px;color:var(--fg-mute)}
 </style>
   <main class="view" id="view-camino" aria-label="Tu camino" hidden>
     <header class="camino-head">
@@ -281,13 +375,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <section class="vasos" aria-label="Tus vasos">
       <h2>Tus vasos</h2>
       <div class="vasos" id="vasos-list"></div>
-      <button class="nueva" id="btn-nueva">+ Nueva liberación</button>
-      <p class="nueva-note" id="nueva-note" hidden>Aquí se crea otra liberación. El método permite 5 a la vez.</p>
+      <button class="nueva" id="btn-nueva">+ Nuevo vaso</button>
     </section>
     <svg id="path-svg" viewBox="0 0 320 660" role="img" aria-label="Mapa del camino con los días sostenidos y los plazos orientativos del método"></svg>
-    <div class="closed">
+    <div class="closed" id="closed">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-      <div><b>1 liberación cerrada</b><small>«Resistencias a hacer deporte»: dejó de importarme</small></div>
+      <div><b id="closed-txt">1 vaso cerrado</b><small id="closed-last"></small></div>
     </div>
     <p class="demo-note">Todo lo que ves aquí son datos de ejemplo.</p>
   </main>
@@ -303,13 +396,15 @@ var app=$('app'),scene=$('scene'),cv=$('cv'),ctx=cv.getContext('2d');
 
 /* ───────── Estado (ejemplo) ───────── */
 var S;
-function fresh(){return{scene:'am',current:0,mantraMin:12,streak:12,formulaSeen:false,dayCounted:false,introSeen:false,paused:false,times:{am:'08:00',pm:'22:00'},
+function fresh(){return{scene:'am',current:0,mantraMin:12,streak:12,formulaSeen:false,dayCounted:false,introSeen:false,tourSeen:false,paused:false,times:{am:'08:00',pm:'22:00'},
+  closedList:[{text:'Resistencias a hacer deporte',r:'indiff'}],
   glasses:[
     {id:'g1',kind:'Creencia',text:'La edad me envejece',days:12,count:24,am:false,pm:false,vol:.75,murk:1,phase:'pending'},
     {id:'g2',kind:'Efecto',text:'Las canas',days:5,count:11,am:true,pm:false,vol:.75,murk:0,phase:'done'}
   ]}}
 function total(){return S.glasses.reduce(function(n,g){return n+g.count},0)}
-var G=function(){return S.glasses[S.current]};
+var EMPTY={id:null,kind:'',text:'',days:0,count:0,am:true,pm:true,vol:.75,murk:0,phase:'done'};
+var G=function(){return S.glasses[S.current]||EMPTY};
 function syncPhases(){S.glasses.forEach(function(g){var done=g[S.scene];g.phase=done?'done':'pending';g.vol=.75;g.murk=done?0:1})}
 
 /* ───────── Textos ───────── */
@@ -325,19 +420,21 @@ var T={
 };
 function nextPending(){for(var i=0;i<S.glasses.length;i++)if(i!==S.current&&!S.glasses[i][S.scene])return i;return -1}
 // Qué toca ahora: el vaso, el mantra o nada más por hoy. Lo que toca es lo único que destaca.
-function turn(){var all=S.glasses.every(function(g){return g[S.scene]}),m=S.mantraMin>=30,on=!S.paused&&!S.notifOff;app.classList.toggle('is-paused',!!S.paused);
-  app.classList.toggle('turn-glass',on&&!all);app.classList.toggle('turn-mantra',on&&all&&!m);app.classList.toggle('turn-done',on&&all&&m)}
+function turn(){var all=S.glasses.every(function(g){return g[S.scene]}),m=S.mantraMin>=30,on=!S.paused&&!S.notifOff&&S.glasses.length>0;app.classList.toggle('is-paused',!!S.paused);
+  app.classList.toggle('turn-glass',on&&!all);app.classList.toggle('turn-mantra',on&&all&&!m);app.classList.toggle('turn-done',on&&all&&m);renderBadge()}
 function at(t){var h=parseInt(t,10);return(h===1?'a la ':'a las ')+h+':'+t.slice(3)}
 function nextAviso(){return S.scene==='am'?'Esta noche te avisamos '+at(S.times.pm)+'.':'Mañana te avisamos '+at(S.times.am)+'.'}
 function hint(k){
   var g=G(),done=g.phase==='done',day=k==='dayDone',nx=nextPending(),sub=T[k]||k,hora=$('btn-hora');
-  $('btn-reactivar').hidden=!S.notifOff;
+  $('btn-reactivar').hidden=!S.notifOff;$('btn-crear').hidden=true;
   // Sin avisos en el móvil la práctica no puede seguir: es lo primero que se dice
   if(S.notifOff){$('now-title').textContent='Tus avisos están apagados';$('hint').textContent='Sin avisos no podemos recordarte el cambio de agua.';
     $('btn-skip').hidden=true;$('btn-next').hidden=true;hora.hidden=true;turn();return}
-  if(S.paused){$('now-title').textContent='Práctica en pausa';$('hint').textContent='Tu racha de '+S.streak+' días queda congelada. No te llegan avisos de Subconsciente.';
+  if(S.paused){$('now-title').textContent='Práctica en pausa';$('hint').textContent='Tu racha de '+(S.streak===1?'1 día':S.streak+' días')+' queda congelada. No te llegan avisos de Subconsciente.';
     $('btn-skip').hidden=true;$('btn-next').hidden=true;hora.hidden=false;hora.textContent='Retomar la práctica';turn();return}
-  if(done&&!day)sub='Van '+g.count+' vaciados. '+(nx>=0?'Te queda el vaso de «'+S.glasses[nx].text+'».':nextAviso());
+  if(!S.glasses.length){$('now-title').textContent='Crea tu primer vaso';$('hint').textContent='Escribe en un papel lo que quieres liberar y pon encima un vaso con agua hasta ¾.';
+    $('btn-skip').hidden=true;$('btn-next').hidden=true;hora.hidden=true;$('btn-crear').hidden=false;turn();return}
+  if(done&&!day)sub=(g.count===1?'Va 1 vaciado. ':'Van '+g.count+' vaciados. ')+(nx>=0?'Te queda el vaso de «'+S.glasses[nx].text+'».':nextAviso());
   $('now-title').textContent=day?T.dayT:done?T.doneT:g.phase==='pending'?T.change:T.fillT;
   $('hint').textContent=sub;$('btn-skip').hidden=done;$('btn-next').hidden=!(done&&nx>=0)||day;
   hora.textContent='Cambiar hora';hora.hidden=!(done&&nx<0)||day;
@@ -356,10 +453,11 @@ function measure(){
   rest.x=Math.round(W*.34);rest.y=Math.round(H*.79);
   sink.rx=Math.max(40,Math.min(GH*.3,W*.15));sink.ry=sink.rx*.3;sink.x=W-Math.max(sink.rx+10,W*.17);sink.y=rest.y+12;
   maxDX=Math.max(56,sink.x-.24*GH-rest.x);
-  scene.style.setProperty('--px',rest.x+'px');scene.style.setProperty('--py',rest.y+'px');scene.style.setProperty('--pw',Math.round(bw*4.2)+'px');
+  scene.style.setProperty('--px',rest.x+'px');scene.style.setProperty('--py',rest.y+'px');scene.style.setProperty('--pw',Math.round(bw*4.2)+'px');placePaperBtn();
   // altura a la que el vaso (un trapecio) contiene tres cuartos de su volumen
   var lo=0,hi=1,b=bw-3,t=tw-3;for(var i=0;i<30;i++){var m=(lo+hi)/2;var f=m*(b+(t-b)*m/2)/((b+t)/2);if(f<.75)lo=m;else hi=m}markH=(lo+hi)/2;
   if(!sim.ready||!drag){sim.x=sim.tx=rest.x;sim.y=sim.ty=rest.y;sim.ang=sim.tang=0;sim.ready=true}
+  if(tour.on)placeTour();
 }
 function interior(x,y,a){var cx=x,cy=y-GH/2,cs=Math.cos(a),sn=Math.sin(a);
   return[[-bw+3,GH/2-9],[bw-3,GH/2-9],[tw-3,-GH/2],[-tw+3,-GH/2]].map(function(p){return{x:cx+p[0]*cs-p[1]*sn,y:cy+p[0]*sn+p[1]*cs}})}
@@ -415,6 +513,7 @@ function ell(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,6.2832)}
 function draw(t){
   var g=G(),C=PAL[S.scene],lift=clamp((rest.y-sim.y)/(GH*.3),0,1);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(!S.glasses.length)return;
   // desagüe (aparece al levantar el vaso)
   var sa=clamp(Math.max(lift*1.4,g.phase==='done'?0:.5),0,1);
   if(sa>.01){ctx.globalAlpha=sa;var sg=ctx.createLinearGradient(0,sink.y-sink.ry,0,sink.y+sink.ry);sg.addColorStop(0,C.sB);sg.addColorStop(1,C.sA);
@@ -475,7 +574,7 @@ function draw(t){
 var drag=null,holdT=0;
 function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 cv.addEventListener('pointerdown',function(e){
-  if(mantra.open||S.paused||S.notifOff)return;var p=pos(e);
+  if(mantra.open||S.paused||S.notifOff||!S.glasses.length)return;var p=pos(e);
   if(Math.abs(p.x-sim.x)>tw+34||p.y<sim.y-GH-26||p.y>sim.y+40)return;
   e.preventDefault();var g=G();
   if(g.phase==='done'){sim.wob=1;hint('done');return}
@@ -501,59 +600,172 @@ function openIntro(from){introFrom=from||null;$('btn-intro').textContent=S.intro
 $('btn-real').addEventListener('click',function(){openIntro($('btn-real'))});
 $('btn-intro').addEventListener('click',function(){$('intro').hidden=true;if(!S.introSeen)openAvisos(true);else if(introFrom)introFrom.focus()});
 
-/* ───────── Avisos: dos horas y, si hace falta, pausa ───────── */
+/* ───────── Avisos: el sobre de arriba ───────── */
+// El aviso de un tramo «ha llegado» cuando pasa su hora. En el prototipo la escena ya marca el tramo.
+function arrived(slot){return true}
+function pendingNow(){return !S.paused&&!S.notifOff&&S.glasses.length>0&&arrived(S.scene)&&S.glasses.some(function(g){return !g[S.scene]})}
+function renderBadge(){var b=$('avisos-badge'),p=pendingNow();
+  b.hidden=!(S.notifOff||p);b.textContent=S.notifOff?'!':'1';
+  $('btn-avisos').setAttribute('aria-label','Tus avisos'+(S.notifOff?': apagados en este móvil':p?': 1 pendiente':''))}
+function slotState(slot){
+  if(S.paused)return['En pausa',''];
+  if(S.glasses.length&&S.glasses.every(function(g){return g[slot]}))return['Anotado','ok'];
+  if(slot===S.scene)return arrived(slot)?['Pendiente','pend']:['Próximo aviso',''];
+  return slot==='pm'?['Próximo aviso','']:['Sin anotar',''];
+}
 var avisosFrom=null,avisosSetup=false;
 function openAvisos(setup,from){
   avisosSetup=!!setup;avisosFrom=from||null;
   $('avisos-title').textContent=setup?'¿A qué hora te avisamos?':'Tus avisos';
-  $('avisos-lead').textContent=setup?'Uno al levantarte y otro antes de acostarte, para cambiar el agua.':'Te avisamos para cambiar el agua de tu vaso.';
-  $('avisos-fine').textContent=setup?'Al activarlos, el móvil te pedirá permiso. Sin avisos no se puede empezar la práctica.':'Si a esa hora no lo has anotado, te lo recordamos una vez más. La pausa solo detiene los avisos de Subconsciente: los demás se gestionan en tu panel.';
-  $('btn-avisos-ok').textContent=setup?'Activar avisos':'Listo';
-  $('btn-pausa').hidden=!!setup;$('btn-pausa').textContent=S.paused?'Retomar la práctica':'Pausar la práctica';
+  $('avisos-lead').textContent=setup?'Uno al levantarte y otro antes de acostarte, para cambiar el agua.':S.notifOff?'Están apagados en este móvil. Sin ellos no podemos recordarte el cambio de agua.':S.paused?'La práctica está en pausa: no te llegan avisos de Subconsciente.':'Te avisamos para cambiar el agua de tu vaso.';
+  ['am','pm'].forEach(function(sl){var st=slotState(sl),e=$('st-'+sl);e.textContent=st[0];e.className=st[1];e.hidden=!!setup});
+  $('avisos-fine').textContent=setup?'Al activarlos, el móvil te pedirá permiso. Sin avisos no se puede empezar la práctica.':'Si a esa hora no lo has anotado, te lo recordamos una vez más.';
+  $('btn-avisos-ok').textContent=setup?'Activar avisos':S.notifOff?'Reactivar avisos':'Listo';
   $('t-am').value=S.times.am;$('t-pm').value=S.times.pm;$('avisos').hidden=false;$('avisos').focus();
 }
 function closeAvisos(){
-  S.times.am=$('t-am').value||S.times.am;S.times.pm=$('t-pm').value||S.times.pm;if(avisosSetup)S.introSeen=true;
-  $('avisos').hidden=true;renderHUD();baseHint();if(avisosFrom)avisosFrom.focus();
+  S.times.am=$('t-am').value||S.times.am;S.times.pm=$('t-pm').value||S.times.pm;
+  var first=avisosSetup&&!S.introSeen;if(avisosSetup)S.introSeen=true;
+  if(!avisosSetup&&S.notifOff)S.notifOff=false;
+  $('avisos').hidden=true;renderHUD();baseHint();
+  if(first&&!S.tourSeen)startTour();else if(avisosFrom)avisosFrom.focus();
 }
 $('btn-avisos-ok').addEventListener('click',closeAvisos);
-$('btn-pausa').addEventListener('click',function(){S.paused=!S.paused;closeAvisos()});
-$('btn-tok-am').addEventListener('click',function(){openAvisos(false,$('btn-tok-am'))});
-$('btn-tok-pm').addEventListener('click',function(){openAvisos(false,$('btn-tok-pm'))});
+$('btn-avisos').addEventListener('click',function(){openAvisos(false,$('btn-avisos'))});
 $('btn-hora').addEventListener('click',function(){if(S.paused){S.paused=false;renderHUD();baseHint()}else openAvisos(false,$('btn-hora'))});
-// En la app real esto lo dice el móvil (permiso quitado o suscripción perdida); aquí se simula con el botón de demo
-$('btn-demo-avisos').addEventListener('click',function(){if(drag)return;S.notifOff=!S.notifOff;$('txt-demo-avisos').textContent=S.notifOff?'encender avisos':'apagar avisos';baseHint()});
-$('btn-reactivar').addEventListener('click',function(){S.notifOff=false;$('txt-demo-avisos').textContent='apagar avisos';baseHint()});
+$('btn-reactivar').addEventListener('click',function(){S.notifOff=false;renderHUD();baseHint()});
+$('btn-crear').addEventListener('click',function(){openPapel('new',$('btn-crear'))});
 
-/* ───────── Marcador, vasos y escena ───────── */
-function renderHUD(){
-  $('streak-num').textContent=S.streak;$('streak-long').textContent='\u00a0'+(S.paused?'en pausa':'sostenidos');
-  $('btn-camino').setAttribute('aria-label',S.streak+' días sostenidos'+(S.paused?', en pausa':'')+'. Ver tu camino');
-  $('tok-am').classList.toggle('on',S.glasses.every(function(g){return g.am}));
-  $('tok-pm').classList.toggle('on',S.glasses.every(function(g){return g.pm}));
-  var m=Math.min(30,S.mantraMin),f=m/30;$('tok-mantra').classList.toggle('on',m>=30);
-  $('tok-mantra').querySelector('.prog').setAttribute('stroke-dashoffset',(94.25*(1-f)).toFixed(2));
-  var txt=Math.floor(m)+' de 30 min';$('tok-mantra-txt').textContent=txt;$('mantra-sub').textContent=m>=30?'30 min de hoy completados':txt+' hoy';
-  $('btn-mantra').setAttribute('aria-label',(m>0?'Seguir con':'Empezar')+' el mantra Gracias, Te Amo. '+txt);
-  var n=S.glasses.length;$('paper-text').textContent=G().text;$('btn-vaso').hidden=n<2;$('vaso-txt').textContent='Vaso '+(S.current+1)+' de '+n;
-  turn();
+/* ───────── Vasos en pequeño, papel y escena ───────── */
+var GLASS_SVG='<svg viewBox="0 0 22 28" aria-hidden="true"><path class="g" d="M2.5 2h17l-2.1 23a1.8 1.8 0 0 1-1.8 1.6H6.4a1.8 1.8 0 0 1-1.8-1.6z"/><path class="w" d="M4.3 9.5h13.4l-1.3 15.1a1 1 0 0 1-1 .9H6.6a1 1 0 0 1-1-.9z"/><g class="sp"><circle cx="9" cy="17" r=".95"/><circle cx="13.4" cy="21.2" r=".75"/><circle cx="12.2" cy="13.4" r=".65"/></g><path class="h" d="M5.6 4.6 6.8 20"/></svg>';
+var ADD_SVG='<svg viewBox="0 0 22 28" aria-hidden="true"><path class="g" d="M2.5 2h17l-2.1 23a1.8 1.8 0 0 1-1.8 1.6H6.4a1.8 1.8 0 0 1-1.8-1.6z"/><path class="plus" d="M11 10.5v8M7 14.5h8"/></svg>';
+function renderTop(){
+  var box=$('vasos-top'),root=box.getRootNode?box.getRootNode():document,fi=[].indexOf.call(box.children,root.activeElement);
+  box.textContent='';
+  S.glasses.forEach(function(g,i){var b=document.createElement('button'),done=!!g[S.scene];b.className='vt'+(done?' done':'');
+    if(i===S.current)b.setAttribute('aria-current','true');
+    b.setAttribute('aria-label',g.text+(done?', anotado':', falta anotarlo'));b.innerHTML=GLASS_SVG;
+    // Tocar el vaso que ya está a la vista abre su papel
+    b.addEventListener('click',function(){if(i===S.current)openPapel('edit',b);else goGlass(i)});box.appendChild(b)});
+  if(S.glasses.length<5){var a=document.createElement('button');a.className='vt add';a.id='btn-add';
+    a.setAttribute('aria-label','Añadir un vaso ('+S.glasses.length+' de 5)');a.innerHTML=ADD_SVG;
+    a.addEventListener('click',function(){openPapel('new',a)});box.appendChild(a)}
+  if(fi>=0&&box.children[fi])box.children[fi].focus();
 }
-// Con más de una liberación, los vasos van de uno en uno
+// Letra más pequeña cuanto más largo es lo escrito, para que quepa en el papel
+function setPaper(t){var n=(t||'').length;$('paper-text').textContent=t;$('paper').hidden=!S.glasses.length;
+  $('paper').style.setProperty('--pf',(n<=20?.2:Math.max(.1,.2*20/n)).toFixed(3));
+  $('btn-papel').setAttribute('aria-label','Tu papel: '+t+'. Cambiar lo que has escrito');placePaperBtn()}
+function placePaperBtn(){var b=$('btn-papel'),s=scene.getBoundingClientRect(),r=$('paper-text').parentNode.getBoundingClientRect();
+  if(!s.width||!r.width||!S.glasses.length){b.hidden=true;return}
+  var top=Math.max(r.top-s.top-6,rest.y+6),bot=Math.min(r.bottom-s.top+8,H-2);
+  b.hidden=bot-top<20;b.style.left=Math.max(0,r.left-s.left-8)+'px';b.style.width=Math.min(W,r.width+16)+'px';b.style.top=top+'px';b.style.height=Math.max(0,bot-top)+'px'}
+function renderHUD(){
+  var m=Math.min(30,S.mantraMin),txt=Math.floor(m)+' de 30 min';
+  $('mantra-sub').textContent=m>=30?'30 min de hoy completados':txt+' hoy';
+  $('btn-mantra').setAttribute('aria-label',(m>0?'Seguir con':'Empezar')+' el mantra Gracias, Te Amo. '+txt);
+  setPaper(G().text);renderTop();turn();
+}
 function goGlass(i){if(drag||i<0)return;S.current=i;sim.parts.length=0;sim.filling=false;renderHUD();baseHint()}
-$('btn-vaso').addEventListener('click',function(){goGlass((S.current+1)%S.glasses.length)});
 $('btn-next').addEventListener('click',function(){goGlass(nextPending())});
 function setScene(sc){
   S.scene=sc;app.classList.toggle('is-pm',sc==='pm');app.classList.toggle('is-am',sc==='am');
-  $('txt-escena').textContent=sc==='am'?'ver la noche':'ver la mañana';
   syncPhases();renderHUD();baseHint();
 }
-$('btn-escena').addEventListener('click',function(){if(drag)return;setScene(S.scene==='am'?'pm':'am')});
+
+/* ───────── Tu papel: cambiar lo escrito, añadir un vaso o cerrarlo ───────── */
+var papel={mode:'edit',kind:'Creencia',from:null};
+function setKind(k){papel.kind=k;$('k-creencia').setAttribute('aria-checked',String(k==='Creencia'));$('k-efecto').setAttribute('aria-checked',String(k==='Efecto'));
+  $('papel-txt').placeholder=k==='Creencia'?'La edad me envejece':'Las canas'}
+function okPapel(){$('btn-papel-ok').disabled=!$('papel-txt').value.trim()}
+function openPapel(mode,from){
+  var nw=mode==='new',g=G();if(nw&&S.glasses.length>=5)return;if(!nw&&!g.id)return;
+  papel.mode=mode;papel.from=from||null;
+  $('papel-title').textContent=nw?'Nuevo vaso':'Tu papel';
+  $('papel-lead').textContent=nw?'Escribe en un papel lo que quieres liberar, pon encima un vaso con agua hasta ¾ y escríbelo también aquí.':'Si cambias lo que pone en tu papel de verdad, cámbialo también aquí.';
+  setKind(nw?'Creencia':g.kind);$('papel-txt').value=nw?'':g.text;$('btn-papel-ok').textContent=nw?'Crear vaso':'Guardar';
+  $('papel-cerrar').hidden=nw;$('papel-motivos').hidden=true;$('btn-papel-cerrar').setAttribute('aria-expanded','false');
+  okPapel();$('papel').hidden=false;$('papel').focus();
+}
+function closePapel(){$('papel').hidden=true;var f=papel.from;if(f&&f.isConnected&&!f.hidden)f.focus()}
+function savePapel(){var t=$('papel-txt').value.trim().replace(/\s+/g,' ');if(!t)return;
+  if(papel.mode==='new'){S.glasses.push({id:'g'+Date.now().toString(36),kind:papel.kind,text:t,days:1,count:0,am:false,pm:false,vol:.75,murk:1,phase:'pending'});
+    $('papel').hidden=true;if($('view-hoy').hidden)show('hoy');goGlass(S.glasses.length-1);return}
+  var g=G();g.text=t;g.kind=papel.kind;closePapel();renderHUD();baseHint();
+}
+// Cerrar un vaso: solo por las razones del método
+function closeGlass(r){var g=G();if(!g.id)return;S.glasses.splice(S.current,1);S.closedList.push({text:g.text,r:r});$('papel').hidden=true;
+  S.current=0;for(var i=0;i<S.glasses.length;i++)if(!S.glasses[i][S.scene]){S.current=i;break}
+  sim.parts.length=0;sim.filling=false;renderHUD();baseHint();var f=$('vasos-top').querySelector('[aria-current]')||$('btn-add');if(f)f.focus()}
+$('k-creencia').addEventListener('click',function(){setKind('Creencia')});$('k-efecto').addEventListener('click',function(){setKind('Efecto')});
+$('papel-txt').addEventListener('input',okPapel);
+$('papel-txt').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();savePapel()}});
+$('btn-papel-ok').addEventListener('click',savePapel);$('btn-papel-x').addEventListener('click',closePapel);
+$('btn-papel').addEventListener('click',function(){openPapel('edit',$('btn-papel'))});
+$('btn-papel-cerrar').addEventListener('click',function(){var m=$('papel-motivos'),o=m.hidden;m.hidden=!o;$('btn-papel-cerrar').setAttribute('aria-expanded',String(o))});
+[].forEach.call($('papel-motivos').querySelectorAll('.motivo'),function(b){b.addEventListener('click',function(){closeGlass(b.getAttribute('data-r'))})});
+
+/* ───────── Menú: días y camino, avisos, recorrido y pausa ───────── */
+function renderMenu(){
+  $('m-streak').textContent=S.streak;$('m-streak-txt').textContent=(S.streak===1?'día sostenido':'días sostenidos')+(S.paused?', en pausa':'');
+  $('m-avisos-sub').textContent=S.notifOff?'Apagados en este móvil':S.paused?'En pausa':'Mañana '+at(S.times.am)+' y noche '+at(S.times.pm);
+  $('m-pausa-t').textContent=S.paused?'Retomar la práctica':'Pausar la práctica';
+  $('m-pausa-s').textContent=S.paused?'Vuelven los avisos y tu racha sigue donde la dejaste.':'Dejan de llegarte sus avisos y tu racha se congela.';
+  $('txt-escena').textContent=S.scene==='am'?'la noche':'la mañana';$('txt-demo-avisos').textContent=S.notifOff?'Encender':'Apagar';
+}
+function openMenu(){renderMenu();$('menu').hidden=false;$('btn-menu').setAttribute('aria-expanded','true');$('menu').focus()}
+function closeMenu(focus){$('menu').hidden=true;$('btn-menu').setAttribute('aria-expanded','false');if(focus!==false)$('btn-menu').focus()}
+$('btn-menu').addEventListener('click',openMenu);$('btn-menu-x').addEventListener('click',function(){closeMenu()});
+$('m-camino').addEventListener('click',function(){closeMenu(false);show('camino')});
+$('m-avisos').addEventListener('click',function(){closeMenu(false);openAvisos(false,$('btn-menu'))});
+$('m-tour').addEventListener('click',function(){closeMenu(false);startTour()});
+$('m-pausa').addEventListener('click',function(){S.paused=!S.paused;closeMenu();renderHUD();baseHint()});
+// Solo en el prototipo: ver la noche y simular que el móvil tiene los avisos apagados
+$('btn-escena').addEventListener('click',function(){if(drag)return;closeMenu();setScene(S.scene==='am'?'pm':'am')});
+$('btn-demo-avisos').addEventListener('click',function(){closeMenu();S.notifOff=!S.notifOff;renderHUD();baseHint()});
+
+/* ───────── Recorrido de la primera vez ───────── */
+var tour={on:false,i:0,steps:[]};
+function tourSteps(){
+  var st=[];
+  if(S.glasses.length){st.push({k:'glass',t:'Tu vaso',b:'Cuando cambies el agua de tu vaso real, arrastra este hasta el desagüe para anotarlo.'});
+    st.push({k:'btn-papel',t:'Tu papel',b:'Es lo que has escrito en tu papel de verdad. Tócalo si quieres cambiarlo.'})}
+  st.push({k:'vasos-top',t:'Tus vasos',b:'Toca uno para verlo. Con el punteado añades otro, hasta 5.'});
+  st.push({k:'btn-avisos',t:'Tus avisos',b:'A qué hora te avisamos. Si tienes un cambio de agua pendiente, verás un número.',round:true});
+  st.push({k:'btn-menu',t:'Menú',b:'Tus días sostenidos, tu camino y la pausa, por si te vas de viaje.',round:true});
+  st.push({k:'btn-mantra',t:'Tu mantra',b:'Gracias, Te Amo: 30 minutos al día, repartidos como quieras.',pill:true});
+  return st.filter(function(s){var e=s.k==='glass'?scene:$(s.k);return e&&!e.hidden&&e.getClientRects().length>0});
+}
+function tourRect(s){var A=app.getBoundingClientRect(),r,p;
+  if(s.k==='glass'){var c=cv.getBoundingClientRect(),x0=Math.max(4,rest.x-tw-12),x1=Math.min(W-4,sink.x+sink.rx+10),y0=Math.max(4,rest.y-GH-14),y1=Math.min(H-2,Math.max(rest.y+10,sink.y+sink.ry+24));
+    return{x:c.left-A.left+x0,y:c.top-A.top+y0,w:x1-x0,h:y1-y0}}
+  r=$(s.k).getBoundingClientRect();p=s.round?2:6;return{x:r.left-A.left-p,y:r.top-A.top-p,w:r.width+2*p,h:r.height+2*p}}
+function placeTour(){
+  if(!tour.on)return;var s=tour.steps[tour.i],A=app.getBoundingClientRect(),r0=tourRect(s),sp=$('tour-spot'),bb=$('tour-bubble'),ar=$('tour-arrow');
+  // El foco nunca sale de la pantalla (arriba del todo, la cabecera va muy pegada al borde)
+  var x=Math.max(2,r0.x),y=Math.max(2,r0.y),r={x:x,y:y,w:Math.min(A.width-2,r0.x+r0.w)-x,h:Math.min(A.height-2,r0.y+r0.h)-y};
+  sp.style.left=r.x+'px';sp.style.top=r.y+'px';sp.style.width=r.w+'px';sp.style.height=r.h+'px';sp.style.borderRadius=s.round?'50%':s.pill?'999px':'18px';
+  $('tour-t').textContent=s.t;$('tour-b').textContent=s.b;$('tour-n').textContent=(tour.i+1)+' de '+tour.steps.length;
+  var lastStep=tour.i===tour.steps.length-1;$('tour-next').textContent=lastStep?'Empezar':'Siguiente';$('tour-skip').hidden=lastStep;
+  // El bocadillo va debajo si cabe; si no, encima; y si no cabe en ningún lado, abajo del todo
+  var bh=bb.offsetHeight,below=r.y+r.h+14,above=r.y-14-bh,top,dir;
+  if(below+bh<=A.height-10){top=below;dir='up'}else if(above>=10){top=above;dir='down'}else{top=A.height-bh-10;dir=''}
+  bb.style.top=top+'px';ar.hidden=!dir;
+  if(dir){ar.className='arrow '+dir;ar.style.left=Math.min(Math.max(r.x+r.w/2-bb.offsetLeft-7,18),bb.offsetWidth-32)+'px'}
+}
+function startTour(){if($('view-hoy').hidden)show('hoy');tour.steps=tourSteps();if(!tour.steps.length)return;tour.i=0;tour.on=true;$('tour').hidden=false;placeTour();$('tour-next').focus()}
+function nextTour(){if(tour.i<tour.steps.length-1){tour.i++;placeTour();$('tour-next').focus()}else endTour()}
+function endTour(){tour.on=false;$('tour').hidden=true;S.tourSeen=true;var f=$('btn-skip');if(f&&!f.hidden)f.focus()}
+$('tour-next').addEventListener('click',nextTour);$('tour-skip').addEventListener('click',endTour);
+function onKey(e){if(e.key!=='Escape')return;
+  if(tour.on)endTour();else if(!$('menu').hidden)closeMenu();else if(!$('papel').hidden)closePapel();else if(!$('avisos').hidden&&!avisosSetup)closeAvisos()}
+document.addEventListener('keydown',onKey);
 
 /* ───────── Mantra ───────── */
 var mantra={open:false,on:false,el:0},SPEED=40,RING=578.05;
 function openMantra(){
   mantra.open=true;$('mantra-layer').hidden=false;
-  if(!S.formulaSeen){var g=G();$('formula-text').textContent='¿Qué memorias hay en mí que me hacen '+(g.kind==='Creencia'?'creer':'experimentar')+' «'+g.text.toLowerCase()+'»? Quiero liberarlas.';$('formula').hidden=false;$('pulse-wrap').hidden=true}
+  if(!S.formulaSeen&&G().id){var g=G();$('formula-text').textContent='¿Qué memorias hay en mí que me hacen '+(g.kind==='Creencia'?'creer':'experimentar')+' «'+g.text.toLowerCase()+'»? Quiero liberarlas.';$('formula').hidden=false;$('pulse-wrap').hidden=true}
   else startPulse();
 }
 function startPulse(){S.formulaSeen=true;$('formula').hidden=true;$('pulse-wrap').hidden=false;mantra.on=true;mantra.el=0;paintMantra()}
@@ -564,7 +776,7 @@ function paintMantra(){
   $('pulse-word').textContent=Math.floor(mantra.el/4)%2===0?'Gracias':'Te amo';
 }
 function closeMantra(){mantra.on=false;mantra.open=false;$('mantra-layer').hidden=true;renderHUD();if(S.mantraMin>=30)checkDay();if(!S.dayCounted)baseHint()}
-$('btn-mantra').addEventListener('click',openMantra);$('btn-tok-mantra').addEventListener('click',openMantra);$('btn-formula').addEventListener('click',startPulse);$('btn-parar').addEventListener('click',closeMantra);
+$('btn-mantra').addEventListener('click',openMantra);$('btn-formula').addEventListener('click',startPulse);$('btn-parar').addEventListener('click',closeMantra);
 
 /* ───────── Camino ───────── */
 var NS='http://www.w3.org/2000/svg';
@@ -574,9 +786,11 @@ function renderCamino(){
   var vl=$('vasos-list');vl.textContent='';
   S.glasses.forEach(function(g,i){var b=document.createElement('button');b.className='vaso-row';
     b.innerHTML='<span><b></b><small></small></span><i class="dots"><u class="'+(g.am?'on':'')+'"></u><u class="'+(g.pm?'on':'')+'"></u></i>';
-    b.querySelector('b').textContent=g.text;b.querySelector('small').textContent=g.kind+': '+g.days+' días, '+g.count+' vaciados';
+    b.querySelector('b').textContent=g.text;b.querySelector('small').textContent=g.kind+': '+g.days+(g.days===1?' día, ':' días, ')+g.count+(g.count===1?' vaciado':' vaciados');
     b.addEventListener('click',function(){show('hoy');goGlass(i)});vl.appendChild(b)});
-  $('btn-nueva').textContent='+ Nueva liberación ('+S.glasses.length+' de 5)';
+  var full=S.glasses.length>=5;$('btn-nueva').disabled=full;$('btn-nueva').textContent=full?'Ya tienes 5 vasos, el máximo':'+ Nuevo vaso ('+S.glasses.length+' de 5)';
+  var R={mirror:'ya veo el cambio',solved:'se ha solucionado',indiff:'ha dejado de importarme'},cl=S.closedList,lc=cl[cl.length-1];$('closed').hidden=!cl.length;
+  if(lc){$('closed-txt').textContent=cl.length===1?'1 vaso cerrado':cl.length+' vasos cerrados';$('closed-last').textContent='«'+lc.text+'»: '+R[lc.r]}
   var wk=$('week');wk.textContent='';var names=['L','M','X','J','V','S','D'],am=S.glasses.every(function(g){return g.am}),pm=S.glasses.every(function(g){return g.pm});
   for(var i=0;i<7;i++){var d=document.createElement('div'),last=i===6;if(last)d.className='today';
     d.innerHTML='<i><u class="'+(!last||am?'s':'')+'"></u><u class="'+(!last||pm?'m':'')+'"></u></i>'+(last?'Hoy':names[i]);wk.appendChild(d)}
@@ -601,20 +815,21 @@ var raf=0,last=0;
 function loop(now){var dt=Math.min(.034,(now-last)/1000||0);last=now;step(dt);draw(now/1000);raf=requestAnimationFrame(loop)}
 function show(v){
   var hoy=v==='hoy';$('view-hoy').hidden=!hoy;$('view-camino').hidden=hoy;
-  $('btn-camino').hidden=!hoy;$('tokens').hidden=!hoy;$('btn-hoy').hidden=hoy;
+  $('vasos-top').hidden=!hoy;$('btn-hoy').hidden=hoy;
   cancelAnimationFrame(raf);if(hoy){measure();last=performance.now();raf=requestAnimationFrame(loop)}else renderCamino();
 }
-$('btn-camino').addEventListener('click',function(){show('camino')});$('btn-hoy').addEventListener('click',function(){show('hoy')});
-$('btn-nueva').addEventListener('click',function(){$('nueva-note').hidden=false});
+$('btn-hoy').addEventListener('click',function(){show('hoy')});
+$('btn-nueva').addEventListener('click',function(){openPapel('new',$('btn-nueva'))});
 window.addEventListener('resize',function(){if(!$('view-hoy').hidden)measure()});
 if(window.ResizeObserver)new ResizeObserver(function(){if(!$('view-hoy').hidden&&!drag)measure()}).observe(scene);
 function start(data){
   S=(data&&data.glasses)?data:fresh();
   S.glasses.forEach(function(g){if(typeof g.count!=='number')g.count=g.days*2+(g.am?1:0)+(g.pm?1:0)});
   if(!S.times)S.times={am:'08:00',pm:'22:00'};S.paused=!!S.paused;S.notifOff=false;
+  if(!S.closedList)S.closedList=[{text:'Resistencias a hacer deporte',r:'indiff'}];if(S.current>=S.glasses.length)S.current=0;
   app.classList.toggle('is-pm',S.scene==='pm');app.classList.toggle('is-am',S.scene==='am');
   setScene(S.scene);show('hoy');
-  if(!S.introSeen)openIntro();
+  if(!S.introSeen)openIntro();else if(!S.tourSeen)startTour();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!$('view-hoy').hidden)measure()});
 }
 var hot=window.claude&&window.claude.hot;
@@ -627,8 +842,12 @@ window.__proto={state:function(){return S},sim:sim,rest:rest,dims:function(){ret
 <style>
 /* Pantallas bajas (móvil pequeño, o Safari con sus barras): se aprieta todo para que el vaso siga mandando */
 @media (max-height:680px){
-  .top{padding:6px 18px 0;min-height:48px}
-  .streak-num{font-size:34px}
+  .top{padding-top:4px;min-height:48px}
+  .menu-head{min-height:40px}
+  .m-days .n{font-size:48px}
+  .m-list button{min-height:54px;padding:10px 0}
+  .tour h3{font-size:20px}
+  .tour p{font-size:14px}
   .scene{min-height:170px}
   .dock{padding:10px 18px 12px;gap:8px}
   .now h2{font-size:22px}
@@ -644,8 +863,9 @@ window.__proto={state:function(){return S},sim:sim,rest:rest,dims:function(){ret
   .intro li{font-size:14px}
 }
 @media (max-width:350px){
-  .top{padding-left:14px;padding-right:14px}
-  .app:not(.is-paused) .streak-txt .long{display:none}
+  .top{padding-left:12px;padding-right:4px}
+  .vt{width:30px}
+  .vasos-top{margin-left:-6px}
   .dock{padding-left:14px;padding-right:14px}
   .now h2{font-size:22px}
 }

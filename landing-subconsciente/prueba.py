@@ -65,16 +65,27 @@ with sync_playwright() as p:
     ok('las preguntas se abren al tocarlas', pg.evaluate("document.querySelectorAll('#nrsub .nrs-faq details')[3].open") and 'puedes parar los avisos' in pg.evaluate("document.querySelectorAll('#nrsub .nrs-faq details')[3].textContent"))
     im = pg.evaluate("[...document.querySelectorAll('#nrsub img')].map(i=>({alt:i.alt.length,w:i.getAttribute('width'),h:i.getAttribute('height'),lazy:i.loading,src:i.getAttribute('src')}))")
     ok('las 6 imágenes llevan descripción, medidas y carga diferida', len(im) == 6 and all(x['alt'] > 20 and x['w'] and x['h'] and x['lazy'] == 'lazy' for x in im), im)
-    ok('la foto de Antonio es la de la web, en un tamaño ligero', [x['src'] for x in im if 'Antonio' in x['src']] == ['https://neorejuvenation.com/wp-content/uploads/2026/03/Antonio-Moll-nkosmos-768x768.jpg'], im)
+    FOTO = 'https://neorejuvenation.com/wp-content/uploads/2026/03/Antonio-Moll-nkosmos'
+    fa = pg.evaluate("(()=>{const i=document.querySelector('#nrsub .nrs-foto');return {src:i.getAttribute('src'),srcset:i.getAttribute('srcset'),sizes:i.getAttribute('sizes'),w:i.getAttribute('width'),h:i.getAttribute('height')}})()")
+    ok('la foto de Antonio es la de la web: la original (1080 px, pesa menos que sus copias) y una pequeña para pantallas normales', fa['src'] == FOTO + '.jpg' and fa['srcset'] == FOTO + '-480x480.jpg 480w, ' + FOTO + '.jpg 1080w' and (fa['w'], fa['h']) == ('1080', '1080'), fa)
+    ok('y el navegador sabe a qué tamaño se va a ver en cada ancho', fa['sizes'] == '(min-width:1048px) 440px, (min-width:900px) calc(50vw - 84px), (min-width:700px) calc(50vw - 44px), min(420px, calc(100vw - 40px))', fa['sizes'])
     cargar(pg)
     ok('y cargan', pg.evaluate("[...document.querySelectorAll('#nrsub img')].every(i=>i.naturalWidth>0)"))
     f = pg.evaluate("(()=>{const r=document.querySelector('#nrsub .nrs-foto').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()")
-    ok('la foto se ve cuadrada, sin deformar', f[0] == f[1] and f[0] >= 100, f)
-    for w2, h2, mob2 in ((320, 568, True), (390, 844, True), (768, 1024, True), (1280, 800, False)):
+    ok('en el móvil la foto de Antonio ocupa todo el ancho del texto, cuadrada y sin deformar', f == [350, 350], f)
+    # La foto es lo que más pesa del bloque: a todo el ancho en pantallas estrechas; al lado del texto, a su derecha, cuando cabe
+    for w2, h2, mob2, lado, al_lado in ((320, 568, True, 280, False), (390, 844, True, 350, False), (600, 900, True, 420, False), (768, 1024, True, 340, True), (1280, 800, False, 440, True)):
         p2, c2, e2 = abrir(b, w2, h2, mobile=mob2, reduce=True); todos += [e2]
-        a = p2.evaluate("""(()=>{const q=s=>document.querySelector('#nrsub .nrs-autor-in'+s).getBoundingClientRect(),f=q(' .nrs-foto'),t=q(' .nrs-h2'),l=q(' .nrs-lead');
-          return {foto:[Math.round(f.left),Math.round(f.right)],titulo:Math.round(t.right),derecha:f.left>=t.right-1,sinPisar:l.top>=f.bottom-1||l.right<=f.left+1,dentro:f.right<=innerWidth-16&&document.documentElement.scrollWidth<=innerWidth+1}})()""")
-        ok('la foto de Antonio va a la derecha del título (mira hacia el texto) y no pisa nada · %d' % w2, a['derecha'] and a['sinPisar'] and a['dentro'], a)
+        a = p2.evaluate("""(()=>{const q=s=>document.querySelector('#nrsub '+s).getBoundingClientRect(),R=r=>({l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height)}),
+          f=R(q('.nrs-autor-in .nrs-foto')),t=R(q('.nrs-autor-in .nrs-h2')),l=R(q('.nrs-autor-in .nrs-lead')),d=R(q('.nrs-duo')),lineas=Math.round(t.h/parseFloat(getComputedStyle(document.querySelector('#nrsub .nrs-autor-in .nrs-h2')).lineHeight));
+          return {f,t,l,duo:[d.l,d.r],lineas,dentro:f.l>=16&&f.r<=innerWidth-16&&document.documentElement.scrollWidth<=innerWidth+1}})()""")
+        f2, t2, l2 = a['f'], a['t'], a['l']
+        ok('la foto de Antonio se ve grande (%d px), cuadrada y dentro de la página · %d' % (lado, w2), f2['w'] == lado and f2['h'] == lado and a['dentro'], a)
+        if al_lado:
+            ok('va a la derecha del texto (mira hacia el título), con el texto centrado a su altura · %d' % w2, f2['l'] >= max(t2['r'], l2['r']) + 24 and abs((t2['t'] + l2['b']) / 2 - (f2['t'] + f2['b']) / 2) <= 3, a)
+        else:
+            ok('va encima del título, alineada con el texto, y el título cabe en dos líneas · %d' % w2, f2['b'] <= t2['t'] - 12 and f2['l'] == t2['l'] and l2['t'] >= t2['b'] and a['lineas'] <= 2, a)
+        if w2 == 1280: ok('en escritorio queda en la misma columna que los móviles de arriba', abs((f2['l'] + f2['r']) / 2 - sum(a['duo']) / 2) <= 2, (f2, a['duo']))
         c2.close()
     pg.evaluate("document.getElementById('nrs-noche').scrollIntoView()"); pg.wait_for_timeout(700)
     ok('al llegar a la parte de noche, el botón fijo pasa a oscuro', pg.evaluate("document.getElementById('nrs-barra').classList.contains('is-noche')"))

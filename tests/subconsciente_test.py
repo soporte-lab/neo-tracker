@@ -22,11 +22,13 @@ PROFILE = {'testAnswers': {}, 'detectedRoots': [], 'createdAt': iso(12), 'skippe
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     abiertos = []
-    def new(store, hour=10, path='/subconsciente.html', w=390, h=760, at=None):
+    def new(store, hour=10, path='/subconsciente.html', w=390, h=760, at=None, cuenta=None):
         while abiertos: abiertos.pop().close()   # una página cada vez: con muchas animando, el gesto va a tirones
         ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, timezone_id='Europe/Madrid', locale='es-ES')
         abiertos.append(ctx)
         ctx.add_init_script("(function(){var s=%s;if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(var k in s)localStorage.setItem(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k]))}})()" % json.dumps(store))
+        # Lo que tiene guardado la cuenta (solo con la página padre de prueba, que hace de servidor)
+        if cuenta is not None: ctx.add_init_script("(function(){if(!sessionStorage.getItem('cuenta-ok')){sessionStorage.setItem('cuenta-ok','1');sessionStorage.setItem('test-cuenta',%s)}})()" % json.dumps(json.dumps(cuenta)))
         pg = ctx.new_page()
         pg.clock.install(time=at or datetime.datetime(2026, 12, 10, hour, 0, 0))
         pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' else None)
@@ -71,6 +73,8 @@ with sync_playwright() as p:
     ok('después sus horas y el tutorial, que empieza por su vaso', LS(pg, 'nrm-reminders') and not hid(pg, 'tour') and T(pg, 'tour-t') == 'Tu vaso')
     pg.click('#tour-skip'); pg.wait_for_timeout(300)
     ok('y entra al juego con su vaso', hid(pg, 'onb') and T(pg, 'paper-text') == 'La edad me envejece' and T(pg, 'now-title') == 'Cambia el agua de tu vaso real', T(pg, 'now-title'))
+    pf = LS(pg, 'nrm-profile')
+    ok('lo que ya ha visto queda apuntado en su perfil, junto al test', pf.get('introSeen') is True and pf.get('tourSeen') is True and len(pf['testAnswers']) == 5 and pf['detectedRoots'] == ['tiempo', 'normal', 'espiritual'], pf)
     pg.screenshot(path=out + '/g0-primer-vaso.png')
     pg.reload(); pg.wait_for_timeout(900)
     ok('al volver a entrar ya no sale el inicio', hid(pg, 'onb') and hid(pg, 'intro') and T(pg, 'paper-text') == 'La edad me envejece')
@@ -90,8 +94,8 @@ with sync_playwright() as p:
     pg = new({'nrm-releases': [dict(RELS[1], status='paused')], 'nrm-profile': PROFILE})
     ok('con un vaso en pausa no sale el inicio', hid(pg, 'onb'))
 
-    # 1 · Primera vez: cómo funciona, horas, alta de avisos y el tutorial
-    s0 = seed(); del s0['nrm-game-intro']; del s0['nrm-game-tour']; del s0['nrm-reminders']
+    # 1 · Primera vez (tiene vasos y todavía no ha anotado nada): cómo funciona, horas, alta de avisos y el tutorial
+    s0 = seed(**{'nrm-history': {}}); del s0['nrm-game-intro']; del s0['nrm-game-tour']; del s0['nrm-reminders']
     pg = new(s0)
     ok('la pantalla de hoy es el juego, a pantalla completa y sin las pestañas antiguas', pg.locator('#scene').count() == 1 and pg.get_by_text('Progreso', exact=True).count() == 0)
     ok('primera vez: explicación con «Siguiente»', not hid(pg, 'intro') and T(pg, 'btn-intro') == 'Siguiente' and hid(pg, 'tour'))
@@ -110,6 +114,45 @@ with sync_playwright() as p:
     ok('y después el tutorial señala cada cosa: vaso, papel, vasos, menú y mantra', pasos == ['Tu vaso', 'Tu papel', 'Tus vasos', 'Menú', 'Tu mantra'] and hid(pg, 'tour'), pasos)
     ok('el tutorial queda visto', pg.evaluate("localStorage.getItem('nrm-game-tour')") == '1')
     pg.screenshot(path=out + '/g1-hoy.png')
+
+    # 1b · Lo ya visto va con la cuenta: en otro móvil, en la app instalada o donde el navegador borra lo guardado no vuelve a salir
+    pf = LS(pg, 'nrm-profile')
+    ok('la explicación y el tutorial vistos se apuntan en el perfil sin tocar lo demás', pf == dict(PROFILE, introSeen=True, tourSeen=True), pf)
+    VISTO = dict(PROFILE, introSeen=True, tourSeen=True)
+    R = lambda **kw: {k: {'value': v, 'ts': 1000} for k, v in kw.items()}
+    oculto = lambda fr, i: fr.locator('#' + i).evaluate('e=>e.hidden')
+    directo = lambda fr: oculto(fr, 'intro') and oculto(fr, 'avisos') and oculto(fr, 'tour') and oculto(fr, 'onb') and fr.locator('#now-title').text_content() == 'Cambia el agua de tu vaso real'
+    def cuenta_en(pg): return json.loads(pg.evaluate("sessionStorage.getItem('test-cuenta')") or '{}')
+    sv = dict(s0, **{'nrm-profile': VISTO, 'nrm-reminders': REMS})
+    pg = new(sv)
+    ok('con lo visto solo en el perfil (sin las marcas del móvil) entra directo a su vaso', hid(pg, 'intro') and hid(pg, 'avisos') and hid(pg, 'tour') and T(pg, 'now-title') == 'Cambia el agua de tu vaso real', T(pg, 'now-title'))
+    pg = new({}, path='/parent-test.html?sub=1', cuenta=R(profile=VISTO, releases=RELS[:2], history={}, reminders=REMS)); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Cambia el agua'); pg.wait_for_timeout(700)
+    ok('móvil sin nada guardado y cuenta que ya lo vio: entra directo a su vaso, sin explicación ni tutorial', directo(fr), fr.locator('#now-title').text_content())
+    pg = new({}, path='/parent-test.html?sub=1', cuenta=R(profile=PROFILE, releases=RELS, history=HIST, reminders=REMS)); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Cambia el agua'); pg.wait_for_timeout(700)
+    ok('una cuenta de antes de guardarlo, con vaciados ya anotados, tampoco vuelve a verlo', directo(fr), fr.locator('#now-title').text_content())
+    OFF = {'am': {'time': '08:00', 'enabled': False}, 'pm': {'time': '22:00', 'enabled': False}, 'tz': 'Europe/Madrid'}
+    pg = new({}, path='/parent-test.html?sub=1', cuenta=R(profile=VISTO, releases=RELS[:2], history={}, reminders=OFF)); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Cambia el agua'); pg.clock.run_for(1500); pg.wait_for_timeout(600)
+    ok('y a quien había parado sus avisos no se le vuelven a encender por entrar desde otro sitio', directo(fr) and LS(pg, 'nrm-reminders')['am']['enabled'] is False and cuenta_en(pg)['reminders']['value']['pm']['enabled'] is False and not any('reminders' in x for x in pg.evaluate('window.__pushed')), (LS(pg, 'nrm-reminders'), pg.evaluate('window.__pushed')))
+    # De punta a punta: cuenta con un vaso que aún no lo ha visto (alta hecha en el navegador, o cuenta antigua sin vaciados)
+    pg = new({}, path='/parent-test.html?sub=0', cuenta=R(releases=RELS[:1], history={})); fr = pg.frame_locator('#f'); espera(fr, '#btn-intro', 'Siguiente'); pg.wait_for_timeout(500)
+    ok('una cuenta con vaso que aún no lo ha visto: sale la explicación con «Siguiente»', not oculto(fr, 'intro') and fr.locator('#btn-intro').text_content() == 'Siguiente' and oculto(fr, 'tour'))
+    fr.locator('#btn-intro').click(); pg.wait_for_timeout(300); fr.locator('#btn-avisos-ok').click(); pg.clock.run_for(1000); pg.wait_for_timeout(500)
+    c1 = cuenta_en(pg)
+    ok('al activar los avisos, la explicación queda apuntada en la cuenta y empieza el tutorial', c1.get('profile', {}).get('value') == {'introSeen': True} and not oculto(fr, 'tour') and pg.evaluate('window.__enabled') == 1, c1.get('profile'))
+    fr.locator('#tour-skip').click(); pg.clock.run_for(1000); pg.wait_for_timeout(500)
+    c2 = cuenta_en(pg)
+    ok('y al terminar el tutorial, también', c2['profile']['value'] == {'introSeen': True, 'tourSeen': True} and c2['profile']['ts'] > c1['profile']['ts'], c2.get('profile'))
+    pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(900); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Tus avisos'); pg.wait_for_timeout(700)
+    ok('al volver con lo guardado borrado (el iPhone lo borra al cerrar la app) ya no sale ni la explicación ni el tutorial', pg.evaluate("localStorage.getItem('nrm-game-intro')") is None and all(oculto(fr, x) for x in ('intro', 'avisos', 'tour', 'onb')) and fr.locator('#paper-text').text_content() == 'La edad me envejece' and pg.evaluate('window.__enabled') == 0, fr.locator('#now-title').text_content())
+    ok('si en ese móvil los avisos no están activos, se lo dice y le ofrece reactivarlos (sin repetirle el inicio)', fr.locator('#now-title').text_content() == 'Tus avisos están apagados' and not oculto(fr, 'btn-reactivar'), fr.locator('#now-title').text_content())
+    ok('y lo que trae de la cuenta no se vuelve a enviar', not any('profile' in x for x in pg.evaluate('window.__pushed')), pg.evaluate('window.__pushed'))
+    # Quien cierra todos sus vasos y empieza de nuevo conserva lo ya visto
+    pg = new({'nrm-releases': [RELS[2]], 'nrm-profile': VISTO})
+    pg.click('#onb-ya'); pg.wait_for_timeout(250); pg.click('#pk-efecto'); pg.fill('#propia-txt', 'Las ojeras'); pg.click('#propia-ok'); pg.wait_for_timeout(400)
+    pf = LS(pg, 'nrm-profile')
+    ok('al empezar de nuevo conserva lo ya visto: la explicación sale con «Entendido»', pf.get('introSeen') is True and pf.get('tourSeen') is True and pf['createdAt'] == PROFILE['createdAt'] and not hid(pg, 'intro') and T(pg, 'btn-intro') == 'Entendido', (pf, T(pg, 'btn-intro')))
+    pg.click('#btn-intro'); pg.wait_for_timeout(300)
+    ok('y no vuelve a pedirle las horas ni a enseñarle el tutorial', hid(pg, 'intro') and hid(pg, 'avisos') and hid(pg, 'tour'))
 
     # 2 · Hoy por la mañana: datos reales
     pg = new(seed())
@@ -269,13 +312,16 @@ with sync_playwright() as p:
     pg.click('#btn-skip'); pg.wait_for_timeout(300)
     ok('solo vaso: al anotar, nada más pendiente', cls(pg, 'turn-done') and not cls(pg, 'turn-mantra'))
 
-    # 9 · Quien ya usaba la herramienta ve el tutorial una vez, con el nuevo diseño
-    s1 = seed(); del s1['nrm-game-tour']
+    # 9 · Quien vio la explicación pero no el tutorial (y aún no ha anotado nada) ve el tutorial una vez
+    s1 = seed(**{'nrm-history': {}}); del s1['nrm-game-tour']
     pg = new(s1)
     ok('al entrar, el tutorial empieza por su vaso', not hid(pg, 'tour') and T(pg, 'tour-t') == 'Tu vaso' and T(pg, 'tour-n') == '1 de 5', (T(pg, 'tour-t'), T(pg, 'tour-n')))
     pg.click('#tour-skip'); pg.wait_for_timeout(300)
     pg.reload(); pg.wait_for_timeout(900)
-    ok('saltado una vez, no vuelve a salir', hid(pg, 'tour') and pg.evaluate("localStorage.getItem('nrm-game-tour')") == '1')
+    ok('saltado una vez, no vuelve a salir y queda en el perfil', hid(pg, 'tour') and pg.evaluate("localStorage.getItem('nrm-game-tour')") == '1' and LS(pg, 'nrm-profile').get('tourSeen') is True, LS(pg, 'nrm-profile'))
+    s2 = seed(); del s2['nrm-game-intro']; del s2['nrm-game-tour']
+    pg = new(s2)
+    ok('quien ya tiene vaciados anotados no ve ni la explicación ni el tutorial, aunque el móvil no tenga las marcas', hid(pg, 'intro') and hid(pg, 'avisos') and hid(pg, 'tour') and st(pg, 'introSeen') is True and st(pg, 'tourSeen') is True, (st(pg, 'introSeen'), st(pg, 'tourSeen')))
 
     # 10 · Dentro de la página de la app: avisos apagados, reactivación por el puente y salida
     pg = new(seed(), path='/parent-test.html?sub=0')

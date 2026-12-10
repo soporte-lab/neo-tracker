@@ -399,6 +399,7 @@ export default function App() {
   const historyRef = useRef(history); historyRef.current = history;
   const remsRef = useRef(rems); remsRef.current = rems;
   const releasesRef = useRef(releases); releasesRef.current = releases;
+  const profileRef = useRef(profile); profileRef.current = profile;
   const [toast, setToast] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const [closeTarget, setCloseTarget] = useState(null);
@@ -497,7 +498,10 @@ export default function App() {
 
   const saveReleases = (next) => { releasesRef.current = next; setReleases(next); storage.set("nrm-releases", JSON.stringify(next)); };
   const saveHistory = (next) => { historyRef.current = next; setHistory(next); storage.set("nrm-history", JSON.stringify(next)); };
-  const saveProfile = (p) => { setProfile(p); storage.set("nrm-profile", JSON.stringify(p)); };
+  const saveProfile = (p) => { profileRef.current = p; setProfile(p); storage.set("nrm-profile", JSON.stringify(p)); };
+  // Lo que ya se le enseñó («cómo funciona» y el tutorial) se apunta en el perfil, que va con la cuenta:
+  // en otro móvil, en la app instalada o en un navegador que borra lo guardado no vuelve a salir.
+  const markSeen = (k) => { const p = profileRef.current || {}; if (!p[k]) saveProfile({ ...p, [k]: true }); };
   const saveRems = (next) => { remsRef.current = next; setRems(next); storage.set("nrm-reminders", JSON.stringify(next)); };
 
   /* ── Racha ── */
@@ -566,6 +570,9 @@ export default function App() {
       week.push({ label: names[d.getDay()], am: slotDone(k, "am"), pm: slotDone(k, "pm"), today: i === 0 });
     }
     const st = push;
+    const total = releases.reduce((n, r) => n + countFor(r.id), 0);
+    // Visto según la cuenta. Las cuentas anteriores a guardarlo se reconocen por tener ya algún vaciado anotado.
+    const seen = (k) => !!(profile && profile[k]) || total > 0;
     return {
       glasses: glassRels.map(r => ({
         id: r.id, kind: r.type === "effect" ? "Efecto" : "Creencia", text: r.text,
@@ -574,14 +581,15 @@ export default function App() {
       hasMantra: mantraRels.length > 0,
       mantraMin: mantraRels.reduce((m, r) => Math.max(m, (day[r.id] || {}).mantraMin || 0), 0),
       streak,
-      total: releases.reduce((n, r) => n + countFor(r.id), 0),
+      total,
       times: { am: rems.am.time, pm: rems.pm.time },
       paused: !!rems.paused,
       remindersOff: !(rems.am && rems.am.enabled) && !(rems.pm && rems.pm.enabled),
       // Solo se avisa de "avisos apagados" cuando la página lo confirma: admite avisos y no hay suscripción
       pushOff: !!(st && st.supported && !st.subscribed),
       pushDenied: !!(st && st.permission === "denied"),
-      introSeen,
+      introSeen: introSeen || seen("introSeen"),
+      tourSeen: seen("tourSeen"),
       // Inicio: cuando no queda ningún vaso en marcha (activo o en pausa), también tras cerrarlos todos.
       // Con el test hecho y sin haber tenido nunca un vaso, se retoma en su mapa; si ya tuvo, empieza de cero.
       onboarding: !releases.some(r => r.status === "active" || r.status === "paused"),
@@ -648,7 +656,8 @@ export default function App() {
         const t0 = setInterval(() => { n++; refreshPush().then(s2 => { if ((s2 && s2.subscribed) || n >= 20) clearInterval(t0); }); }, 3000);
       });
     },
-    onIntroSeen: () => { try { localStorage.setItem("nrm-game-intro", "1"); } catch {} setIntroSeen(true); },
+    onIntroSeen: () => { try { localStorage.setItem("nrm-game-intro", "1"); } catch {} setIntroSeen(true); markSeen("introSeen"); },
+    onTourSeen: () => markSeen("tourSeen"),
     // Un vaso nuevo existe cuando se le pone nombre en «Tu papel». Devuelve su id (o null si ya hay 5).
     // Nace con las dos herramientas del método, vaso y mantra (tool "both"); los anteriores siguen como estaban.
     onCreate: ({ text, kind }) => {
@@ -666,7 +675,9 @@ export default function App() {
     // Fin del inicio: guarda las respuestas del test (o que lo saltó) y crea el primer vaso con la frase elegida
     onOnboarded: ({ answers, roots, text, kind }) => {
       const has = !!(answers && Object.keys(answers).length);
-      saveProfile({ testAnswers: has ? answers : {}, detectedRoots: roots || [], createdAt: (profile && profile.createdAt) || new Date().toISOString(), ...(has ? {} : { skipped: true }) });
+      const prev = profileRef.current || {};
+      saveProfile({ testAnswers: has ? answers : {}, detectedRoots: roots || [], createdAt: prev.createdAt || new Date().toISOString(), ...(has ? {} : { skipped: true }),
+        ...(prev.introSeen ? { introSeen: true } : {}), ...(prev.tourSeen ? { tourSeen: true } : {}) });
       bridge.metric("onboarding_done", has ? "test" : "propia");
       return gameApi.onCreate({ text, kind });
     },

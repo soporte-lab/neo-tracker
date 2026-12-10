@@ -1,7 +1,7 @@
 /* Subconsciente: pantalla de hoy (vaso, papel, frase única, mantra, menú, camino y avisos).
    Va dentro de un shadow root para que sus estilos no toquen el resto de la app.
    La app le pasa los datos con update(modelo) y recibe lo que hace el alumno por las funciones de api:
-   onCheck(id, 'am'|'pm'), onMantra(minutos), onTimes({am,pm}), onReminders(bool), onPause(bool), onEnablePush(), onIntroSeen(),
+   onCheck(id, 'am'|'pm'), onMantra(minutos), onTimes({am,pm}), onReminders(bool), onPause(bool), onEnablePush(), onIntroSeen(), onTourSeen(),
    onCreate({text,kind}) -> id | null, onRename(id, {text,kind}), onClose(id, motivo),
    onOnboarded({answers,roots,text,kind}) -> id | null (fin del inicio: guarda el test y crea el primer vaso),
    onOpen('manage'|'progress'|'method'), onExit().
@@ -441,7 +441,7 @@ function placeTour(){
 }
 function startTour(){if($('view-hoy').hidden)show('hoy');tour.steps=tourSteps();if(!tour.steps.length)return;tour.i=0;tour.on=true;$('tour').hidden=false;placeTour();$('tour-next').focus()}
 function nextTour(){if(tour.i<tour.steps.length-1){tour.i++;placeTour();$('tour-next').focus()}else endTour()}
-function endTour(){tour.on=false;$('tour').hidden=true;S.tourSeen=true;try{localStorage.setItem('nrm-game-tour','1')}catch(e){}var f=$('btn-skip');if(f&&!f.hidden)f.focus()}
+function endTour(){tour.on=false;$('tour').hidden=true;S.tourSeen=true;try{localStorage.setItem('nrm-game-tour','1')}catch(e){}api.onTourSeen();var f=$('btn-skip');if(f&&!f.hidden)f.focus()}
 $('tour-next').addEventListener('click',nextTour);$('tour-skip').addEventListener('click',endTour);
 function onKey(e){if(e.key!=='Escape')return;
   if(tour.on)endTour();else if(!$('menu').hidden)closeMenu();else if(!$('papel').hidden)closePapel();else if(!$('avisos').hidden&&!avisosSetup)closeAvisos()}
@@ -614,6 +614,7 @@ var clockT=setInterval(clock,30000);
 function update(m){
   var first=!booted,cur=G().id,prev={},nuevos=[];S.glasses.forEach(function(g){prev[g.id]=g;if(g.draft)nuevos.push(g)});
   S.streak=m.streak||0;S.total=m.total||0;S.paused=!!m.paused;S.avisosOff=!!m.remindersOff;S.notifOff=!!m.pushOff;S.pushDenied=!!m.pushDenied;S.introSeen=!!m.introSeen;S.canExit=!!m.canExit;
+  if(m.tourSeen)S.tourSeen=true;   // visto en otro móvil (va con la cuenta)
   S.hasMantra=!!m.hasMantra;S.activeCount=m.activeCount||0;S.closed=m.closed||0;S.closedLast=m.closedLast||null;S.week=m.week||[];
   if(m.times&&$('avisos').hidden)S.times={am:m.times.am||'08:00',pm:m.times.pm||'22:00'};
   if(first){var now0=new Date();setSky(cielo(now0));S.scene=tramo(now0)}

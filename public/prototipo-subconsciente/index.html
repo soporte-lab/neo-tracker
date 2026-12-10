@@ -425,7 +425,7 @@ var T={
   tooMuch:'Te has pasado de ¾. Arrástralo un poco hacia el desagüe.',
   dayDone:'Un paso más en tu camino.'
 };
-function nextPending(){for(var i=0;i<S.glasses.length;i++)if(i!==S.current&&!S.glasses[i][S.scene])return i;return -1}
+function nextPending(){for(var i=0;i<S.glasses.length;i++)if(i!==S.current&&S.glasses[i].text&&!S.glasses[i][S.scene])return i;return -1}
 // Qué toca ahora: el vaso, el mantra o nada más por hoy. Lo que toca es lo único que destaca.
 function turn(){var all=S.glasses.every(function(g){return g[S.scene]}),m=S.mantraMin>=30,on=!S.paused&&!S.notifOff&&S.glasses.length>0;app.classList.toggle('is-paused',!!S.paused);
   app.classList.toggle('turn-glass',on&&!all);app.classList.toggle('turn-mantra',on&&all&&!m);app.classList.toggle('turn-done',on&&all&&m);renderBadge()}
@@ -556,7 +556,7 @@ function draw(t){
     ell(sink.x,sink.y+1,sink.rx*.3,sink.ry*.34);ctx.fillStyle=C.hole;ctx.fill();
     sim.rips.forEach(function(r){ctx.globalAlpha=sa*(1-r.t)*.7;ell(r.x,sink.y,6+r.t*sink.rx*.5,(6+r.t*sink.rx*.5)*.3);ctx.strokeStyle=C.stream;ctx.lineWidth=1.4;ctx.stroke()});
     ctx.globalAlpha=sa*.9;ctx.fillStyle=C.txt;ctx.font='500 11.5px Inter, system-ui, sans-serif';ctx.textAlign='center';ctx.fillText('desagüe',sink.x,sink.y+sink.ry+16);ctx.globalAlpha=1}
-  if(!drag&&!mantra.open&&!S.paused&&!S.notifOff){
+  if(!drag&&!mantra.open&&!S.paused&&!S.notifOff&&g.text){
     if(g.phase==='pending'||(g.phase==='adjust'&&g.vol>.81)){var x0=sim.x+tw+16,x1=sink.x-sink.rx*.55,yy0=rest.y-GH*.5;ctx.strokeStyle=C.txt;ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
       for(var c=0;c<3;c++){var ph=((t*.9+c*.22)%1),xx=lerp(x0,x1,ph);ctx.globalAlpha=Math.sin(ph*Math.PI)*.8;ctx.beginPath();ctx.moveTo(xx-5,yy0-6);ctx.lineTo(xx+1,yy0);ctx.lineTo(xx-5,yy0+6);ctx.stroke()}ctx.globalAlpha=1}
     else if(g.phase==='empty'||(g.phase==='adjust'&&g.vol<.69)){var pr=tw*(.62+.16*Math.sin(t*3.2));ctx.globalAlpha=.3+.25*Math.sin(t*3.2);ell(sim.x,sim.y-GH*.45,pr,pr);ctx.strokeStyle=C.ok;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}
@@ -643,7 +643,8 @@ function renderBadge(){var b=$('sobre-badge'),n=unnamed();b.hidden=!n;b.textCont
   $('btn-sobre').setAttribute('aria-label','Tu papel'+(n?(n===1?': 1 vaso sin nombre':': '+n+' vasos sin nombre'):''))}
 function slotState(slot){
   if(S.paused)return['En pausa',''];
-  if(S.glasses.length&&S.glasses.every(function(g){return g[slot]}))return['Anotado','ok'];
+  var named=S.glasses.filter(function(g){return g.text});
+  if(named.length&&named.every(function(g){return g[slot]}))return['Anotado','ok'];
   if(slot===S.scene)return arrived(slot)?['Pendiente','pend']:['Próximo aviso',''];
   return slot==='pm'?['Próximo aviso','']:['Sin anotar',''];
 }

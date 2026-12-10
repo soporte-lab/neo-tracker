@@ -3,7 +3,7 @@ import { mountGame } from "./core.js";
 
 /* Pantalla de hoy. El dibujo y los gestos viven en core.js (sin React); este componente
    solo lo monta una vez, le pasa el modelo en cada cambio y le presta las acciones de la app. */
-const ACTIONS = ["onCheck", "onMantra", "onTimes", "onPause", "onEnablePush", "onIntroSeen", "onNewRelease", "onOpen", "onExit"];
+const ACTIONS = ["onCheck", "onMantra", "onTimes", "onPause", "onEnablePush", "onIntroSeen", "onCreate", "onRename", "onClose", "onOpen", "onExit"];
 
 export default function GameToday({ model, api }) {
   const host = useRef(null);
@@ -13,7 +13,8 @@ export default function GameToday({ model, api }) {
 
   useEffect(() => {
     const proxy = {};
-    ACTIONS.forEach((k) => { proxy[k] = (...args) => { const f = apiRef.current[k]; if (f) f(...args); }; });
+    // Devuelve lo que devuelva la app (onCreate da el id del vaso nuevo)
+    ACTIONS.forEach((k) => { proxy[k] = (...args) => { const f = apiRef.current[k]; return f ? f(...args) : undefined; }; });
     game.current = mountGame(host.current, proxy);
     return () => { if (game.current) game.current.destroy(); game.current = null; };
   }, []);

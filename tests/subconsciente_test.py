@@ -1,6 +1,7 @@
 """Subconsciente (app real): pantalla de hoy conectada a liberaciones, historial, horas, pausa y avisos.
-Uso: npx vite build && npx vite preview --port 4173 &   luego   python3 tests/subconsciente_test.py http://localhost:4173 /tmp/gshots"""
-import sys, json, time, datetime, pathlib
+Uso: npx vite build && cp tests/parent-test.html dist/ && npx vite preview --port 4173 &
+     luego   python3 tests/subconsciente_test.py http://localhost:4173 /tmp/gshots"""
+import sys, json, datetime
 from playwright.sync_api import sync_playwright
 base, out = sys.argv[1], sys.argv[2]
 fails, total, errors = [], [0], []
@@ -20,11 +21,14 @@ PROFILE = {'testAnswers': {}, 'detectedRoots': [], 'createdAt': iso(12), 'skippe
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-    def new(store, hour=10, path='/subconsciente.html', w=390, h=760):
+    abiertos = []
+    def new(store, hour=10, path='/subconsciente.html', w=390, h=760, at=None):
+        while abiertos: abiertos.pop().close()   # una página cada vez: con muchas animando, el gesto va a tirones
         ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, timezone_id='Europe/Madrid', locale='es-ES')
+        abiertos.append(ctx)
         ctx.add_init_script("(function(){var s=%s;if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(var k in s)localStorage.setItem(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k]))}})()" % json.dumps(store))
         pg = ctx.new_page()
-        pg.clock.install(time=datetime.datetime(2026, 12, 10, hour, 0, 0))
+        pg.clock.install(time=at or datetime.datetime(2026, 12, 10, hour, 0, 0))
         pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' else None)
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         pg.on('response', lambda r: errors.append(('http', r.status, r.url)) if r.status >= 400 and 'favicon' not in r.url and not r.url.endswith('/home/') else None)
@@ -36,28 +40,44 @@ with sync_playwright() as p:
     T = lambda pg, i: pg.locator('#' + i).text_content()
     hid = lambda pg, i: pg.locator('#' + i).evaluate('e=>e.hidden')
     cls = lambda pg, c: pg.locator('#app').evaluate("(e,c)=>e.classList.contains(c)", c)
-    seed = lambda **kw: dict({'nrm-profile': PROFILE, 'nrm-releases': RELS, 'nrm-history': HIST, 'nrm-reminders': REMS, 'nrm-game-intro': '1'}, **kw)
+    st = lambda pg, k: pg.evaluate('window.__nrGame.state().%s' % k)
+    vasos = lambda pg: pg.locator('#vasos-top .vt').evaluate_all("els=>els.map(e=>(e.classList.contains('add')?'+':(e.classList.contains('done')?'limpio':'turbio'))+(e.getAttribute('aria-current')?'*':''))")
+    rel = lambda pg, i: next((r for r in LS(pg, 'nrm-releases') if r['id'] == i), None)
+    def menu(pg, item=None):
+        pg.click('#btn-menu'); pg.wait_for_timeout(250)
+        if item: pg.click('#' + item); pg.wait_for_timeout(350)
+    seed = lambda **kw: dict({'nrm-profile': PROFILE, 'nrm-releases': RELS, 'nrm-history': HIST, 'nrm-reminders': REMS, 'nrm-game-intro': '1', 'nrm-game-tour': '1'}, **kw)
 
-    # 1 · Primera vez: cómo funciona, horas y alta de avisos
-    st = seed(); del st['nrm-game-intro']; del st['nrm-reminders']
-    pg = new(st)
+    # 1 · Primera vez: cómo funciona, horas, alta de avisos y el tutorial
+    s0 = seed(); del s0['nrm-game-intro']; del s0['nrm-game-tour']; del s0['nrm-reminders']
+    pg = new(s0)
     ok('la pantalla de hoy es el juego, a pantalla completa y sin las pestañas antiguas', pg.locator('#scene').count() == 1 and pg.get_by_text('Progreso', exact=True).count() == 0)
-    ok('primera vez: explicación con «Siguiente»', not hid(pg, 'intro') and T(pg, 'btn-intro') == 'Siguiente')
+    ok('primera vez: explicación con «Siguiente»', not hid(pg, 'intro') and T(pg, 'btn-intro') == 'Siguiente' and hid(pg, 'tour'))
     pg.click('#btn-intro'); pg.wait_for_timeout(300)
     ok('después pide las horas', not hid(pg, 'avisos') and T(pg, 'avisos-title') == '¿A qué hora te avisamos?')
     c = pg.locator('#avisos').evaluate("e=>{const r=e.getBoundingClientRect(),k=[...e.children].filter(c=>c.offsetParent!==null);return {arriba:Math.round(k[0].getBoundingClientRect().top-r.top),abajo:Math.round(r.bottom-k[k.length-1].getBoundingClientRect().bottom)}}")
     ok('la hoja de las horas queda centrada en la pantalla', abs(c['arriba'] - c['abajo']) <= 4 and c['arriba'] > 40, c)
-    pg.fill('#t-pm', '21:30'); pg.click('#btn-avisos-ok'); pg.wait_for_timeout(400)
+    pg.fill('#t-pm', '21:30'); pg.click('#btn-avisos-ok'); pg.wait_for_timeout(500)
     r = LS(pg, 'nrm-reminders')
     ok('al activar se guardan las horas para el servidor (con zona horaria) y no se vuelve a preguntar', r and r['am'] == {'time': '08:00', 'enabled': True} and r['pm'] == {'time': '21:30', 'enabled': True} and r.get('tz') == 'Europe/Madrid' and pg.evaluate("localStorage.getItem('nrm-game-intro')") == '1', r)
+    pasos = []
+    for _ in range(8):
+        if hid(pg, 'tour'): break
+        pasos.append(T(pg, 'tour-t')); last = T(pg, 'tour-next') == 'Empezar'; pg.click('#tour-next'); pg.wait_for_timeout(420)
+        if last: break
+    ok('y después el tutorial señala cada cosa: vaso, papel, vasos, menú y mantra', pasos == ['Tu vaso', 'Tu papel', 'Tus vasos', 'Menú', 'Tu mantra'] and hid(pg, 'tour'), pasos)
+    ok('el tutorial queda visto', pg.evaluate("localStorage.getItem('nrm-game-tour')") == '1')
     pg.screenshot(path=out + '/g1-hoy.png')
 
     # 2 · Hoy por la mañana: datos reales
     pg = new(seed())
-    ok('racha real: 3 días completos', T(pg, 'streak-num') == '3', T(pg, 'streak-num'))
-    ok('abierta suelta (sin página de la app) no enseña el botón de volver', hid(pg, 'btn-salir'))
-    ok('pide el vaso real y enseña la primera liberación pendiente', T(pg, 'now-title') == 'Cambia el agua de tu vaso real' and T(pg, 'paper-text') == 'La edad me envejece' and T(pg, 'vaso-txt') == 'Vaso 1 de 2' and cls(pg, 'is-am') and cls(pg, 'turn-glass'), (T(pg, 'now-title'), T(pg, 'paper-text')))
-    ok('las liberaciones cerradas no salen como vasos', pg.evaluate('window.__nrGame.state().glasses.length') == 2)
+    ok('sin tutorial si ya se vio', hid(pg, 'tour') and hid(pg, 'intro'))
+    ok('pide el vaso real y enseña el primero pendiente; de día y con sus vasos en pequeño', T(pg, 'now-title') == 'Cambia el agua de tu vaso real' and T(pg, 'paper-text') == 'La edad me envejece' and vasos(pg) == ['turbio*', 'turbio', '+'] and cls(pg, 'is-am') and cls(pg, 'turn-glass'), (T(pg, 'now-title'), vasos(pg)))
+    ok('las liberaciones cerradas no salen como vasos', st(pg, 'glasses.length') == 2)
+    menu(pg)
+    ok('menú: racha real de 3 días, camino destacado y sin «Volver a la app» fuera de la página de la app', T(pg, 'm-streak') == '3' and T(pg, 'm-streak-txt') == 'días sostenidos' and T(pg, 'm-camino-s') == 'Te quedan 27 días para la primera etapa' and hid(pg, 'm-salir') and T(pg, 'm-avisos-sub') == 'Mañana a las 8:00 y noche a las 22:00', (T(pg, 'm-streak'), T(pg, 'm-camino-s'), T(pg, 'm-avisos-sub')))
+    ok('menú: sin los controles del prototipo', pg.locator('#btn-escena, #btn-hora-real, #btn-demo-avisos, .m-demo').count() == 0)
+    pg.click('#btn-menu-x'); pg.wait_for_timeout(250)
     # gesto completo sobre el vaso 1
     d = pg.evaluate('window.__nrGame.dims()'); rest = pg.evaluate('window.__nrGame.rest'); box = pg.locator('#cv').bounding_box()
     gx = box['x'] + rest['x']; gy = box['y'] + rest['y'] - d['GH'] / 2
@@ -75,8 +95,8 @@ with sync_playwright() as p:
     ok('frase: cuántos van (contados del historial) y que queda otro vaso', T(pg, 'now-title') == 'Anotado' and T(pg, 'hint') == 'Van 7 vaciados. Te queda el vaso de «Las canas».' and not hid(pg, 'btn-next'), T(pg, 'hint'))
     pg.click('#btn-next'); pg.wait_for_timeout(300); pg.click('#btn-skip'); pg.wait_for_timeout(400)
     h = LS(pg, 'nrm-history')
-    ok('segundo vaso anotado sin gesto; aviso de la noche con su hora', h[TODAY]['b'].get('am') is True and T(pg, 'hint') == 'Van 7 vaciados. Esta noche te avisamos a las 22:00.' and cls(pg, 'turn-mantra'), (h[TODAY], T(pg, 'hint')))
-    ok('la marca de la mañana se enciende y lo ya anotado de otros días no se toca', pg.locator('#tok-am').evaluate("e=>e.classList.contains('on')") and h[D(1)] == HIST[D(1)])
+    ok('segundo vaso anotado sin gesto; aviso de la noche con su hora; toca el mantra', h[TODAY]['b'].get('am') is True and T(pg, 'hint') == 'Van 7 vaciados. Esta noche te avisamos a las 22:00.' and cls(pg, 'turn-mantra'), (h[TODAY], T(pg, 'hint')))
+    ok('los dos vasos en pequeño, ya limpios; lo de otros días no se toca', vasos(pg) == ['limpio', 'limpio*', '+'] and h[D(1)] == HIST[D(1)], vasos(pg))
     pg.screenshot(path=out + '/g2-anotado.png')
 
     # 3 · Mantra en tiempo real: cada minuto se apunta en las liberaciones que lo usan
@@ -88,18 +108,20 @@ with sync_playwright() as p:
     pg.click('#btn-parar'); pg.wait_for_timeout(300)
     ok('al parar, la barra dice lo que llevas hoy', T(pg, 'mantra-sub') == '2 de 30 min hoy', T(pg, 'mantra-sub'))
 
-    # 4 · Pausa: solo Subconsciente, racha congelada, se guarda para el servidor
-    pg.click('#btn-tok-am'); pg.wait_for_timeout(300); pg.click('#btn-pausa'); pg.wait_for_timeout(400)
-    r = LS(pg, 'nrm-reminders')
+    # 4 · Pausa desde el menú: solo Subconsciente, racha congelada, se guarda para el servidor
+    menu(pg, 'm-pausa'); r = LS(pg, 'nrm-reminders')
     ok('pausar guarda paused y el inicio de la pausa', r.get('paused') is True and r.get('pauses') == [{'from': TODAY, 'to': None}], r)
     ok('la pantalla lo dice con la racha congelada', T(pg, 'now-title') == 'Práctica en pausa' and T(pg, 'hint') == 'Tu racha de 3 días queda congelada. No te llegan avisos de Subconsciente.', T(pg, 'hint'))
+    menu(pg)
+    ok('el menú ofrece retomarla', T(pg, 'm-pausa-t') == 'Retomar la práctica' and T(pg, 'm-streak-txt') == 'días sostenidos, en pausa', (T(pg, 'm-pausa-t'), T(pg, 'm-streak-txt')))
+    pg.click('#btn-menu-x'); pg.wait_for_timeout(250)
     pg.click('#btn-hora'); pg.wait_for_timeout(400); r = LS(pg, 'nrm-reminders')
     ok('retomar quita la pausa y cierra su intervalo', r.get('paused') is False and r['pauses'] == [{'from': TODAY, 'to': D(1)}] and T(pg, 'now-title') == 'Anotado', r)
 
     # 5 · Camino y vuelta a las pantallas de siempre
-    pg.click('#btn-camino'); pg.wait_for_timeout(400)
+    menu(pg, 'm-camino')
     rows = pg.locator('#vasos-list .vaso-row').all_text_contents()
-    ok('camino: total de vaciados, vasos con sus cuentas y liberaciones cerradas', T(pg, 'c-count') == '14' and len(rows) == 2 and '7 vaciados' in rows[0] and T(pg, 'closed-txt') == '1 liberación cerrada' and T(pg, 'btn-nueva') == '+ Nueva liberación (2 de 5)', (T(pg, 'c-count'), rows))
+    ok('camino: total de vaciados, vasos con sus cuentas y el último cerrado con su motivo', T(pg, 'c-count') == '14' and T(pg, 'c-days') == '3' and len(rows) == 2 and '7 vaciados' in rows[0] and T(pg, 'closed-txt') == '1 vaso cerrado' and T(pg, 'closed-last') == '«Cerrada»: se ha solucionado' and T(pg, 'btn-nueva') == '+ Nuevo vaso (2 de 5)', (T(pg, 'c-count'), rows, T(pg, 'closed-last'), T(pg, 'btn-nueva')))
     wk = pg.locator('#week > div').evaluate_all("els=>els.map(e=>[e.textContent,e.querySelectorAll('u.s,u.m').length])")
     ok('camino: semana real (3 días completos, hoy solo la mañana)', len(wk) == 7 and wk[6] == ['Hoy', 1] and [x[1] for x in wk[3:6]] == [2, 2, 2] and [x[1] for x in wk[0:3]] == [0, 0, 0], wk)
     pg.screenshot(path=out + '/g3-camino.png')
@@ -107,26 +129,77 @@ with sync_playwright() as p:
     ok('«Gestionar liberaciones» abre la lista de siempre, con sus pestañas', pg.get_by_text('Tus liberaciones activas').count() == 1 and pg.locator('#scene').count() == 0 and pg.get_by_text('Progreso', exact=True).count() == 1)
     pg.get_by_text('Hoy', exact=True).first.click(); pg.wait_for_timeout(500)
     ok('la pestaña «Hoy» vuelve al juego con lo anotado', pg.locator('#scene').count() == 1 and T(pg, 'now-title') == 'Anotado', T(pg, 'now-title'))
-    pg.click('#btn-camino'); pg.click('#btn-nueva'); pg.wait_for_timeout(400)
-    ok('«Nueva liberación» abre el formulario de siempre por encima', pg.get_by_text('Cancelar').count() >= 1 or pg.locator('textarea, input[type=text]').count() >= 1)
 
-    # 6 · Noche, racha con pausa en medio, sin liberaciones y solo mantra
+    # 6 · Tu papel: cambiar lo escrito, vaso nuevo (con nombre o quitado) y cerrar con motivo
+    pg = new(seed())
+    pg.click('#btn-sobre'); pg.wait_for_timeout(300)
+    ok('el sobre abre el papel del vaso a la vista', not hid(pg, 'papel') and pg.locator('#papel-txt').input_value() == 'La edad me envejece' and T(pg, 'btn-papel-cerrar') == 'Cerrar este vaso')
+    pg.fill('#papel-txt', 'Mi piel envejece'); pg.click('#k-efecto'); pg.click('#btn-papel-ok'); pg.wait_for_timeout(400)
+    a = rel(pg, 'a')
+    ok('cambiar lo escrito se guarda en la liberación (mismo id: el historial sigue)', a['text'] == 'Mi piel envejece' and a['type'] == 'effect' and a['status'] == 'active' and T(pg, 'paper-text') == 'Mi piel envejece' and LS(pg, 'nrm-history') == HIST, a)
+    pg.click('#btn-add'); pg.wait_for_timeout(300)
+    ok('el vaso punteado añade uno sin nombre: el sobre lo marca y aún no existe para la app', vasos(pg) == ['turbio', 'turbio', 'turbio*', '+'] and T(pg, 'sobre-badge') == '1' and not hid(pg, 'sobre-badge') and T(pg, 'now-title') == 'Ponle nombre a tu papel' and len(LS(pg, 'nrm-releases')) == 3, (vasos(pg), T(pg, 'now-title')))
+    pg.click('#btn-sobre'); pg.wait_for_timeout(300)
+    ok('su papel se puede quitar sin motivo', T(pg, 'btn-papel-cerrar') == 'Quitar este vaso' and pg.locator('#papel-txt').input_value() == '')
+    pg.fill('#papel-txt', 'Me cuesta dormir'); pg.click('#btn-papel-ok'); pg.wait_for_timeout(400)
+    rs = LS(pg, 'nrm-releases'); nv = rs[-1] if len(rs) == 4 else {}
+    ok('al ponerle nombre se crea la liberación (vaso, creencia, activa)', len(rs) == 4 and nv.get('text') == 'Me cuesta dormir' and nv.get('type') == 'belief' and nv.get('tool') == 'glass' and nv.get('status') == 'active', rs[-1:])
+    ok('y queda a la vista, lista para el gesto', T(pg, 'paper-text') == 'Me cuesta dormir' and T(pg, 'now-title') == 'Cambia el agua de tu vaso real' and hid(pg, 'sobre-badge') and st(pg, 'glasses[2].id') == nv.get('id') and st(pg, 'current') == 2, (T(pg, 'now-title'), st(pg, 'current')))
+    pg.click('#btn-skip'); pg.wait_for_timeout(400); h = LS(pg, 'nrm-history')
+    ok('lo anotado en el vaso nuevo va a su id', h.get(TODAY, {}).get(nv.get('id'), {}).get('am') is True, h.get(TODAY))
+    pg.click('#btn-add'); pg.wait_for_timeout(300); pg.click('#btn-sobre'); pg.wait_for_timeout(300); pg.click('#btn-papel-cerrar'); pg.wait_for_timeout(400)
+    ok('quitar un vaso sin nombre no toca la app', [v.rstrip('*') for v in vasos(pg)][:3] == ['turbio', 'turbio', 'limpio'] and len(vasos(pg)) == 4 and len(LS(pg, 'nrm-releases')) == 4 and hid(pg, 'papel'), vasos(pg))
+    pg.locator('#vasos-top .vt').nth(1).click(); pg.wait_for_timeout(300)
+    ok('tocar un vaso en pequeño lo pone a la vista', T(pg, 'paper-text') == 'Las canas', T(pg, 'paper-text'))
+    pg.locator('#vasos-top .vt').nth(1).click(); pg.wait_for_timeout(300)
+    ok('tocar el que ya está a la vista abre su papel', not hid(pg, 'papel') and pg.locator('#papel-txt').input_value() == 'Las canas')
+    pg.click('#btn-papel-cerrar'); pg.wait_for_timeout(250)
+    ok('cerrar pide uno de los motivos del método', not hid(pg, 'papel-motivos') and pg.locator('#papel-motivos .motivo').count() == 3)
+    pg.click('#papel-motivos .motivo[data-r="solved"]'); pg.wait_for_timeout(400)
+    bb = rel(pg, 'b')
+    ok('se cierra en la app con su motivo y desaparece de los vasos', bb['status'] == 'closed' and bb['closedReason'] == 'solved' and bb.get('closedAt') and len(vasos(pg)) == 3 and st(pg, 'glasses.length') == 2, (bb, vasos(pg)))
+    menu(pg, 'm-camino')
+    ok('el camino cuenta los cerrados y enseña el último', T(pg, 'closed-txt') == '2 vasos cerrados' and T(pg, 'closed-last') == '«Las canas»: se ha solucionado', (T(pg, 'closed-txt'), T(pg, 'closed-last')))
+    pg.screenshot(path=out + '/g5-papel.png')
+    cinco = RELS[:2] + [dict(RELS[1], id='x%d' % k, text='Vaso %d' % k) for k in range(2)] + [dict(RELS[0], id='m', tool='mantra', text='Solo mantra')]
+    pg = new(seed(**{'nrm-releases': cinco}))
+    ok('con 5 prácticas activas (también las de solo mantra) no se añaden más', pg.locator('#btn-add').count() == 0 and vasos(pg) == ['turbio*', 'turbio', 'turbio', 'turbio'], vasos(pg))
+    menu(pg, 'm-camino')
+    ok('y el camino lo dice', pg.locator('#btn-nueva').is_disabled() and T(pg, 'btn-nueva') == 'Ya tienes 5 vasos, el máximo')
+
+    # 7 · Luz y vaciado por la hora: el sol de su zona y sus horas de aviso; el día va de 4:00 a 4:00
     pg = new(seed(), hour=21)
-    ok('a las 21:00 la escena es la de noche y pide el vaciado de la noche', cls(pg, 'is-pm') and T(pg, 'now-title') == 'Cambia el agua de tu vaso real')
+    ok('a las 21:00 de diciembre es de noche y toca el vaciado de la noche', cls(pg, 'is-pm') and st(pg, 'scene') == 'pm' and T(pg, 'now-title') == 'Cambia el agua de tu vaso real')
     pg.click('#btn-skip'); pg.wait_for_timeout(300); h = LS(pg, 'nrm-history')
     ok('de noche se anota el tramo de la noche', h[TODAY]['a'].get('pm') is True and not h[TODAY]['a'].get('am'), h[TODAY])
     pg.screenshot(path=out + '/g4-noche.png')
+    pg = new(seed(), hour=16)
+    ok('a las 16:00 toca el de la noche (a medio camino entre 8:00 y 22:00), pero aún hay sol', st(pg, 'scene') == 'pm' and cls(pg, 'is-am') and st(pg, 'sky') == 'day', (st(pg, 'scene'), st(pg, 'sky')))
+    pg = new(seed(), at=datetime.datetime(2026, 12, 11, 3, 0))
+    ok('a las 3:00 sigue siendo la noche del día anterior', cls(pg, 'is-pm') and st(pg, 'scene') == 'pm' and T(pg, 'now-title') == 'Cambia el agua de tu vaso real', (st(pg, 'scene'), T(pg, 'now-title')))
+    pg.click('#btn-skip'); pg.wait_for_timeout(300); h = LS(pg, 'nrm-history')
+    ok('y lo anotado de madrugada cuenta para ese día, no para el siguiente', h.get(TODAY, {}).get('a', {}).get('pm') is True and '2026-12-11' not in h, list(h)[-2:])
+    menu(pg, 'm-camino')
+    wk = pg.locator('#week > div').evaluate_all("els=>els.map(e=>e.textContent)")
+    ok('en el camino, «Hoy» sigue siendo el jueves 10', wk[-1] == 'Hoy' and wk[-2] == 'X', wk)
+    pg = new(seed(), at=datetime.datetime(2026, 12, 11, 3, 59))
+    pg.clock.run_for(65000); pg.wait_for_timeout(300)
+    ok('a las 4:00 empieza el día nuevo: toca el vaciado de la mañana', st(pg, 'scene') == 'am' and T(pg, 'now-title') == 'Cambia el agua de tu vaso real', st(pg, 'scene'))
+    pg.click('#btn-skip'); pg.wait_for_timeout(300); h = LS(pg, 'nrm-history')
+    ok('y lo anotado va al día nuevo', h.get('2026-12-11', {}).get('a', {}).get('am') is True, list(h)[-2:])
     hueco = {D(1): full('ab'), D(4): full('ab'), D(5): full('ab')}                 # faltan D2 y D3
     pg = new(seed(**{'nrm-history': hueco}))
-    ok('sin pausa, dos días sin anotar rompen la racha (1)', T(pg, 'streak-num') == '1', T(pg, 'streak-num'))
+    ok('sin pausa, dos días sin anotar rompen la racha (1)', st(pg, 'streak') == 1, st(pg, 'streak'))
     pg = new(seed(**{'nrm-history': hueco, 'nrm-reminders': dict(REMS, pauses=[{'from': D(3), 'to': D(2)}])}))
-    ok('con esos días en pausa, la racha sigue (3)', T(pg, 'streak-num') == '3', T(pg, 'streak-num'))
+    ok('con esos días en pausa, la racha sigue (3)', st(pg, 'streak') == 3, st(pg, 'streak'))
     pg = new(seed(**{'nrm-history': hueco, 'nrm-reminders': dict(REMS, paused=True, pauses=[{'from': D(3), 'to': None}])}))
-    ok('en pausa desde hace días: racha congelada en lo que llevaba (2) y pantalla en pausa', T(pg, 'streak-num') == '2' and T(pg, 'now-title') == 'Práctica en pausa', (T(pg, 'streak-num'), T(pg, 'now-title')))
+    ok('en pausa desde hace días: racha congelada en lo que llevaba (2) y pantalla en pausa', st(pg, 'streak') == 2 and T(pg, 'now-title') == 'Práctica en pausa', (st(pg, 'streak'), T(pg, 'now-title')))
+
+    # 8 · Sin vasos y solo mantra
     pg = new(seed(**{'nrm-releases': [], 'nrm-history': {}}))
-    ok('sin liberaciones: invita a crear la primera', T(pg, 'now-title') == 'Crea tu primera liberación' and not hid(pg, 'btn-crear') and hid(pg, 'btn-skip') and pg.locator('.mantra-bar').evaluate("e=>getComputedStyle(e).display") == 'none', T(pg, 'now-title'))
+    ok('sin liberaciones: invita a crear el primer vaso, sin mantra', T(pg, 'now-title') == 'Crea tu primer vaso' and not hid(pg, 'btn-crear') and hid(pg, 'btn-skip') and pg.locator('.mantra-bar').evaluate("e=>getComputedStyle(e).display") == 'none', T(pg, 'now-title'))
     pg.click('#btn-crear'); pg.wait_for_timeout(400)
-    ok('su botón abre el formulario de nueva liberación', pg.locator('textarea, input[type=text]').count() >= 1)
+    ok('su botón pone un vaso con el papel en blanco, en el propio juego', T(pg, 'now-title') == 'Ponle nombre a tu papel' and vasos(pg) == ['turbio*', '+'] and T(pg, 'sobre-badge') == '1', (T(pg, 'now-title'), vasos(pg)))
     pg = new(seed(**{'nrm-releases': [dict(RELS[0], tool='mantra')], 'nrm-history': {}}))
     ok('solo mantra: no pide vaso y el mantra es lo que toca', T(pg, 'now-title') == 'Hoy toca tu mantra' and cls(pg, 'turn-mantra') and hid(pg, 'btn-crear'), T(pg, 'now-title'))
     pg = new(seed(**{'nrm-releases': [dict(RELS[1])], 'nrm-history': {}}))
@@ -134,24 +207,32 @@ with sync_playwright() as p:
     pg.click('#btn-skip'); pg.wait_for_timeout(300)
     ok('solo vaso: al anotar, nada más pendiente', cls(pg, 'turn-done') and not cls(pg, 'turn-mantra'))
 
-    # 7 · Dentro de la página de la app: avisos apagados y reactivación por el puente
+    # 9 · Quien ya usaba la herramienta ve el tutorial una vez, con el nuevo diseño
+    s1 = seed(); del s1['nrm-game-tour']
+    pg = new(s1)
+    ok('al entrar, el tutorial empieza por su vaso', not hid(pg, 'tour') and T(pg, 'tour-t') == 'Tu vaso' and T(pg, 'tour-n') == '1 de 5', (T(pg, 'tour-t'), T(pg, 'tour-n')))
+    pg.click('#tour-skip'); pg.wait_for_timeout(300)
+    pg.reload(); pg.wait_for_timeout(900)
+    ok('saltado una vez, no vuelve a salir', hid(pg, 'tour') and pg.evaluate("localStorage.getItem('nrm-game-tour')") == '1')
+
+    # 10 · Dentro de la página de la app: avisos apagados, reactivación por el puente y salida
     pg = new(seed(), path='/parent-test.html?sub=0')
     fr = pg.frame_locator('#f')
     espera(fr, '#now-title', 'Tus avisos están apagados')
     ok('avisos apagados en el móvil: la app lo dice y ofrece reactivarlos', fr.locator('#now-title').text_content() == 'Tus avisos están apagados' and not fr.locator('#btn-reactivar').evaluate('e=>e.hidden'), fr.locator('#now-title').text_content())
     fr.locator('#btn-reactivar').click(); pg.clock.run_for(4000); pg.wait_for_timeout(600)
     ok('reactivar pasa por la página y, al quedar suscrito, vuelve a lo normal', pg.evaluate('window.__enabled') == 1 and fr.locator('#now-title').text_content() == 'Cambia el agua de tu vaso real', (pg.evaluate('window.__enabled'), fr.locator('#now-title').text_content()))
-    pushed = pg.evaluate('window.__pushed')
     pg = new(seed(), path='/parent-test.html?sub=0&perm=denied'); fr = pg.frame_locator('#f'); espera(fr, '#hint', 'Actívalos en sus ajustes')
     ok('avisos bloqueados en el móvil: se explica y no se ofrece un botón que no puede funcionar', 'Actívalos en sus ajustes' in fr.locator('#hint').text_content() and fr.locator('#btn-reactivar').evaluate('e=>e.hidden'), fr.locator('#hint').text_content())
     pg = new(seed(), path='/parent-test.html?sub=1'); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Cambia el agua'); pg.wait_for_timeout(800)
     ok('con avisos activos no se dice nada', fr.locator('#now-title').text_content() == 'Cambia el agua de tu vaso real')
-    ok('dentro de la página hay botón para volver a la app', not fr.locator('#btn-salir').evaluate('e=>e.hidden'))
     fr.locator('#btn-skip').click(); pg.clock.run_for(1000); pg.wait_for_timeout(500)
     pushed = pg.evaluate('window.__pushed')
     ok('lo anotado se envía al servidor por el puente', any('history' in x and x['history']['value'].get(TODAY, {}).get('a', {}).get('am') for x in pushed), pushed[-1:] if pushed else pushed)
-    fr.locator('#btn-salir').click(); pg.wait_for_timeout(700)
-    ok('el botón de volver lleva la página a la portada de la app', pg.url.endswith('/home/'), pg.url)
+    fr.locator('#btn-menu').click(); pg.wait_for_timeout(300)
+    ok('dentro de la página, el menú ofrece volver a la app', not fr.locator('#m-salir').evaluate('e=>e.hidden'))
+    fr.locator('#m-salir').click(); pg.wait_for_timeout(700)
+    ok('«Volver a la app» lleva la página a la portada de la app', pg.url.endswith('/home/'), pg.url)
     b.close()
 # El aviso genérico «Failed to load resource» es el favicon; las respuestas con error se miran una a una arriba
 real = [e for e in errors if 'fonts.g' not in str(e) and 'ERR_' not in str(e) and 'Failed to load resource' not in str(e)]

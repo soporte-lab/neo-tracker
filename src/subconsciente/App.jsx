@@ -148,6 +148,17 @@ const localDateKey = (d = new Date()) =>
    su `.slice(0,10)` con localDateKey() fallaba de tarde en América o de noche
    en España: la liberación "no existía" el día que se creó). */
 const isoToDateKey = (iso, fallback) => (iso ? localDateKey(new Date(iso)) : fallback);
+/* Día de la práctica: empieza a las 4:00 (o una hora antes del aviso de la mañana, si es más temprano).
+   El vaciado de la noche hecho de madrugada cuenta para el día anterior, como en la pantalla de hoy. */
+const hmMin = (t) => { const x = /^(\d{1,2}):(\d{2})/.exec(t || ""); return x ? Number(x[1]) * 60 + Number(x[2]) : null; };
+const practiceDate = (rems, now = new Date()) => {
+  const a = hmMin(rems && rems.am && rems.am.time);
+  const start = Math.max(0, Math.min(240, (a == null ? 480 : a) - 60));
+  const d = new Date(now);
+  if (d.getHours() * 60 + d.getMinutes() < start) d.setDate(d.getDate() - 1);
+  d.setHours(12, 0, 0, 0);
+  return d;
+};
 
 /* ───────────────── LANG ───────────────── */
 const detectLang = () => {
@@ -437,6 +448,7 @@ export default function App() {
   // anotar y sumar mantra) no deben pisarse entre sí.
   const historyRef = useRef(history); historyRef.current = history;
   const remsRef = useRef(rems); remsRef.current = rems;
+  const releasesRef = useRef(releases); releasesRef.current = releases;
   const [toast, setToast] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const [closeTarget, setCloseTarget] = useState(null);
@@ -445,7 +457,17 @@ export default function App() {
   const [detected, setDetected] = useState([]);
   const toastTimer = useRef(null);
 
-  const today = localDateKey();
+  // El día que se está practicando (de 4:00 a 4:00). Cambia solo: se vuelve a mirar cada 30 s y al volver a la app.
+  const todayDate = practiceDate(rems);
+  const today = localDateKey(todayDate);
+  const todayRef = useRef(today); todayRef.current = today;
+  const [, setDayTick] = useState(0);
+  useEffect(() => {
+    const check = () => { if (localDateKey(practiceDate(remsRef.current)) !== todayRef.current) setDayTick(x => x + 1); };
+    const id = setInterval(check, 30000);
+    document.addEventListener("visibilitychange", check);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", check); };
+  }, []);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -538,7 +560,7 @@ export default function App() {
     return () => document.removeEventListener("visibilitychange", ask);
   }, [appState]);
 
-  const saveReleases = (next) => { setReleases(next); storage.set("nrm-releases", JSON.stringify(next)); };
+  const saveReleases = (next) => { releasesRef.current = next; setReleases(next); storage.set("nrm-releases", JSON.stringify(next)); };
   const saveHistory = (next) => { historyRef.current = next; setHistory(next); storage.set("nrm-history", JSON.stringify(next)); };
   const saveProfile = (p) => { setProfile(p); storage.set("nrm-profile", JSON.stringify(p)); };
   const saveRems = (next) => { remsRef.current = next; setRems(next); storage.set("nrm-reminders", JSON.stringify(next)); };
@@ -562,7 +584,7 @@ export default function App() {
   const isFrozen = (k) => pauses.some(p => p && p.from <= k && (p.to == null || k <= p.to));
   const streak = (() => {
     let s = 0, guard = 0;
-    const d = new Date();
+    const d = new Date(todayDate);
     // Si hoy aún no está completo (o está en pausa), la racha empieza a contar desde ayer
     if (isFrozen(localDateKey(d)) || !dayComplete(localDateKey(d))) d.setDate(d.getDate() - 1);
     while (guard++ < 3650) {
@@ -603,7 +625,7 @@ export default function App() {
     const names = ["D", "L", "M", "X", "J", "V", "S"];
     const week = [];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i);
+      const d = new Date(todayDate); d.setDate(d.getDate() - i);
       const k = localDateKey(d);
       week.push({ label: names[d.getDay()], am: slotDone(k, "am"), pm: slotDone(k, "pm"), today: i === 0 });
     }
@@ -626,6 +648,11 @@ export default function App() {
       canExit: bridge.embedded,
       activeCount: active.length,
       closed: releases.filter(r => r.status === "closed").length,
+      // El último cerrado, para el camino: «Las canas»: se ha solucionado
+      closedLast: (() => {
+        const c = releases.filter(r => r.status === "closed").sort((x, y) => String(x.closedAt || "").localeCompare(String(y.closedAt || ""))).pop();
+        return c ? { text: c.text, r: c.closedReason } : null;
+      })(),
       week,
       dayDone: dayComplete(today)
     };
@@ -634,18 +661,19 @@ export default function App() {
   const refreshPush = () => bridge.pushStatus().then(st => { if (st) setPush(st); return st; });
   const gameApi = {
     // Anotar un vaciado (nunca lo desmarca: eso se hace desde «Gestionar liberaciones»)
+    // (El día se calcula en el momento: si pasan las 4:00 con la app abierta, lo anotado va al día nuevo.)
     onCheck: (relId, slot) => {
-      const h = historyRef.current, day = { ...(h[today] || {}) };
+      const k = localDateKey(practiceDate(remsRef.current)), h = historyRef.current, day = { ...(h[k] || {}) };
       if ((day[relId] || {})[slot]) return;
       day[relId] = { ...(day[relId] || {}), [slot]: true };
-      saveHistory({ ...h, [today]: day });
+      saveHistory({ ...h, [k]: day });
       bridge.metric("check", slot);
     },
     // Los minutos de mantra cuentan para todas las liberaciones que lo usan: el objetivo es ~30 min al día en total
     onMantra: (min) => {
-      const h = historyRef.current, day = { ...(h[today] || {}) };
+      const k = localDateKey(practiceDate(remsRef.current)), h = historyRef.current, day = { ...(h[k] || {}) };
       mantraRels.forEach(r => { const e = { ...(day[r.id] || {}) }; e.mantraMin = Math.min(600, (e.mantraMin || 0) + min); day[r.id] = e; });
-      saveHistory({ ...h, [today]: day });
+      saveHistory({ ...h, [k]: day });
     },
     onTimes: ({ am, pm }) => {
       const r = remsRef.current;
@@ -655,9 +683,9 @@ export default function App() {
     // Pausa de toda la práctica: el servidor deja de enviar los avisos de Subconsciente y la racha se congela
     onPause: (on) => {
       const r = remsRef.current, list = (Array.isArray(r.pauses) ? r.pauses : []).slice();
-      if (on) list.push({ from: today, to: null });
+      if (on) list.push({ from: localDateKey(practiceDate(r)), to: null });
       else {
-        const y = new Date(); y.setDate(y.getDate() - 1);
+        const y = practiceDate(r); y.setDate(y.getDate() - 1);
         for (let i = list.length - 1; i >= 0; i--) if (list[i] && list[i].to == null) { list[i] = { ...list[i], to: localDateKey(y) }; break; }
       }
       saveRems({ ...r, paused: !!on, pauses: list.slice(-40) });
@@ -672,7 +700,28 @@ export default function App() {
       });
     },
     onIntroSeen: () => { try { localStorage.setItem("nrm-game-intro", "1"); } catch {} setIntroSeen(true); },
-    onNewRelease: () => { haptic(); active.length >= 5 ? showToast(t.release_limit) : setShowNew(true); },
+    // Un vaso nuevo existe cuando se le pone nombre en «Tu papel». Devuelve su id (o null si ya hay 5).
+    onCreate: ({ text, kind }) => {
+      const list = releasesRef.current;
+      if (list.filter(r => r.status === "active").length >= 5) { showToast(t.release_limit); return null; }
+      const rel = {
+        id: Math.random().toString(36).slice(2) + Date.now().toString(36),
+        type: kind === "Efecto" ? "effect" : "belief", text: String(text).trim(), tool: "glass",
+        createdAt: new Date().toISOString(), status: "active"
+      };
+      saveReleases([...list, rel]);
+      bridge.metric("release_create", "glass");
+      return rel.id;
+    },
+    // Cambiar lo escrito en el papel: el historial va por id, así que no se pierde nada
+    onRename: (id, { text, kind }) => {
+      saveReleases(releasesRef.current.map(r => (r.id === id ? { ...r, text: String(text).trim(), type: kind === "Efecto" ? "effect" : "belief" } : r)));
+    },
+    // Cerrar un vaso por uno de los motivos del método (mirror | solved | indiff)
+    onClose: (id, reason) => {
+      saveReleases(releasesRef.current.map(r => (r.id === id ? { ...r, status: "closed", closedAt: new Date().toISOString(), closedReason: reason } : r)));
+      bridge.metric("release_close", reason);
+    },
     onOpen: (v) => { haptic(8); setView(v); },
     onExit: () => { flushNow(); bridge.exit(lang); }
   };
@@ -980,7 +1029,7 @@ export default function App() {
             {view === "progress" && (
               <ProgressView t={t} C={C} oswald={oswald} Card={Card}
                 releases={releases} history={history} streak={streak}
-                dayComplete={dayComplete} />
+                dayComplete={dayComplete} todayDate={todayDate} />
             )}
 
             {view === "method" && (
@@ -1418,14 +1467,14 @@ function TestResult({ t, C, oswald, detected, Card, PrimaryBtn, onStart }) {
   );
 }
 
-function ProgressView({ t, C, oswald, Card, releases, history, streak, dayComplete }) {
+function ProgressView({ t, C, oswald, Card, releases, history, streak, dayComplete, todayDate }) {
   const resolved = releases.filter(r => r.status === "closed").length;
   const activeCount = releases.filter(r => r.status === "active").length;
 
-  // Últimos 7 días
+  // Últimos 7 días (de práctica: hasta las 4:00 sigue siendo el día anterior)
   const days = [];
   for (let i = 6; i >= 0; i--) {
-    const d = new Date();
+    const d = new Date(todayDate);
     d.setDate(d.getDate() - i);
     days.push({ key: localDateKey(d), label: ["D", "L", "M", "X", "J", "V", "S"][d.getDay()] });
   }

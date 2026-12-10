@@ -4,6 +4,7 @@
 /* Página padre de prueba: hace de WordPress (puente del 171 y del snippet «Avisos v2»). */
 var q = new URLSearchParams(location.search), st = { supported: true, permission: q.get('perm') || 'granted', subscribed: q.get('sub') === '1', needsInstall: false };
 window.__pushed = []; window.__enabled = 0;
+var lento = +(q.get('lento') || 0);   // la cuenta tarda en contestar (red lenta)
 /* La cuenta: lo que guardaría el servidor (gana lo más nuevo, como en el 171). Vive en sessionStorage para que
    sobreviva a recargar y a borrar el localStorage, que es lo que le pasa al iframe en un iPhone al cerrar la app. */
 var cuenta = {}; try { cuenta = JSON.parse(sessionStorage.getItem('test-cuenta') || '{}'); } catch (e) {}
@@ -17,7 +18,7 @@ window.addEventListener('message', function (ev) {
   var d = ev.data; if (!d || typeof d.type !== 'string') return;
   function reply(extra) { ev.source.postMessage(Object.assign({ type: d.type, requestId: d.requestId, ok: true }, extra || {}), ev.origin); }
   if (d.type === 'nrm-bridge-ping' || d.type === 'nrm-metric') return reply();
-  if (d.type === 'nrm-state-pull') return reply({ data: cuenta });
+  if (d.type === 'nrm-state-pull') { if (lento) setTimeout(function () { reply({ data: cuenta }); }, lento); else reply({ data: cuenta }); return; }
   if (d.type === 'nrm-state-push') { window.__pushed.push(d.payload); return reply({ data: { saved: guarda(d.payload) } }); }
   if (d.type === 'nrp-status') return reply({ data: st });
   if (d.type === 'nrp-enable') { window.__enabled++; if (st.permission !== 'denied') st.subscribed = true; return reply({ data: st }); }

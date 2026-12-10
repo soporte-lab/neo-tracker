@@ -394,6 +394,7 @@ export default function App() {
   });
   const [push, setPush] = useState(null);              // estado de los avisos del móvil; null = no se sabe
   const [introSeen, setIntroSeen] = useState(() => { try { return localStorage.getItem("nrm-game-intro") === "1"; } catch { return true; } });
+  const [hydrated, setHydrated] = useState(false);     // ya ha llegado (o ya no va a llegar) lo guardado en la cuenta
   // Lo último guardado, sin esperar al siguiente render: dos acciones seguidas (pausar y cerrar la hoja,
   // anotar y sumar mantra) no deben pisarse entre sí.
   const historyRef = useRef(history); historyRef.current = history;
@@ -483,6 +484,7 @@ export default function App() {
       }
       if (!hasLocal) enter(remProfile, remReleases);
       __hydrating = false;
+      setHydrated(true);
       flushPush();
     })();
   }, []);
@@ -590,6 +592,9 @@ export default function App() {
       pushDenied: !!(st && st.permission === "denied"),
       introSeen: introSeen || seen("introSeen"),
       tourSeen: seen("tourSeen"),
+      // Con datos guardados en este móvil la pantalla sale al instante, pero pueden ser antiguos: la explicación
+      // y el tutorial no se deciden hasta tener delante lo de la cuenta.
+      ready: hydrated,
       // Inicio: cuando no queda ningún vaso en marcha (activo o en pausa), también tras cerrarlos todos.
       // Con el test hecho y sin haber tenido nunca un vaso, se retoma en su mapa; si ya tuvo, empieza de cero.
       onboarding: !releases.some(r => r.status === "active" || r.status === "paused"),

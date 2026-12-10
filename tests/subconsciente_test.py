@@ -146,6 +146,22 @@ with sync_playwright() as p:
     ok('al volver con lo guardado borrado (el iPhone lo borra al cerrar la app) ya no sale ni la explicación ni el tutorial', pg.evaluate("localStorage.getItem('nrm-game-intro')") is None and all(oculto(fr, x) for x in ('intro', 'avisos', 'tour', 'onb')) and fr.locator('#paper-text').text_content() == 'La edad me envejece' and pg.evaluate('window.__enabled') == 0, fr.locator('#now-title').text_content())
     ok('si en ese móvil los avisos no están activos, se lo dice y le ofrece reactivarlos (sin repetirle el inicio)', fr.locator('#now-title').text_content() == 'Tus avisos están apagados' and not oculto(fr, 'btn-reactivar'), fr.locator('#now-title').text_content())
     ok('y lo que trae de la cuenta no se vuelve a enviar', not any('profile' in x for x in pg.evaluate('window.__pushed')), pg.evaluate('window.__pushed'))
+    # Un navegador con datos antiguos guardados (los vaciados se anotaron en otro móvil): la pantalla sale al instante con lo suyo,
+    # pero la explicación y el tutorial no se deciden hasta tener delante lo de la cuenta
+    viejo = dict(s0, **{'nrm-reminders': REMS, 'nrm-game-intro': '1'})                     # aquí vio la explicación, no el tutorial, y no hay vaciados
+    pg = new(viejo, path='/parent-test.html?sub=1&lento=4000', cuenta=R(profile=PROFILE, releases=RELS, history=HIST, reminders=REMS)); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Cambia el agua')
+    ok('con datos antiguos en este navegador la pantalla sale al instante y, mientras llega la cuenta, no se lanza el tutorial', fr.locator('#paper-text').text_content() == 'La edad me envejece' and oculto(fr, 'tour') and oculto(fr, 'intro'), fr.locator('#now-title').text_content())
+    pg.clock.run_for(4600); pg.wait_for_timeout(600)
+    ok('y cuando llega la cuenta (ya tiene vaciados anotados) tampoco: ni tutorial ni explicación', directo(fr) and fr.locator('#app').evaluate('()=>window.__nrGame.state().total') == 12 and fr.locator('#app').evaluate('()=>window.__nrGame.state().tourSeen') is True, fr.locator('#app').evaluate('()=>window.__nrGame.state().total'))
+    viejo2 = dict(s0, **{'nrm-reminders': REMS})                                              # ni una marca en este navegador
+    pg = new(viejo2, path='/parent-test.html?sub=1&lento=4000', cuenta=R(profile=VISTO, releases=RELS[:2], history={}, reminders=REMS)); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Cambia el agua')
+    antes = oculto(fr, 'tour') and oculto(fr, 'intro')
+    pg.clock.run_for(4600); pg.wait_for_timeout(600)
+    ok('lo mismo si la cuenta lo tiene apuntado como visto y este navegador no', antes and directo(fr), antes)
+    pg = new(viejo2, path='/parent-test.html?sub=0&lento=4000', cuenta=R(profile=PROFILE, releases=RELS[:2], history={}, reminders=REMS)); fr = pg.frame_locator('#f'); espera(fr, '#paper-text', 'La edad me envejece')
+    antes = oculto(fr, 'tour') and oculto(fr, 'intro')
+    pg.clock.run_for(4600); pg.wait_for_timeout(600)
+    ok('y si de verdad no lo ha visto nadie, la explicación sale en cuanto llega la cuenta (no se pierde por esperar)', antes and not oculto(fr, 'intro') and fr.locator('#btn-intro').text_content() == 'Siguiente' and oculto(fr, 'tour'), (antes, fr.locator('#btn-intro').text_content()))
     # Quien cierra todos sus vasos y empieza de nuevo conserva lo ya visto
     pg = new({'nrm-releases': [RELS[2]], 'nrm-profile': VISTO})
     pg.click('#onb-ya'); pg.wait_for_timeout(250); pg.click('#pk-efecto'); pg.fill('#propia-txt', 'Las ojeras'); pg.click('#propia-ok'); pg.wait_for_timeout(400)

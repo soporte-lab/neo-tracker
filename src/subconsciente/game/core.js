@@ -39,7 +39,7 @@ var S={scene:'am',sky:'day',current:0,mantraMin:0,streak:0,total:0,formulaSeen:f
 try{S.formulaSeen=localStorage.getItem('nrm-formula-day')===dayKey()}catch(e){}
 try{S.tourSeen=localStorage.getItem('nrm-game-tour')==='1'}catch(e){}
 var EMPTY={id:null,kind:'',text:'',days:0,count:0,am:true,pm:true,vol:.75,murk:0,phase:'done'};
-var booted=false;
+var booted=false,decidido=false;
 function total(){return S.total}
 var G=function(){return S.glasses[S.current]||EMPTY};
 function syncPhases(){S.glasses.forEach(function(g){var done=g[S.scene];g.phase=done?'done':'pending';g.vol=.75;g.murk=done?0:1})}
@@ -634,9 +634,12 @@ function update(m){
   if(!$('menu').hidden)renderMenu();
   if(S.onbOpen&&!m.onboarding){S.onbOpen=false;$('onb').hidden=true}   // ya tiene vasos (de otro móvil): fuera el inicio
   if(first){booted=true;show('hoy');
-    if(m.onboarding)openOnb(m.onbAnswers);else if(!S.introSeen)openIntro();else if(!S.tourSeen)startTour();
+    if(m.onboarding)openOnb(m.onbAnswers);
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!$('view-hoy').hidden)measure()})}
   else clock();   // las horas pueden haber cambiado (en otro dispositivo o en la hoja de avisos)
+  // La explicación y el tutorial se deciden una sola vez y con los datos de la cuenta delante (m.ready): si la app arranca
+  // con lo guardado en este móvil, que puede ser antiguo, espera a lo de la cuenta para no repetírselos a quien ya los vio.
+  if(!decidido&&m.ready&&!drag){decidido=true;if(!S.onbOpen&&!m.onboarding){if(!S.introSeen)openIntro();else if(!S.tourSeen)startTour()}}
 }
 function destroy(){cancelAnimationFrame(raf);clearInterval(clockT);window.removeEventListener('resize',onResize);document.removeEventListener('visibilitychange',onVisible);document.removeEventListener('keydown',onKey);if(ro)ro.disconnect()}
 window.__nrGame={analizar:analizar,state:function(){return S},sim:sim,rest:rest,dims:function(){return{W:W,H:H,GH:GH,tw:tw,maxDX:maxDX,sink:sink}},mantra:mantra,tramo:tramo,cielo:cielo,sol:sol};

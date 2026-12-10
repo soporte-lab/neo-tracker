@@ -162,6 +162,9 @@ with sync_playwright() as p:
     antes = oculto(fr, 'tour') and oculto(fr, 'intro')
     pg.clock.run_for(4600); pg.wait_for_timeout(600)
     ok('y si de verdad no lo ha visto nadie, la explicación sale en cuanto llega la cuenta (no se pierde por esperar)', antes and not oculto(fr, 'intro') and fr.locator('#btn-intro').text_content() == 'Siguiente' and oculto(fr, 'tour'), (antes, fr.locator('#btn-intro').text_content()))
+    # Quien cerró el tutorial en un navegador donde la explicación solo constaba en ese navegador (cuenta sin perfil): en otro móvil no le sale ninguna de las dos
+    pg = new({}, path='/parent-test.html?sub=1', cuenta=R(profile={'tourSeen': True}, releases=RELS[:1], history={}, reminders=REMS)); fr = pg.frame_locator('#f'); espera(fr, '#now-title', 'Cambia el agua'); pg.wait_for_timeout(700)
+    ok('con solo el tutorial apuntado en la cuenta, tampoco sale la explicación (el tutorial siempre va después)', directo(fr) and fr.locator('#app').evaluate('()=>window.__nrGame.state().introSeen') is True, fr.locator('#now-title').text_content())
     # Quien cierra todos sus vasos y empieza de nuevo conserva lo ya visto
     pg = new({'nrm-releases': [RELS[2]], 'nrm-profile': VISTO})
     pg.click('#onb-ya'); pg.wait_for_timeout(250); pg.click('#pk-efecto'); pg.fill('#propia-txt', 'Las ojeras'); pg.click('#propia-ok'); pg.wait_for_timeout(400)

@@ -574,7 +574,8 @@ export default function App() {
     const st = push;
     const total = releases.reduce((n, r) => n + countFor(r.id), 0);
     // Visto según la cuenta. Las cuentas anteriores a guardarlo se reconocen por tener ya algún vaciado anotado.
-    const seen = (k) => !!(profile && profile[k]) || total > 0;
+    // El tutorial solo sale después de la explicación: quien lo tiene visto, vio también la explicación.
+    const seen = (k) => !!(profile && (profile[k] || profile.tourSeen)) || total > 0;
     return {
       glasses: glassRels.map(r => ({
         id: r.id, kind: r.type === "effect" ? "Efecto" : "Creencia", text: r.text,

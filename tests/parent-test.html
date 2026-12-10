@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%}iframe{width:100%;height:100%;border:0;display:block}</style>
+<iframe id="f" src="/subconsciente.html?lang=es"></iframe>
+<script>
+/* Página padre de prueba: hace de WordPress (puente del 171 y del snippet «Avisos v2»). */
+var q = new URLSearchParams(location.search), st = { supported: true, permission: q.get('perm') || 'granted', subscribed: q.get('sub') === '1', needsInstall: false };
+window.__pushed = []; window.__enabled = 0;
+window.addEventListener('message', function (ev) {
+  var d = ev.data; if (!d || typeof d.type !== 'string') return;
+  function reply(extra) { ev.source.postMessage(Object.assign({ type: d.type, requestId: d.requestId, ok: true }, extra || {}), ev.origin); }
+  if (d.type === 'nrm-bridge-ping' || d.type === 'nrm-metric') return reply();
+  if (d.type === 'nrm-state-pull') return reply({ data: {} });
+  if (d.type === 'nrm-state-push') { window.__pushed.push(d.payload); return reply({ data: { saved: Object.keys(d.payload || {}) } }); }
+  if (d.type === 'nrp-status') return reply({ data: st });
+  if (d.type === 'nrp-enable') { window.__enabled++; if (st.permission !== 'denied') st.subscribed = true; return reply({ data: st }); }
+});
+</script>

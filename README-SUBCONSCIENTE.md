@@ -77,6 +77,28 @@ propias). Cron GitHub Actions o WP-Cron; audiencia = usuarios con
 - Sin audios subliminales nocturnos (Módulo 6) — no añadir esta feature.
 - Disclaimer médico visible en onboarding y en la pestaña Método.
 
+## 7. Pantalla de hoy (juego)
+La pestaña «Hoy» es ahora una pantalla de una pieza: el vaso, una sola frase con lo que toca y el mantra.
+- Código: `src/subconsciente/game/core.js` (dibujo y gestos, sin React, dentro de un shadow root) y
+  `game/GameToday.jsx` (lo monta y le pasa los datos). `App.jsx` construye el modelo (`gameModel`) y
+  atiende sus acciones (`gameApi`).
+- La lista de siempre (cerrar, pausar, retomar, desmarcar, recordatorios) sigue en la vista `manage`,
+  a la que se llega desde Camino → «Gestionar liberaciones». Progreso y Método no cambian.
+- Escena de mañana hasta las 15:00 y de noche después: se anota el tramo (`am`/`pm`) de la escena.
+- Mantra en tiempo real (cuenta con el reloj): cada minuto se suma a `mantraMin` de todas las
+  liberaciones activas que usan mantra. El objetivo es ~30 min al día en total.
+- Datos nuevos en `nrm-reminders`: `paused` (bool) y `pauses` ([{ from, to }], días locales).
+  En pausa el servidor no envía avisos de Subconsciente (snippet «NR-MENTE · Avisos v2») y los días
+  en pausa ni suman ni rompen la racha.
+- Puente nuevo, que atiende ese mismo snippet: `nrp-status` y `nrp-enable` (estado de los avisos del
+  móvil y reactivación). Si la página no contesta, la app no dice nada sobre los avisos.
+- Dentro de la página de la app ocupa toda la pantalla y lleva su botón de volver (va a `/home/`).
+- Textos del juego solo en español por ahora (como el resto de la app en la Fase 1).
+
+Pruebas: `npx vite build && npx vite preview --port 4173 &` y luego
+`python3 tests/subconsciente_test.py http://localhost:4173 /tmp/gshots` (necesita `tests/parent-test.html`
+copiado a `dist/`).
+
 ## Fase 2 (pendiente)
 Análisis del test con IA (endpoint tipo suppExpert con system prompt de
 `neo-mente-spec.md`), test de la cruz guiado, condiciones ADN (agua +

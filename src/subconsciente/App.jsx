@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import GameToday from "./game/GameToday.jsx";
 
 /* ═══════════════════════════════════════════════════════════════
    NEO SUBCONSCIENTE — Fase 1 (MVP)
@@ -43,7 +44,7 @@ const bridge = (() => {
       if (event.source !== window.parent) return;
       const { type, requestId } = event.data;
       if (!type || typeof type !== "string") return;
-      if (type.indexOf("nrm-") !== 0) return;
+      if (type.indexOf("nrm-") !== 0 && type.indexOf("nrp-") !== 0) return;
       if (event.origin && event.origin !== "null") parentOrigin = event.origin;
       const p = pending[requestId];
       if (!p) return;
@@ -65,7 +66,14 @@ const bridge = (() => {
     isAvailable: () => available === true,
     pullState: () => send("nrm-state-pull", null).then(r => r.data),
     pushState: (p) => send("nrm-state-push", p).then(r => r.data),
-    metric: (event, meta) => send("nrm-metric", { event, meta: meta || "" }, 4000).catch(() => {})
+    metric: (event, meta) => send("nrm-metric", { event, meta: meta || "" }, 4000).catch(() => {}),
+    // Estado de los avisos en este móvil y petición de reactivarlos. Si la página no contesta
+    // (snippet sin activar, app abierta fuera de WordPress) devuelven null: no se sabe.
+    pushStatus: () => (available === true ? send("nrp-status", null, 4000).then(r => r.data || null).catch(() => null) : Promise.resolve(null)),
+    pushEnable: () => (available === true ? send("nrp-enable", null, 8000).then(r => r.data || null).catch(() => null) : Promise.resolve(null)),
+    // Dentro de la página de la app la herramienta ocupa toda la pantalla: salir es llevar la página a la portada
+    embedded: inIframe,
+    exit: (lang) => { try { window.top.location.href = (parentOrigin !== "*" ? parentOrigin : "") + (lang && lang !== "es" ? "/" + lang : "") + "/home/"; } catch {} }
   };
 })();
 
@@ -419,6 +427,12 @@ export default function App() {
     pm: { time: "21:00", enabled: true },
     tz: (typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC") || "UTC"
   });
+  const [push, setPush] = useState(null);              // estado de los avisos del móvil; null = no se sabe
+  const [introSeen, setIntroSeen] = useState(() => { try { return localStorage.getItem("nrm-game-intro") === "1"; } catch { return true; } });
+  // Lo último guardado, sin esperar al siguiente render: dos acciones seguidas (pausar y cerrar la hoja,
+  // anotar y sumar mantra) no deben pisarse entre sí.
+  const historyRef = useRef(history); historyRef.current = history;
+  const remsRef = useRef(rems); remsRef.current = rems;
   const [toast, setToast] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const [closeTarget, setCloseTarget] = useState(null);
@@ -512,10 +526,18 @@ export default function App() {
   }, []);
 
   /* ── Persistencia ── */
+  useEffect(() => {
+    if (appState !== "dashboard") return;
+    const ask = () => { if (document.visibilityState === "visible") bridge.pushStatus().then(st => { if (st) setPush(st); }); };
+    ask();
+    document.addEventListener("visibilitychange", ask);
+    return () => document.removeEventListener("visibilitychange", ask);
+  }, [appState]);
+
   const saveReleases = (next) => { setReleases(next); storage.set("nrm-releases", JSON.stringify(next)); };
-  const saveHistory = (next) => { setHistory(next); storage.set("nrm-history", JSON.stringify(next)); };
+  const saveHistory = (next) => { historyRef.current = next; setHistory(next); storage.set("nrm-history", JSON.stringify(next)); };
   const saveProfile = (p) => { setProfile(p); storage.set("nrm-profile", JSON.stringify(p)); };
-  const saveRems = (next) => { setRems(next); storage.set("nrm-reminders", JSON.stringify(next)); };
+  const saveRems = (next) => { remsRef.current = next; setRems(next); storage.set("nrm-reminders", JSON.stringify(next)); };
 
   /* ── Racha ── */
   const active = releases.filter(r => r.status === "active");
@@ -530,12 +552,21 @@ export default function App() {
       return (e.am && e.pm) || (e.mantraMin || 0) >= 30; // both: al menos una completa
     });
   };
+  // Pausas de la práctica: [{ from: "YYYY-MM-DD", to: "YYYY-MM-DD" | null }]. Un día en pausa
+  // ni suma ni rompe la racha: se salta.
+  const pauses = Array.isArray(rems.pauses) ? rems.pauses : [];
+  const isFrozen = (k) => pauses.some(p => p && p.from <= k && (p.to == null || k <= p.to));
   const streak = (() => {
-    let s = 0;
+    let s = 0, guard = 0;
     const d = new Date();
-    // Si hoy aún no está completo, la racha empieza a contar desde ayer
-    if (!dayComplete(localDateKey(d))) d.setDate(d.getDate() - 1);
-    while (dayComplete(localDateKey(d))) { s++; d.setDate(d.getDate() - 1); }
+    // Si hoy aún no está completo (o está en pausa), la racha empieza a contar desde ayer
+    if (isFrozen(localDateKey(d)) || !dayComplete(localDateKey(d))) d.setDate(d.getDate() - 1);
+    while (guard++ < 3650) {
+      const k = localDateKey(d);
+      if (isFrozen(k)) { d.setDate(d.getDate() - 1); continue; }
+      if (!dayComplete(k)) break;
+      s++; d.setDate(d.getDate() - 1);
+    }
     return s;
   })();
 
@@ -549,6 +580,97 @@ export default function App() {
     const next = { ...history, [today]: day };
     saveHistory(next);
     if (dayComplete(today)) showToast(t.toast_day_done);
+  };
+
+  /* ── Pantalla de hoy (juego) ── */
+  const glassRels = active.filter(r => r.tool === "glass" || r.tool === "both");
+  const mantraRels = active.filter(r => r.tool === "mantra" || r.tool === "both");
+  const countFor = (id) => Object.keys(history).reduce((n, k) => {
+    const e = (history[k] || {})[id] || {};
+    return n + (e.am ? 1 : 0) + (e.pm ? 1 : 0);
+  }, 0);
+  const slotDone = (k, slot) => {
+    const day = history[k] || {};
+    const rels = glassRels.filter(r => isoToDateKey(r.createdAt, "") <= k);
+    return rels.length > 0 && rels.every(r => (day[r.id] || {})[slot]);
+  };
+  const gameModel = (() => {
+    const day = history[today] || {};
+    const names = ["D", "L", "M", "X", "J", "V", "S"];
+    const week = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const k = localDateKey(d);
+      week.push({ label: names[d.getDay()], am: slotDone(k, "am"), pm: slotDone(k, "pm"), today: i === 0 });
+    }
+    const st = push;
+    return {
+      glasses: glassRels.map(r => ({
+        id: r.id, kind: r.type === "effect" ? "Efecto" : "Creencia", text: r.text,
+        days: Math.max(1, Math.round((Date.now() - new Date(r.createdAt).getTime()) / 86400000)), count: countFor(r.id), am: !!(day[r.id] || {}).am, pm: !!(day[r.id] || {}).pm
+      })),
+      hasMantra: mantraRels.length > 0,
+      mantraMin: mantraRels.reduce((m, r) => Math.max(m, (day[r.id] || {}).mantraMin || 0), 0),
+      streak,
+      total: releases.reduce((n, r) => n + countFor(r.id), 0),
+      times: { am: rems.am.time, pm: rems.pm.time },
+      paused: !!rems.paused,
+      // Solo se avisa de "avisos apagados" cuando la página lo confirma: admite avisos y no hay suscripción
+      pushOff: !!(st && st.supported && !st.subscribed),
+      pushDenied: !!(st && st.permission === "denied"),
+      introSeen,
+      canExit: bridge.embedded,
+      activeCount: active.length,
+      closed: releases.filter(r => r.status === "closed").length,
+      week,
+      dayDone: dayComplete(today)
+    };
+  })();
+
+  const refreshPush = () => bridge.pushStatus().then(st => { if (st) setPush(st); return st; });
+  const gameApi = {
+    // Anotar un vaciado (nunca lo desmarca: eso se hace desde «Gestionar liberaciones»)
+    onCheck: (relId, slot) => {
+      const h = historyRef.current, day = { ...(h[today] || {}) };
+      if ((day[relId] || {})[slot]) return;
+      day[relId] = { ...(day[relId] || {}), [slot]: true };
+      saveHistory({ ...h, [today]: day });
+      bridge.metric("check", slot);
+    },
+    // Los minutos de mantra cuentan para todas las liberaciones que lo usan: el objetivo es ~30 min al día en total
+    onMantra: (min) => {
+      const h = historyRef.current, day = { ...(h[today] || {}) };
+      mantraRels.forEach(r => { const e = { ...(day[r.id] || {}) }; e.mantraMin = Math.min(600, (e.mantraMin || 0) + min); day[r.id] = e; });
+      saveHistory({ ...h, [today]: day });
+    },
+    onTimes: ({ am, pm }) => {
+      const r = remsRef.current;
+      if (r.am.time === am && r.pm.time === pm && r.am.enabled && r.pm.enabled && storage.get("nrm-reminders")) return;
+      saveRems({ ...r, am: { ...r.am, time: am, enabled: true }, pm: { ...r.pm, time: pm, enabled: true } });
+    },
+    // Pausa de toda la práctica: el servidor deja de enviar los avisos de Subconsciente y la racha se congela
+    onPause: (on) => {
+      const r = remsRef.current, list = (Array.isArray(r.pauses) ? r.pauses : []).slice();
+      if (on) list.push({ from: today, to: null });
+      else {
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        for (let i = list.length - 1; i >= 0; i--) if (list[i] && list[i].to == null) { list[i] = { ...list[i], to: localDateKey(y) }; break; }
+      }
+      saveRems({ ...r, paused: !!on, pauses: list.slice(-40) });
+      bridge.metric(on ? "practice_pause" : "practice_resume");
+    },
+    onEnablePush: () => {
+      bridge.pushEnable().then(st => {
+        if (st) setPush(st);
+        // Si se abrió el aviso de la app, el alta llega cuando el alumno toca «Activar»
+        let n = 0;
+        const t0 = setInterval(() => { n++; refreshPush().then(s2 => { if ((s2 && s2.subscribed) || n >= 20) clearInterval(t0); }); }, 3000);
+      });
+    },
+    onIntroSeen: () => { try { localStorage.setItem("nrm-game-intro", "1"); } catch {} setIntroSeen(true); },
+    onNewRelease: () => { haptic(); active.length >= 5 ? showToast(t.release_limit) : setShowNew(true); },
+    onOpen: (v) => { haptic(8); setView(v); },
+    onExit: () => { flushNow(); bridge.exit(lang); }
   };
 
   const addMantra = (relId, min = 5) => {
@@ -669,12 +791,12 @@ export default function App() {
           onConfirm={(reason) => closeRelease(closeTarget.id, reason)} />
       )}
 
-      {/* Tabs (solo dashboard) */}
-      {appState === "dashboard" && (
+      {/* Tabs (solo dashboard; la pantalla de hoy ocupa toda la pantalla y tiene su propia navegación) */}
+      {appState === "dashboard" && view !== "today" && (
         <div style={{ padding: "16px 20px 0", position: "sticky", top: 0, zIndex: 10, background: `${C.bg}ee`, backdropFilter: "blur(20px)" }}>
           <div style={{ display: "flex", gap: 4, padding: 5, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 999, boxShadow: "0 6px 24px rgba(26,34,64,0.08)" }}>
             {tabs.map(tab => {
-              const activeTab = view === tab.id;
+              const activeTab = view === tab.id && view !== "manage";
               return (
                 <button key={tab.id} onClick={() => { if (!activeTab) { haptic(8); setView(tab.id); } }}
                   style={{
@@ -785,7 +907,10 @@ export default function App() {
         {/* DASHBOARD */}
         {appState === "dashboard" && (
           <>
-            {view === "today" && (
+            {view === "today" && <GameToday model={gameModel} api={gameApi} />}
+
+            {/* Gestión de liberaciones: la lista de siempre (cerrar, pausar, retomar, desmarcar) */}
+            {view === "manage" && (
               <div style={{ animation: "fadeIn 0.25s" }}>
                 {/* Racha */}
                 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16 }}>

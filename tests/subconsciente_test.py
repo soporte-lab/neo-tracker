@@ -83,7 +83,11 @@ with sync_playwright() as p:
     rs = LS(pg, 'nrm-releases'); pf = LS(pg, 'nrm-profile')
     ok('«Ya sé qué quiero liberar»: crea su vaso con lo que escribe y anota que saltó el test', rs[0]['text'] == 'Las ojeras' and rs[0]['type'] == 'effect' and pf.get('skipped') is True and pf['testAnswers'] == {}, (rs, pf))
     pg = new({'nrm-releases': [], 'nrm-profile': PROFILE})
-    ok('quien ya pasó por el inicio y no tiene vasos ve el juego vacío, no el inicio', hid(pg, 'onb') and T(pg, 'now-title') == 'Crea tu primer vaso')
+    ok('sin vasos y sin test (lo saltó), vuelve a la bienvenida', not hid(pg, 'onb') and not hid(pg, 'onb-hola'))
+    pg = new({'nrm-releases': [RELS[2]], 'nrm-profile': {'testAnswers': {'espejo': 'me veo mayor'}, 'detectedRoots': ['tiempo'], 'createdAt': iso(40)}})
+    ok('con todos sus vasos cerrados, el inicio empieza de cero (no en su mapa antiguo)', not hid(pg, 'onb') and not hid(pg, 'onb-hola') and hid(pg, 'onb-mapa'))
+    pg = new({'nrm-releases': [dict(RELS[1], status='paused')], 'nrm-profile': PROFILE})
+    ok('con un vaso en pausa no sale el inicio', hid(pg, 'onb'))
 
     # 1 · Primera vez: cómo funciona, horas, alta de avisos y el tutorial
     s0 = seed(); del s0['nrm-game-intro']; del s0['nrm-game-tour']; del s0['nrm-reminders']
@@ -249,11 +253,14 @@ with sync_playwright() as p:
     pg = new(seed(**{'nrm-history': hueco, 'nrm-reminders': dict(REMS, paused=True, pauses=[{'from': D(3), 'to': None}])}))
     ok('en pausa desde hace días: racha congelada en lo que llevaba (2) y pantalla en pausa', st(pg, 'streak') == 2 and T(pg, 'now-title') == 'Práctica en pausa', (st(pg, 'streak'), T(pg, 'now-title')))
 
-    # 8 · Sin vasos y solo mantra
-    pg = new(seed(**{'nrm-releases': [], 'nrm-history': {}}))
-    ok('sin liberaciones: invita a crear el primer vaso, sin mantra', T(pg, 'now-title') == 'Crea tu primer vaso' and not hid(pg, 'btn-crear') and hid(pg, 'btn-skip') and pg.locator('.mantra-bar').evaluate("e=>getComputedStyle(e).display") == 'none', T(pg, 'now-title'))
+    # 8 · Al cerrar su último vaso, y solo mantra
+    pg = new(seed(**{'nrm-releases': [dict(RELS[1])], 'nrm-history': {}}))
+    pg.click('#btn-sobre'); pg.wait_for_timeout(250); pg.click('#btn-papel-cerrar'); pg.wait_for_timeout(150); pg.click('#papel-motivos .motivo[data-r="mirror"]'); pg.wait_for_timeout(400)
+    ok('al cerrar su último vaso: invita a crear otro, sin mantra', T(pg, 'now-title') == 'Crea tu primer vaso' and not hid(pg, 'btn-crear') and hid(pg, 'btn-skip') and pg.locator('.mantra-bar').evaluate("e=>getComputedStyle(e).display") == 'none', T(pg, 'now-title'))
     pg.click('#btn-crear'); pg.wait_for_timeout(400)
     ok('su botón pone un vaso con el papel en blanco, en el propio juego', T(pg, 'now-title') == 'Ponle nombre a tu papel' and vasos(pg) == ['turbio*', '+'] and T(pg, 'sobre-badge') == '1', (T(pg, 'now-title'), vasos(pg)))
+    pg.reload(); pg.wait_for_timeout(900)
+    ok('y al volver a entrar sin ningún vaso en marcha, sale el inicio', not hid(pg, 'onb') and not hid(pg, 'onb-hola'))
     pg = new(seed(**{'nrm-releases': [dict(RELS[0], tool='mantra')], 'nrm-history': {}}))
     ok('solo mantra: no pide vaso y el mantra es lo que toca', T(pg, 'now-title') == 'Hoy toca tu mantra' and cls(pg, 'turn-mantra') and hid(pg, 'btn-crear'), T(pg, 'now-title'))
     pg = new(seed(**{'nrm-releases': [dict(RELS[1])], 'nrm-history': {}}))

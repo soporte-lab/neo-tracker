@@ -448,8 +448,8 @@ export default function App() {
           setRems(parsed);
         } catch {}
       }
-      // Siempre se entra a la pantalla de hoy: quien aún no tiene vasos hace allí el inicio
-      // (y si ya hizo el test pero no creó ninguno, se retoma en su mapa de memorias).
+      // Siempre se entra a la pantalla de hoy: quien no tiene ningún vaso en marcha hace allí el inicio
+      // (y si hizo el test pero nunca creó ninguno, se retoma en su mapa de memorias).
       const enter = () => setAppState("dashboard");
 
       // Con datos locales arrancamos al instante. Sin ellos NO decidimos aún:
@@ -582,9 +582,10 @@ export default function App() {
       pushOff: !!(st && st.supported && !st.subscribed),
       pushDenied: !!(st && st.permission === "denied"),
       introSeen,
-      // Inicio: sin ningún vaso (ni cerrado) y sin perfil, o con el test hecho y sin vaso todavía
-      onboarding: releases.length === 0 && (!profile || !!answersOf(profile)),
-      onbAnswers: answersOf(profile),
+      // Inicio: cuando no queda ningún vaso en marcha (activo o en pausa), también tras cerrarlos todos.
+      // Con el test hecho y sin haber tenido nunca un vaso, se retoma en su mapa; si ya tuvo, empieza de cero.
+      onboarding: !releases.some(r => r.status === "active" || r.status === "paused"),
+      onbAnswers: releases.length === 0 ? answersOf(profile) : null,
       canExit: bridge.embedded,
       activeCount: active.length,
       closed: releases.filter(r => r.status === "closed").length,

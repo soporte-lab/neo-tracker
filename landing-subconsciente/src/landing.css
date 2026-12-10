@@ -1,0 +1,190 @@
+/* Landing de Subconsciente · neorejuvenation.com/subconsciente
+   La página es un día: amanece arriba (el cielo y la mesa de la app), atardece a media página y acaba de noche.
+   Lo único llamativo es el vaso del principio, que se vacía y se llena como en la app; lo demás va callado.
+   Tipos de la app: Oswald para titulares, Inter para el texto y Caveat para lo escrito a mano.
+   Todo cuelga de #nrsub para que el tema de la web (Divi) no lo toque. */
+
+/* La web: fuera cabecera y pie del tema, y la página a todo el ancho */
+body:has(#nrsub){margin:0;background:#141338}
+body:has(#nrsub) #main-header,body:has(#nrsub) #top-header,body:has(#nrsub) #main-footer,body:has(#nrsub) .et-l--header,body:has(#nrsub) .et-l--footer,body:has(#nrsub) #sidebar,body:has(#nrsub) .main_title,body:has(#nrsub) .et_pb_scroll_top{display:none!important}
+body:has(#nrsub) #page-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:clip}
+body:has(#nrsub) #et-main-area,body:has(#nrsub) #main-content{background:#141338;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body:has(#nrsub) #main-content>.container,body:has(#nrsub) #content-area,body:has(#nrsub) #left-area{width:100%!important;max-width:none!important;padding:0!important;margin:0!important;float:none!important}
+body:has(#nrsub) #main-content .container:before{display:none!important}
+body:has(#nrsub) .et_pb_post,body:has(#nrsub) .entry-content{margin:0!important;padding:0!important}
+
+#nrsub{--ink:rgba(0,19,35,.92);--soft:#36424f;--mute:#525d6c;--line:rgba(0,19,35,.16);--accent:#0f6e56;--on-accent:#fff;--paper:#fffdf8;--hand:#33406e;
+  --f-d:'Oswald','Arial Narrow',sans-serif;--f-b:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--f-h:'Caveat','Bradley Hand','Segoe Print',cursive;
+  position:relative;overflow:clip;color:var(--ink);font:400 16.5px/1.5 var(--f-b);letter-spacing:0;text-align:left;-webkit-font-smoothing:antialiased;font-synthesis:none}
+#nrsub,#nrsub *,#nrsub *::before,#nrsub *::after{box-sizing:border-box}
+#nrsub h1,#nrsub h2,#nrsub h3,#nrsub p,#nrsub ol,#nrsub ul,#nrsub li,#nrsub figure{margin:0;padding:0;color:inherit;font-family:inherit;font-weight:inherit;letter-spacing:0;text-transform:none}
+#nrsub ol,#nrsub ul{list-style:none}
+/* Las listas, con su clase: el tema las estiliza por id (#left-area ul) y así no depende del orden de carga */
+#nrsub .nrs-pasos,#nrsub .nrs-fs,#nrsub .nrs-tres,#nrsub .nrs-lista{list-style:none;padding:0;line-height:inherit}
+#nrsub a{color:inherit;text-decoration:none}
+#nrsub img{display:block;max-width:100%;height:auto}
+#nrsub svg{display:block}
+#nrsub button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nrsub [hidden]{display:none!important}
+#nrsub :focus-visible{outline:3px solid #534ab7;outline-offset:3px;border-radius:8px}
+#nrsub .nrs-noche :focus-visible{outline-color:#8fe0c4}
+@media (prefers-reduced-motion:reduce){#nrsub *,#nrsub *::before,#nrsub *::after{animation:none!important;transition:none!important}}
+
+#nrsub .nrs-wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+#nrsub .nrs-h2{font:600 30px/1.1 var(--f-d);max-width:17ch;text-wrap:balance}
+#nrsub .nrs-lead{font-size:17px;line-height:1.5;color:var(--soft);max-width:42ch}
+#nrsub .nrs-btn,#nrsub a.nrs-btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:14px;background:var(--accent);color:var(--on-accent);font:700 17px/1.1 var(--f-b);text-align:center;transition:transform .15s ease}
+#nrsub .nrs-btn:active{transform:scale(.98)}
+#nrsub .nrs-btn-s,#nrsub a.nrs-btn-s{min-height:44px;padding:0 20px;font-size:15px;border-radius:12px}
+
+/* ───── Amanecer: cabecera, titular y el vaso ───── */
+#nrsub .nrs-dia{background:linear-gradient(180deg,#d6e7f0 0%,#fde8d2 100%)}
+#nrsub .nrs-top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+#nrsub .nrs-logo{display:block;width:164px;aspect-ratio:600/134;background:var(--ink);-webkit-mask:url(__LOGO__) center/contain no-repeat;mask:url(__LOGO__) center/contain no-repeat}
+#nrsub .nrs-nav{display:flex;align-items:center;gap:18px}
+#nrsub .nrs-in,#nrsub a.nrs-in{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:600;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+#nrsub .nrs-desk,#nrsub a.nrs-desk{display:none}
+#nrsub .nrs-hero-tx{padding:6px 0 14px}
+#nrsub .nrs-h1{font:600 clamp(32px,9.2vw,40px)/1.06 var(--f-d);max-width:16ch;text-wrap:balance}
+#nrsub .nrs-hero-tx .nrs-lead{margin-top:12px}
+#nrsub .nrs-hero-cta{display:none}
+#nrsub .nrs-fine{font-size:13.5px;color:var(--mute)}
+
+/* El vaso: la misma escena de la app. En móvil va a sangre; en escritorio, dentro de un móvil. */
+#nrsub .nrs-demo{position:relative;margin-inline:-20px}
+#nrsub .nrs-scene{position:relative;height:clamp(260px,44vh,380px);height:clamp(260px,calc(100svh - 358px),430px);overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#nrsub .nrs-sun{position:absolute;width:260px;height:260px;border-radius:50%;right:-84px;top:61%;transform:translateY(-50%);background:radial-gradient(circle,#fffaf0 0 11%,rgba(255,226,160,.9) 12% 19%,rgba(255,214,150,.36) 36%,transparent 68%)}
+#nrsub .nrs-surface{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(180deg,#f3e3cb,#e7d1ae);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);overflow:hidden}
+#nrsub .nrs-surface::before{content:"";position:absolute;right:-12%;top:-40%;width:74%;height:130%;background:radial-gradient(closest-side,rgba(255,238,196,.7),transparent)}
+#nrsub .nrs-paper{position:absolute;left:var(--px,34%);top:var(--py,79%);width:var(--pw,170px);height:var(--pw,170px);transform:translate(-50%,-50%) perspective(680px) rotateX(63deg) rotateZ(-5deg);
+  background:linear-gradient(90deg,transparent 49.5%,rgba(90,90,95,.13) 50%,transparent 50.5%),linear-gradient(0deg,transparent 49.5%,rgba(90,90,95,.13) 50%,transparent 50.5%),linear-gradient(160deg,#fff,#f4f2ea);
+  border:1px solid #e3e0d6;border-radius:3px;box-shadow:0 22px 28px rgba(40,30,20,.2);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+#nrsub .nrs-pt{font-family:var(--f-h);font-weight:600;color:var(--hand);font-size:calc(var(--pw,170px)*.2);line-height:1;text-align:center;padding:0 8% 9%;transform:rotate(-2deg);max-width:100%;overflow-wrap:anywhere}
+#nrsub #nrs-cv{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block;pointer-events:none}
+#nrsub .nrs-grab{position:absolute;touch-action:pan-y;cursor:grab;-webkit-touch-callout:none;border-radius:18px}
+#nrsub .nrs-grab:active{cursor:grabbing}
+#nrsub .nrs-dock{position:absolute;left:20px;right:20px;top:6px;pointer-events:none}
+#nrsub .nrs-now{font:600 22px/1.14 var(--f-d)}
+#nrsub .nrs-hint{margin-top:3px;font-size:15px;line-height:1.4;color:var(--soft);max-width:34ch}
+#nrsub .nrs-rep{pointer-events:auto;margin-top:2px;min-height:40px;font-size:14px;font-weight:600;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+
+/* ───── De día, sobre la mesa: cómo funciona ───── */
+#nrsub .nrs-mesa{background:linear-gradient(180deg,#e7d1ae 0%,#f0dfc3 30%,#f3e3cb 100%);padding:52px 0 0}
+#nrsub .nrs-pasos{display:grid;gap:46px;margin-top:34px;counter-reset:paso}
+#nrsub .nrs-paso{display:grid;gap:8px;justify-items:start;align-content:start}
+#nrsub .nrs-paso h3{display:flex;gap:12px;align-items:center;font:600 22px/1.15 var(--f-d)}
+#nrsub .nrs-paso h3::before{counter-increment:paso;content:counter(paso);flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 15px/1 var(--f-b)}
+#nrsub .nrs-paso p{color:var(--soft);max-width:36ch;padding-left:42px}
+#nrsub .nrs-movil{justify-self:center;width:min(264px,74%);margin-top:16px;aspect-ratio:390/540;padding:9px 9px 0;border-radius:40px 40px 0 0;background:#0d0c26;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+#nrsub .nrs-movil img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:31px 31px 0 0}
+/* Lo que hace falta, apuntado en un papel */
+#nrsub .nrs-nota{width:min(318px,86%);margin:48px auto 0;padding:20px 26px 18px;border:1px solid #e3e0d6;border-radius:4px;background:var(--paper) repeating-linear-gradient(180deg,transparent 0 37px,rgba(51,64,110,.16) 37px 38px);background-position:0 50px;box-shadow:0 18px 34px rgba(60,40,20,.16);transform:rotate(-1.6deg)}
+#nrsub .nrs-nota h3{font:600 14px/30px var(--f-b);color:var(--mute)}
+#nrsub .nrs-nota li{font:600 29px/38px var(--f-h);color:var(--hand)}
+
+/* ───── Atardece ───── */
+#nrsub .nrs-tarde{position:relative;height:290px;margin-top:36px;overflow:hidden;background:linear-gradient(180deg,rgba(243,227,203,0) 0%,#f2c9a4 22%,#e3a58f 40%,#a77aa8 60%,#5d4c9b 80%,#2b2769 100%)}
+#nrsub .nrs-tarde::before{content:"";position:absolute;left:50%;top:12%;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:radial-gradient(circle,#fff6dc 0 10%,rgba(255,214,150,.85) 11% 17%,rgba(255,190,140,.34) 36%,transparent 66%)}
+#nrsub .nrs-tarde p{position:absolute;left:0;right:0;bottom:30px;text-align:center;font:600 34px/1 var(--f-h);color:#fff}
+
+/* ───── De noche: la app se acuerda, empezar, preguntas ───── */
+#nrsub .nrs-noche{--ink:#eeedfe;--soft:#cbc7f1;--mute:#a9a5dc;--line:rgba(238,237,254,.16);--accent:#8fe0c4;--on-accent:#12113a;position:relative;color:var(--ink);background:linear-gradient(180deg,#2b2769 0%,#1d1b50 22%,#141338 100%)}
+#nrsub .nrs-estrellas{position:absolute;top:0;left:0;right:0;height:760px;pointer-events:none;opacity:.7;
+  background:radial-gradient(1.4px 1.4px at 12% 9%,#fff 99%,transparent),radial-gradient(1px 1px at 31% 4%,#fff 99%,transparent),radial-gradient(1.6px 1.6px at 47% 17%,#fff 99%,transparent),radial-gradient(1px 1px at 58% 7%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 22% 31%,#fff 99%,transparent),radial-gradient(1px 1px at 70% 26%,#fff 99%,transparent),radial-gradient(1.3px 1.3px at 8% 46%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 86% 13%,#fff 99%,transparent),radial-gradient(1px 1px at 93% 38%,#fff 99%,transparent),radial-gradient(1.4px 1.4px at 64% 52%,#fff 99%,transparent),radial-gradient(1px 1px at 38% 62%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 78% 74%,#fff 99%,transparent),radial-gradient(1px 1px at 17% 82%,#fff 99%,transparent)}
+#nrsub .nrs-sec{position:relative;padding:56px 0}
+#nrsub .nrs-duo{position:relative;width:min(340px,100%);aspect-ratio:340/372;margin:30px auto 0}
+#nrsub .nrs-tel{position:absolute;width:55%;padding:7px;border-radius:30px;background:#0a0920;box-shadow:0 26px 50px rgba(0,0,0,.42),0 0 0 1px rgba(238,237,254,.12)}
+#nrsub .nrs-tel img{width:100%;border-radius:24px;object-fit:cover;object-position:top}
+#nrsub .nrs-tel.a{left:0;top:9%;transform:rotate(-5deg)}
+#nrsub .nrs-tel.a img{aspect-ratio:390/506}
+#nrsub .nrs-tel.b{right:0;top:0;transform:rotate(4deg)}
+#nrsub .nrs-tel.b img{aspect-ratio:390/600}
+#nrsub .nrs-fs{display:grid;gap:22px;margin-top:34px}
+#nrsub .nrs-f{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+#nrsub .nrs-f i{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(238,237,254,.08);border:1px solid var(--line);color:var(--accent)}
+#nrsub .nrs-f svg{width:22px;height:22px}
+#nrsub .nrs-f h3{font:600 19px/1.2 var(--f-d)}
+#nrsub .nrs-f p{margin-top:3px;font-size:15.5px;color:var(--soft);max-width:40ch}
+#nrsub .nrs-tres{display:grid;gap:20px;margin:28px 0 30px;counter-reset:tres}
+#nrsub .nrs-tres li{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start}
+#nrsub .nrs-tres li::before{counter-increment:tres;content:counter(tres);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 16px/1 var(--f-b)}
+#nrsub .nrs-tres b{display:block;font:600 19px/1.2 var(--f-d);padding-top:5px}
+#nrsub .nrs-tres span{display:block;margin-top:3px;font-size:15.5px;color:var(--soft);max-width:38ch}
+/* De quién es el método: la foto de Antonio, entera y sin recortar (es cuadrada) */
+#nrsub .nrs-autor-in{display:grid;grid-template-columns:116px minmax(0,1fr);gap:18px 18px;align-items:center}
+#nrsub .nrs-foto{width:116px;height:116px;border-radius:26px;object-fit:cover;box-shadow:0 0 0 1px rgba(238,237,254,.16),0 18px 40px rgba(0,0,0,.35)}
+#nrsub .nrs-autor-in .nrs-h2{font-size:27px;max-width:11ch}
+#nrsub .nrs-autor-in .nrs-lead{grid-column:1/-1}
+#nrsub .nrs-faq{margin-top:26px;max-width:720px}
+#nrsub .nrs-faq details{border-top:1px solid var(--line)}
+#nrsub .nrs-faq details:last-child{border-bottom:1px solid var(--line)}
+#nrsub .nrs-faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:10px 0;font:600 17px/1.3 var(--f-b);cursor:pointer}
+#nrsub .nrs-faq summary::-webkit-details-marker{display:none}
+#nrsub .nrs-faq summary::after{content:"+";flex:0 0 auto;font:400 28px/1 var(--f-b);color:var(--accent);transition:transform .2s ease}
+#nrsub .nrs-faq details[open] summary::after{transform:rotate(45deg)}
+#nrsub .nrs-faq details p{padding:0 0 20px;color:var(--soft);max-width:58ch}
+#nrsub .nrs-faq details a{text-decoration:underline;text-underline-offset:3px}
+#nrsub .nrs-fin{position:relative;padding:44px 0 72px;text-align:center}
+#nrsub .nrs-luna{width:104px;height:104px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle,#f1eeff 0 25%,rgba(200,192,255,.3) 44%,transparent 70%)}
+#nrsub .nrs-fin .nrs-h2{margin-inline:auto;max-width:14ch}
+#nrsub .nrs-fin .nrs-btn{margin-top:24px}
+#nrsub .nrs-fin .nrs-fine{margin-top:12px}
+#nrsub .nrs-pie{border-top:1px solid var(--line);padding:26px 0 calc(104px + env(safe-area-inset-bottom));font-size:12.5px;line-height:1.5;color:var(--mute)}
+#nrsub .nrs-pie p{max-width:76ch}
+#nrsub .nrs-pie nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+#nrsub .nrs-pie a{text-decoration:underline;text-underline-offset:3px}
+
+/* El botón, siempre a mano en el móvil: claro de día, oscuro al llegar la noche */
+#nrsub .nrs-barra{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,250,243,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(0,19,35,.1);transition:background .4s ease,border-color .4s ease,transform .3s ease}
+/* Junto al último botón de la página, el fijo se retira: no hacen falta dos iguales */
+#nrsub .nrs-barra.is-fuera{transform:translateY(110%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
+#nrsub .nrs-barra .nrs-btn{width:100%;max-width:440px;min-height:52px;transition:background .4s ease,color .4s ease}
+#nrsub .nrs-barra.is-noche{background:rgba(20,19,56,.86);border-top-color:rgba(238,237,254,.14)}
+#nrsub .nrs-barra.is-noche .nrs-btn{background:#8fe0c4;color:#12113a}
+
+@media (max-width:350px){
+  #nrsub .nrs-h1{font-size:30px}
+  #nrsub .nrs-hero-tx .nrs-lead{font-size:15.5px;margin-top:10px}
+  #nrsub .nrs-logo{width:140px}
+}
+@media (min-width:900px){
+  #nrsub{font-size:17.5px}
+  #nrsub .nrs-wrap{width:min(1120px,calc(100% - 96px))}
+  #nrsub .nrs-h2{font-size:42px}
+  #nrsub .nrs-lead{font-size:19px}
+  #nrsub .nrs-top-in{min-height:84px}
+  #nrsub .nrs-logo{width:200px}
+  #nrsub .nrs-desk,#nrsub a.nrs-desk{display:inline-flex}
+  #nrsub .nrs-hero-in{display:grid;grid-template-columns:minmax(0,1.1fr) 372px;gap:64px;align-items:center;padding:28px 0 84px}
+  #nrsub .nrs-hero-tx{padding:0}
+  #nrsub .nrs-h1{font-size:clamp(48px,5.4vw,64px);max-width:13ch}
+  #nrsub .nrs-hero-tx .nrs-lead{margin-top:18px}
+  #nrsub .nrs-hero-cta{display:flex;align-items:center;gap:18px;margin-top:30px}
+  #nrsub .nrs-demo{margin:0;border:10px solid #0d0c26;border-radius:46px;overflow:hidden;background:linear-gradient(180deg,#d6e7f0,#fde8d2 62%);box-shadow:0 40px 80px rgba(20,19,56,.22)}
+  #nrsub .nrs-scene{height:430px}
+  #nrsub .nrs-dock{position:static;pointer-events:auto;min-height:136px;padding:14px 22px 24px;background:#e7d1ae}
+  #nrsub .nrs-now{font-size:25px}
+  #nrsub .nrs-hint{margin-top:5px;font-size:15.5px}
+  #nrsub .nrs-mesa{padding-top:84px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+  #nrsub .nrs-pasos{grid-template-columns:repeat(3,1fr);gap:40px;margin-top:48px}
+  #nrsub .nrs-paso{grid-template-rows:auto minmax(4.6em,auto) auto}
+  #nrsub .nrs-movil{width:min(272px,92%);margin-top:24px}
+  #nrsub .nrs-nota{margin-top:64px}
+  #nrsub .nrs-tarde{height:380px;margin-top:84px}
+  #nrsub .nrs-tarde p{font-size:44px;bottom:44px}
+  #nrsub .nrs-sec{padding:84px 0}
+  #nrsub .nrs-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t duo" "fs duo";grid-template-rows:auto 1fr;column-gap:72px}
+  #nrsub .nrs-rt{grid-area:t}
+  #nrsub .nrs-duo{grid-area:duo;align-self:center;width:min(440px,100%);margin:0 auto}
+  #nrsub .nrs-fs{grid-area:fs;margin-top:34px}
+  #nrsub .nrs-autor-in{grid-template-columns:260px minmax(0,1fr);gap:16px 64px}
+  #nrsub .nrs-foto{grid-row:1/3;width:260px;height:260px;border-radius:44px}
+  #nrsub .nrs-autor-in .nrs-h2{align-self:end;font-size:42px;max-width:16ch}
+  #nrsub .nrs-autor-in .nrs-lead{grid-column:2;align-self:start}
+  #nrsub .nrs-tres{grid-template-columns:repeat(3,1fr);gap:40px;margin:36px 0 38px}
+  #nrsub .nrs-faq-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:56px;align-items:start}
+  #nrsub .nrs-faq{margin-top:0}
+  #nrsub .nrs-fin{padding:64px 0 96px}
+  #nrsub .nrs-pie{padding-bottom:44px}
+  #nrsub .nrs-barra{display:none}
+}

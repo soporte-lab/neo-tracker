@@ -278,7 +278,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <svg class="intro-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6h22l-3 34a2 2 0 0 1-2 1.8H18a2 2 0 0 1-2-1.8L13 6z"/><path d="M14.3 19c3.2-2 6.4 2 9.7 0s6.5 2 9.7 0" /><path d="M14.3 19 16 40a2 2 0 0 0 2 1.8h12a2 2 0 0 0 2-1.8l1.7-21" fill="currentColor" fill-opacity=".14" stroke="none"/></svg>
     <h2 id="intro-title">El vaso que cuenta es el de agua</h2>
     <ol>
-      <li><span>Pon un vaso con agua hasta ¾ sobre el papel donde has escrito lo que quieres liberar.</span></li>
+      <li><span id="intro-1">Pon un vaso con agua hasta ¾ sobre el papel donde has escrito lo que quieres liberar.</span></li>
       <li><span><b>Mañana y noche</b>, vacíalo en el desagüe y vuelve a llenarlo.</span></li>
       <li><span><b>Anótalo aquí.</b> La app te avisa a su hora y lleva la cuenta.</span></li>
     </ol>
@@ -330,7 +330,45 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <button id="m-tour"><i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5"/><path d="M12 17.2v.1"/></svg></i><span class="tx"><b>Ver el tutorial</b><small>Dónde está cada cosa</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <button id="m-pausa"><i class="mi" id="m-pausa-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg></i><span class="tx"><b id="m-pausa-t">Pausar la práctica</b><small id="m-pausa-s"></small></span></button>
     </nav>
-    <div class="m-demo"><p>Solo en el prototipo</p><button id="btn-escena">Ver <span id="txt-escena">la noche</span></button><button id="btn-hora-real" hidden>Volver a la hora real</button><button id="btn-demo-avisos"><span id="txt-demo-avisos">Apagar</span> los avisos del móvil</button></div>
+    <div class="m-demo"><p>Solo en el prototipo</p><button id="btn-escena">Ver <span id="txt-escena">la noche</span></button><button id="btn-hora-real" hidden>Volver a la hora real</button><button id="btn-demo-avisos"><span id="txt-demo-avisos">Apagar</span> los avisos del móvil</button><button id="btn-demo-inicio">Ver el inicio de alguien nuevo</button></div>
+  </div>
+
+  <div class="onb" id="onb" tabindex="-1" hidden>
+    <section class="onb-step" id="onb-hola" aria-labelledby="onb-hola-t">
+      <svg class="hero" viewBox="0 0 240 170" aria-hidden="true"><path class="h-paper" d="M28 133 148 112 214 141 92 165z"/><path class="h-fold" d="M88 122.5 153 153M60 149 181 126.5"/><path class="h-ink" d="M70 151c5-4 9 1 13-2s8-5 12-1 8 2 12-2"/><ellipse class="h-shade" cx="121" cy="139" rx="31" ry="5"/><path class="h-glass" d="M88 30h64l-8 103q-1 5-6 5h-36q-5 0-6-5z"/><path class="h-water" d="M93 56h54l-5.4 75q-.6 4-4.6 4h-34q-4 0-4.6-4z"/><ellipse class="h-surf" cx="120" cy="56" rx="27" ry="3.4"/><ellipse class="h-rim" cx="120" cy="30" rx="32" ry="3.4"/><path class="h-shine" d="M95 42 101 120"/></svg>
+      <h1 id="onb-hola-t" tabindex="-1">Reprograma tu subconsciente</h1>
+      <p class="lead">Según el método, envejecer es acumular información que no va contigo. Aquí la liberas cada día con dos herramientas del Módulo 2: el vaso de agua y el mantra.</p>
+      <button class="btn" id="onb-empezar">Empezar el test</button>
+      <p class="when">Son 6 frases y tardas unos 2 minutos.</p>
+      <button class="skip" id="onb-ya">Ya sé qué quiero liberar</button>
+      <p class="legal">NeoRejuvenation no es una terapia para la prolongación de la vida ni la cura de ninguna enfermedad o afección física o psíquica. No sustituye tratamiento, terapia o consulta médica, farmacológica, psicológica o psiquiátrica en ningún caso.</p>
+    </section>
+    <section class="onb-step onb-test" id="onb-test" aria-label="Test de auto-observación" hidden>
+      <div class="onb-top"><button class="ic" id="onb-atras" aria-label="Atrás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div class="onb-prog" id="onb-prog" aria-hidden="true"></div><span class="onb-n" id="onb-n"></span></div>
+      <p class="onb-help" id="onb-help">Escribe lo primero que te venga, sin cuestionarlo. Nadie más lo va a leer. No eres mejor ni peor por lo que salga: son memorias que ni siquiera son tuyas.</p>
+      <div class="onb-anim" id="onb-card"><label class="onb-q" id="onb-frase" for="onb-resp"></label></div>
+      <textarea class="onb-resp" id="onb-resp" rows="3" maxlength="160" autocomplete="off" enterkeyhint="next" placeholder="Lo primero que te venga…"></textarea>
+      <button class="btn" id="onb-sig">Siguiente</button>
+    </section>
+    <section class="onb-step" id="onb-mapa" aria-labelledby="onb-mapa-t" hidden>
+      <h1 id="onb-mapa-t" tabindex="-1">Tu mapa de memorias</h1>
+      <p class="lead" id="mapa-lead"></p>
+      <div class="raices" id="raices" role="radiogroup" aria-labelledby="onb-mapa-t"></div>
+      <p class="fine">Pregúntate si se cumple siempre y en todas las personas. Si no, es una creencia, y se puede liberar.</p>
+      <button class="btn" id="onb-elegir" disabled>Empezar con esta</button>
+      <button class="skip" id="onb-mia">Prefiero escribir la mía</button>
+    </section>
+    <section class="onb-step" id="onb-propia" aria-labelledby="onb-propia-t" hidden>
+      <h1 id="onb-propia-t" tabindex="-1">¿Qué quieres liberar?</h1>
+      <p class="lead">Escríbelo tal como lo pondrás en tu papel.</p>
+      <div class="kinds" role="radiogroup" aria-label="Qué vas a escribir">
+        <button role="radio" id="pk-creencia" aria-checked="true">Una creencia</button>
+        <button role="radio" id="pk-efecto" aria-checked="false">Un efecto</button>
+      </div>
+      <label class="field" for="propia-txt"><span>Lo que vas a escribir</span><input id="propia-txt" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+      <button class="btn" id="propia-ok" disabled>Empezar con esta</button>
+      <button class="skip" id="propia-x">Atrás</button>
+    </section>
   </div>
 
   <div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-t" hidden>
@@ -641,7 +679,9 @@ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',end
 $('btn-skip').addEventListener('click',function(){var g=G();if(g.phase==='done'){hint('done');return}g.vol=.75;complete()});
 // El foco entra en la explicación y, si se abrió desde la tarjeta del vaso, vuelve a ella al cerrar.
 var introFrom=null;
-function openIntro(from){introFrom=from||null;$('btn-intro').textContent=S.introSeen?'Entendido':'Siguiente';$('intro').hidden=false;$('intro').focus()}
+function openIntro(from){introFrom=from||null;var g0=G();
+  $('intro-1').textContent=g0.text?'Escribe «'+g0.text+'» en un papel y pon encima un vaso con agua hasta ¾.':'Pon un vaso con agua hasta ¾ sobre el papel donde has escrito lo que quieres liberar.';
+  $('btn-intro').textContent=S.introSeen?'Entendido':'Siguiente';$('intro').hidden=false;$('intro').focus()}
 $('btn-real').addEventListener('click',function(){openIntro($('btn-real'))});
 $('btn-intro').addEventListener('click',function(){$('intro').hidden=true;if(!S.introSeen)openAvisos(true);else if(introFrom)introFrom.focus()});
 
@@ -787,6 +827,7 @@ $('m-pausa').addEventListener('click',function(){S.paused=!S.paused;closeMenu();
 $('btn-escena').addEventListener('click',function(){if(drag)return;closeMenu();S.manual=true;var n=S.sky!=='night';setSky(n?'night':'day');setScene(n?'pm':'am')});
 $('btn-hora-real').addEventListener('click',function(){closeMenu();S.manual=false;clock()});
 $('btn-demo-avisos').addEventListener('click',function(){closeMenu();S.notifOff=!S.notifOff;renderHUD();baseHint()});
+$('btn-demo-inicio').addEventListener('click',function(){closeMenu(false);openOnb()});
 
 /* ───────── Tutorial de la primera vez ───────── */
 var tour={on:false,i:0,steps:[]};
@@ -873,6 +914,93 @@ function renderCamino(){
   svg.appendChild(node('text',{x:(me.x>160?me.x-20:me.x+20).toFixed(1),y:(me.y+5).toFixed(1),'text-anchor':me.x>160?'end':'start'},'Hoy · día '+S.streak));
 }
 
+/* ───────── Inicio: bienvenida, test de auto-observación y mapa de memorias ─────────
+   El test se queda en el móvil (nadie más lo lee): las frases se miran aquí mismo, sin enviarlas a ningún sitio. */
+var FRASES=[
+  {id:'espejo',t:'Cuando me miro en el espejo pienso…'},
+  {id:'edad10',t:'Cuando tenga 10 años más que ahora, me veré…'},
+  {id:'deterioro',t:'El deterioro físico lo provoca…'},
+  {id:'otrojoven',t:'Cuando veo a alguien de mi edad que parece mucho más joven, pienso…'},
+  {id:'belleza',t:'La belleza es…'},
+  {id:'cuidarme',t:'Me gustaría cuidarme más, pero…'}
+];
+// Las tres creencias raíz del Módulo 2, con la frase corta que va al papel (cabe en él) y las pistas que las delatan
+var RAICES=[
+  {id:'tiempo',papel:'La edad me envejece',kind:'Creencia',sub:'El paso del tiempo es la causa del envejecimiento.',
+    kw:['edad','años','tiempo','viej','mayor','cumpl','tarde','ya no','arrug','canas','canos','decrép','ancian','pasa factura','deterior','marchit','peor'],
+    no:['no tengo tiempo','sin tiempo','falta de tiempo','tiempo libre','mi tiempo','tener tiempo','tengo tiempo','a tiempo','más tiempo','poco tiempo']},
+  {id:'normal',papel:'Envejecer es lo natural',kind:'Creencia',sub:'Envejecer es lo normal, como le pasa a todo el mundo.',
+    kw:['normal','natural','todos','todo el mundo','los demás','la gente','genétic','genes','herencia','hered','inevitable','ley de vida','es lo que hay','es así','suerte','hormon','menopaus']},
+  {id:'espiritual',papel:'Cuidarme es superficial',kind:'Creencia',sub:'Lo físico y lo espiritual son opuestos; cuidarse es superficial.',
+    kw:['superficial','vanidad','vanidos','interior','ego','espíritu','espiritual','frívol','aparentar','apariencia','lo de dentro','por dentro','lo que importa','banal','tontería','egoís','coquet','presumid','postureo']}
+];
+function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function tiene(t,k){return new RegExp('(^|[^a-z])'+norm(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t)}
+// Qué creencias aparecen y en qué frases (las que más aparecen, primero)
+function analizar(resp){
+  return RAICES.map(function(r){var ev=[];
+    FRASES.forEach(function(f){var t=norm(resp[f.id]);if(!t)return;(r.no||[]).forEach(function(n){t=t.split(norm(n)).join(' ')});
+      if(r.kw.some(function(k){return tiene(t,k)}))ev.push({f:f.t,r:resp[f.id]})});
+    return{r:r,ev:ev}}).filter(function(x){return x.ev.length}).sort(function(a,b){return b.ev.length-a.ev.length})}
+var onb={i:0,resp:{},elegida:-1,lista:[],det:[],desde:'hola'},propia={kind:'Creencia'};
+function onbStep(k){['hola','test','mapa','propia'].forEach(function(x){$('onb-'+x).hidden=x!==k});$('onb').scrollTop=0;
+  var f=k==='test'?null:$('onb-'+k+'-t');if(f)f.focus()}
+// Empieza como alguien nuevo: sin vasos, sin racha
+function openOnb(){
+  if(tour.on)endTour();['papel','avisos','intro'].forEach(function(x){$(x).hidden=true});
+  var keep={sky:S.sky,scene:S.scene,manual:S.manual};S=fresh();
+  S.glasses=[];S.closedList=[];S.streak=0;S.mantraMin=0;S.introSeen=false;S.tourSeen=false;S.sky=keep.sky;S.scene=keep.scene;S.manual=keep.manual;S.current=0;
+  onb={i:0,resp:{},elegida:-1,lista:[],det:[],desde:'hola'};
+  if($('view-hoy').hidden)show('hoy');renderHUD();baseHint();$('onb').hidden=false;onbStep('hola');
+}
+function pintaFrase(){
+  var f=FRASES[onb.i],p=$('onb-prog'),c=$('onb-card');$('onb-frase').textContent=f.t;$('onb-resp').value=onb.resp[f.id]||'';
+  $('onb-help').hidden=onb.i>0;$('onb-n').textContent=(onb.i+1)+' de '+FRASES.length;
+  p.textContent='';FRASES.forEach(function(x,k){var e=document.createElement('i');if(k<=onb.i)e.className='on';p.appendChild(e)});
+  c.classList.remove('onb-anim');void c.offsetWidth;c.classList.add('onb-anim');okFrase();$('onb-resp').focus();
+}
+function okFrase(){var v=$('onb-resp').value.trim(),last=onb.i===FRASES.length-1;
+  $('onb-sig').textContent=v?(last?'Ver mi mapa':'Siguiente'):(last?'Saltar y ver mi mapa':'Saltar esta frase')}
+function guardaFrase(){var f=FRASES[onb.i],v=$('onb-resp').value.trim().replace(/\s+/g,' ');if(v)onb.resp[f.id]=v;else delete onb.resp[f.id]}
+function sigFrase(){guardaFrase();if(onb.i<FRASES.length-1){onb.i++;pintaFrase()}else pintaMapa()}
+function atrasFrase(){guardaFrase();if(onb.i>0){onb.i--;pintaFrase()}else onbStep('hola')}
+function pintaMapa(){
+  var det=analizar(onb.resp),box=$('raices');onb.det=det;onb.lista=det.length?det:RAICES.map(function(r){return{r:r,ev:[]}});onb.elegida=det.length?0:-1;
+  $('mapa-lead').textContent=det.length>1?'En lo que has escrito aparecen estas creencias. Antonio aconseja empezar por la que más te preocupe.':
+    det.length?'En lo que has escrito aparece esta creencia. Puedes empezar por ella o escribir la tuya.':'No aparece ninguna de las tres creencias más comunes. Elige la que más te suene o escribe la tuya.';
+  box.textContent='';
+  onb.lista.forEach(function(x,i){var b=document.createElement('button');b.className='raiz';b.setAttribute('role','radio');
+    b.innerHTML='<i class="dot" aria-hidden="true"></i><span class="rt"><span class="p"></span><small></small></span>';
+    b.querySelector('.p').textContent=x.r.papel;b.querySelector('small').textContent=x.r.sub;
+    x.ev.slice(0,2).forEach(function(e){var d=document.createElement('span');d.className='ev';d.innerHTML='<small></small><i></i>';
+      d.querySelector('small').textContent=e.f;d.querySelector('i').textContent=e.r;b.querySelector('.rt').appendChild(d)});
+    b.addEventListener('click',function(){onb.elegida=i;marcaRaiz()});box.appendChild(b)});
+  marcaRaiz();onbStep('mapa');
+}
+function marcaRaiz(){[].forEach.call($('raices').children,function(b,i){b.setAttribute('aria-checked',String(i===onb.elegida))});$('onb-elegir').disabled=onb.elegida<0}
+function setPropia(k){propia.kind=k;$('pk-creencia').setAttribute('aria-checked',String(k==='Creencia'));$('pk-efecto').setAttribute('aria-checked',String(k==='Efecto'));
+  $('propia-txt').placeholder=k==='Creencia'?'La edad me envejece':'Las canas'}
+function okPropia(){$('propia-ok').disabled=!$('propia-txt').value.trim()}
+function abrePropia(desde){onb.desde=desde;setPropia(propia.kind);okPropia();onbStep('propia')}
+// Con la frase elegida nace su primer vaso; después, cómo funciona, sus horas y el tutorial
+function finOnb(text,kind){
+  S.perfil={respuestas:onb.resp,raices:onb.det.map(function(x){return x.r.id})};
+  S.glasses=[{id:'g'+Date.now().toString(36),kind:kind,text:text,days:1,count:0,am:false,pm:false,vol:.75,murk:1,phase:'pending'}];S.current=0;
+  $('onb').hidden=true;syncPhases();renderHUD();baseHint();openIntro();
+}
+$('onb-empezar').addEventListener('click',function(){onb.i=0;onbStep('test');pintaFrase()});
+$('onb-ya').addEventListener('click',function(){abrePropia('hola')});
+$('onb-atras').addEventListener('click',atrasFrase);$('onb-sig').addEventListener('click',sigFrase);
+$('onb-resp').addEventListener('input',okFrase);
+$('onb-resp').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sigFrase()}});
+$('onb-elegir').addEventListener('click',function(){var x=onb.lista[onb.elegida];if(x)finOnb(x.r.papel,x.r.kind)});
+$('onb-mia').addEventListener('click',function(){abrePropia('mapa')});
+$('pk-creencia').addEventListener('click',function(){setPropia('Creencia')});$('pk-efecto').addEventListener('click',function(){setPropia('Efecto')});
+$('propia-txt').addEventListener('input',okPropia);
+$('propia-txt').addEventListener('keydown',function(e){if(e.key==='Enter'&&!$('propia-ok').disabled){e.preventDefault();$('propia-ok').click()}});
+$('propia-ok').addEventListener('click',function(){var t=$('propia-txt').value.trim().replace(/\s+/g,' ');if(t)finOnb(t,propia.kind)});
+$('propia-x').addEventListener('click',function(){onbStep(onb.desde)});
+
 /* ───────── Pestañas y arranque ───────── */
 var raf=0,last=0;
 function loop(now){var dt=Math.min(.034,(now-last)/1000||0);last=now;step(dt);draw(now/1000);raf=requestAnimationFrame(loop)}
@@ -892,17 +1020,84 @@ function start(data){
   if(!S.closedList)S.closedList=[{text:'Resistencias a hacer deporte',r:'indiff'}];if(S.current>=S.glasses.length)S.current=0;
   S.manual=false;var now0=new Date();setSky(cielo(now0));setScene(tramo(now0));show('hoy');
   setInterval(clock,30000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')clock()});
-  if(!S.introSeen)openIntro();else if(!S.tourSeen)startTour();
+  // El prototipo empieza como alguien nuevo; las pruebas del resto lo saltan
+  if(!window.__protoSkipOnb&&!(data&&data.glasses))openOnb();else if(!S.introSeen)openIntro();else if(!S.tourSeen)startTour();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!$('view-hoy').hidden)measure()});
 }
 var hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(function(){return S});
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data?hot.data:{});
-window.__proto={tramo:tramo,cielo:cielo,sol:sol,state:function(){return S},sim:sim,rest:rest,dims:function(){return{W:W,H:H,GH:GH,tw:tw,maxDX:maxDX,sink:sink}}};
+window.__proto={analizar:analizar,FRASES:FRASES,RAICES:RAICES,tramo:tramo,cielo:cielo,sol:sol,state:function(){return S},sim:sim,rest:rest,dims:function(){return{W:W,H:H,GH:GH,tw:tw,maxDX:maxDX,sink:sink}}};
 })();
 </script>
 
 <style>
+/* Inicio: bienvenida, test y mapa de memorias. Mismo cielo que el juego (sigue al sol).
+   Lo memorable: el test se escribe a mano sobre un papel de rayas, y el mapa enseña las frases del alumno. */
+.onb{position:absolute;top:0;right:0;bottom:0;left:0;z-index:6;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
+  background:linear-gradient(180deg,var(--bg-a) 0%,var(--bg-b) 62%,var(--surf-a) 100%);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+.onb:focus{outline:none}
+.onb-step{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:420px;margin:0 auto;padding:20px 24px 28px;box-sizing:border-box;text-align:center}
+.onb-step:not(.onb-test)::before,.onb-step:not(.onb-test)::after{content:"";flex:1 1 0;min-height:0}
+.onb h1{font-family:var(--f-display);font-weight:600;font-size:32px;line-height:1.08;margin:0;max-width:15ch;text-wrap:balance}
+.onb h1:focus{outline:none}
+.onb .lead{margin:-4px 0 0;font-size:15.5px;line-height:1.45;color:var(--fg-soft);max-width:33ch}
+.onb .when{margin:-6px 0 0;font-size:13px;color:var(--fg-mute)}
+.onb .legal{margin:6px 0 0;font-size:11.5px;line-height:1.45;color:var(--fg-mute);max-width:38ch}
+.onb .btn{min-width:220px}
+.hero{width:236px;height:166px;flex:0 0 auto;overflow:visible}
+.hero .h-paper{fill:#fffdf8;stroke:#e3e0d6;stroke-width:1.2;transition:filter 1.3s ease}
+.is-pm .hero .h-paper,.is-pm .hero .h-ink,.is-pm .hero .h-fold{filter:brightness(.78)}
+.hero .h-fold{stroke:rgba(90,90,95,.16);stroke-width:1}
+.hero .h-ink{fill:none;stroke:#33406e;stroke-width:2.2;stroke-linecap:round;opacity:.75}
+.hero .h-glass{fill:var(--chip);stroke:var(--fg-mute);stroke-width:2.4;stroke-linejoin:round}
+.hero .h-rim{fill:none;stroke:var(--fg-mute);stroke-width:1.6}
+.hero .h-water{fill:var(--w-clean);opacity:.88;transform-box:fill-box;transform-origin:50% 100%;animation:llenar 1.5s .3s cubic-bezier(.3,.9,.3,1) both}
+.hero .h-surf{fill:rgba(255,255,255,.3);stroke:rgba(255,255,255,.7);stroke-width:1.2;animation:subir 1.5s .3s cubic-bezier(.3,.9,.3,1) both}
+.hero .h-shine{fill:none;stroke:rgba(255,255,255,.75);stroke-width:3.4;stroke-linecap:round}
+.hero .h-shade{fill:rgba(40,30,20,.13)}
+@keyframes llenar{from{transform:scaleY(.03)}}
+@keyframes subir{from{transform:translateY(77px)}}
+/* Test: una frase por pantalla; se contesta a mano, como en el papel del vaso */
+.onb-test{justify-content:flex-start;gap:14px;padding-top:6px}
+.onb-top{display:flex;align-items:center;gap:6px;width:100%;min-height:48px}
+.onb-top .ic{flex:0 0 auto;margin-left:-12px}
+.onb-top .ic svg{width:22px;height:22px}
+.onb-prog{flex:1;display:flex;gap:5px}
+.onb-prog i{flex:1;height:4px;border-radius:99px;background:var(--line);transition:background .3s ease}
+.onb-prog i.on{background:var(--accent)}
+.onb-n{flex:0 0 auto;min-width:3.6em;text-align:right;font-size:12.5px;color:var(--fg-mute);font-variant-numeric:tabular-nums}
+.onb-help{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--fg-soft);max-width:34ch}
+.onb-q{display:block;margin-top:10px;font-family:var(--f-display);font-weight:600;font-size:28px;line-height:1.14;max-width:17ch;text-wrap:balance}
+.onb-resp{display:block;width:100%;max-width:340px;min-height:110px;box-sizing:border-box;margin:2px 0 4px;padding:6px 18px 8px;border:1px solid #e3e0d6;border-radius:4px;resize:none;
+  background:#fffdf8 repeating-linear-gradient(180deg,transparent 0 33px,rgba(51,64,110,.17) 33px 34px);background-attachment:local;
+  font-family:var(--f-hand);font-size:28px;font-weight:600;line-height:34px;color:#33406e;text-align:left;box-shadow:0 12px 26px rgba(40,30,20,.14);transform:rotate(-.6deg)}
+.onb-resp::placeholder{color:rgba(51,64,110,.36)}
+.onb-resp:focus{outline:2px solid var(--accent);outline-offset:2px}
+.onb-anim{animation:entra .32s ease both}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+/* Mapa: las creencias que aparecen, con la frase lista para el papel y lo que el alumno escribió */
+.raices{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
+.raiz{display:flex;gap:12px;align-items:flex-start;width:100%;box-sizing:border-box;padding:14px 14px 13px;border-radius:16px;border:1px solid var(--line);background:var(--chip);text-align:left}
+.raiz[aria-checked="true"]{background:var(--card);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.raiz .dot{flex:0 0 auto;width:20px;height:20px;margin-top:6px;border-radius:50%;border:2px solid var(--fg-mute);box-sizing:border-box}
+.raiz[aria-checked="true"] .dot{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 42%,transparent 48%)}
+.raiz .rt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.raiz .p{display:inline-block;padding:3px 10px 1px;border-radius:3px;background:#fffdf8;color:#33406e;font-family:var(--f-hand);font-weight:600;font-size:25px;line-height:1.05;box-shadow:0 2px 7px rgba(40,30,20,.14);transform:rotate(-1.2deg)}
+.raiz small{font-size:13px;line-height:1.4;color:var(--fg-soft)}
+.raiz .ev{display:block;margin-top:2px;padding-left:10px;border-left:2px solid var(--line)}
+.raiz .ev small{display:block;font-size:11.5px;color:var(--fg-mute)}
+.raiz .ev i{display:block;font-style:normal;font-family:var(--f-hand);font-weight:600;font-size:21px;line-height:1.1;color:var(--fg-soft);overflow-wrap:anywhere}
+.onb .fine{margin:0;font-size:12.5px;line-height:1.45;color:var(--fg-mute);max-width:34ch}
+@media (max-height:680px){
+  .onb h1{font-size:27px}
+  .hero{width:190px;height:134px}
+  .onb-step{gap:13px}
+  .onb-q{font-size:24px}
+  .onb-resp{min-height:76px}
+}
+@media (max-height:560px){.hero{display:none}}
 /* Pantallas bajas (móvil pequeño, o Safari con sus barras): se aprieta todo para que el vaso siga mandando */
 @media (max-height:680px){
   .top{padding-top:4px;min-height:48px}

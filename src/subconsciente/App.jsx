@@ -290,57 +290,8 @@ const T = {
   }
 };
 
-/* ───────────────── TEST: frases incompletas (Módulo 2, pág. 27) ───────────────── */
-const TEST_PROMPTS = {
-  es: [
-    { id: "belleza",   text: "La belleza es…" },
-    { id: "juventud",  text: "La juventud es…" },
-    { id: "edad10",    text: "Cuando tenga 10 años más que ahora, me veré…" },
-    { id: "deterioro", text: "El deterioro físico lo provoca…" },
-    { id: "joven",     text: "Para verme más joven necesito…" },
-    { id: "cuidarme",  text: "Me gustaría cuidarme más, pero…" },
-    { id: "espejo",    text: "Cuando me miro en el espejo pienso…" },
-    { id: "menosedad", text: "Si tuviera menos edad podría…" },
-    { id: "otrojoven", text: "Cuando veo a alguien que con mi edad parece mucho más joven, pienso…" },
-    { id: "rejuv",     text: "El rejuvenecimiento es…" }
-  ]
-};
-
-/* Mapeo por palabras clave a las 3 creencias raíz (análisis local; IA en Fase 2) */
-const ROOTS = {
-  es: [
-    {
-      id: "tiempo",
-      label: "«El paso del tiempo es la causa del envejecimiento»",
-      hint: "La edad pasa factura · cumplir años me envejece · con los años me deterioraré",
-      kw: ["edad", "años", "tiempo", "viej", "mayor", "cumplir", "tarde", "ya no"]
-    },
-    {
-      id: "normal",
-      label: "«Envejecer es lo normal y natural, como el resto de la humanidad»",
-      hint: "Es natural perder pelo / tener arrugas a cierta edad · lo veo en los demás",
-      kw: ["normal", "natural", "todos", "todo el mundo", "los demás", "genétic", "herencia", "inevitable", "ley de vida"]
-    },
-    {
-      id: "espiritual",
-      label: "«Lo físico y lo espiritual son opuestos; cuidarse es superficial»",
-      hint: "La belleza es superficial · lo importante está en el interior · vanidad",
-      kw: ["superficial", "vanidad", "interior", "ego", "espirit", "frívol", "aparentar", "no importa"]
-    }
-  ]
-};
-
-const analyzeAnswers = (answers, lang) => {
-  const roots = ROOTS[lang] || ROOTS.es;
-  const joined = Object.values(answers).join(" · ").toLowerCase();
-  const hits = roots.map(r => ({
-    ...r,
-    score: r.kw.reduce((acc, k) => acc + (joined.includes(k) ? 1 : 0), 0)
-  }));
-  const detected = hits.filter(h => h.score > 0).sort((a, b) => b.score - a.score);
-  // Si no hay hits, mostramos las 3 raíces igualmente (heredadas casi universalmente, M2)
-  return detected.length ? detected : hits;
-};
+/* El inicio (bienvenida, test de auto-observación con 6 frases del Módulo 2 y mapa de memorias) vive en la
+   pantalla de hoy, game/core.js. Aquí solo se guarda su resultado (onOnboarded). */
 
 /* ───────────────── PALETA + ESTILOS (idéntica a neo-tracker) ───────────────── */
 const C = {
@@ -430,7 +381,6 @@ export default function App() {
   const [lang] = useState(() => detectLang());
   const t = T[lang] || T.es;
   const isRTL = lang === "ea";
-  const prompts = TEST_PROMPTS[lang] || TEST_PROMPTS.es;
 
   const [appState, setAppState] = useState("loading"); // loading | welcome | test | result | dashboard
   const [view, setView] = useState("today");           // today | progress | method
@@ -452,9 +402,6 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const [closeTarget, setCloseTarget] = useState(null);
-  const [testIdx, setTestIdx] = useState(0);
-  const [testAnswers, setTestAnswers] = useState({});
-  const [detected, setDetected] = useState([]);
   const toastTimer = useRef(null);
 
   // El día que se está practicando (de 4:00 a 4:00). Cambia solo: se vuelve a mirar cada 30 s y al volver a la app.
@@ -501,18 +448,9 @@ export default function App() {
           setRems(parsed);
         } catch {}
       }
-      // Pantalla de arranque según perfil + liberaciones. Si hizo el test pero
-      // aún no creó ninguna liberación, vuelve al mapa de memorias (antes ese
-      // resultado se perdía al cerrar: `detected` solo vivía en estado).
-      const enter = (p, rels) => {
-        if (!p && !rels.length) { setAppState("welcome"); return; }
-        if (p && !rels.length) {
-          const roots = ROOTS[lang] || ROOTS.es;
-          const det = (p.detectedRoots || []).map(id => roots.find(r => r.id === id)).filter(Boolean);
-          if (det.length) { setDetected(det); setAppState("result"); return; }
-        }
-        setAppState("dashboard");
-      };
+      // Siempre se entra a la pantalla de hoy: quien aún no tiene vasos hace allí el inicio
+      // (y si ya hizo el test pero no creó ninguno, se retoma en su mapa de memorias).
+      const enter = () => setAppState("dashboard");
 
       // Con datos locales arrancamos al instante. Sin ellos NO decidimos aún:
       // Safari/ITP borra el localStorage del iframe y, si decidiéramos aquí,
@@ -543,9 +481,6 @@ export default function App() {
         } catch {}
       }
       if (!hasLocal) enter(remProfile, remReleases);
-      // Con datos locales ya estamos dentro. Si el servidor trae liberaciones
-      // (otro dispositivo) y estábamos en el mapa de memorias, al dashboard.
-      else if (remReleases.length) setAppState(s => (s === "result" ? "dashboard" : s));
       __hydrating = false;
       flushPush();
     })();
@@ -620,6 +555,7 @@ export default function App() {
     const rels = glassRels.filter(r => isoToDateKey(r.createdAt, "") <= k);
     return rels.length > 0 && rels.every(r => (day[r.id] || {})[slot]);
   };
+  const answersOf = (p) => (p && p.testAnswers && typeof p.testAnswers === "object" && Object.keys(p.testAnswers).length ? p.testAnswers : null);
   const gameModel = (() => {
     const day = history[today] || {};
     const names = ["D", "L", "M", "X", "J", "V", "S"];
@@ -646,6 +582,9 @@ export default function App() {
       pushOff: !!(st && st.supported && !st.subscribed),
       pushDenied: !!(st && st.permission === "denied"),
       introSeen,
+      // Inicio: sin ningún vaso (ni cerrado) y sin perfil, o con el test hecho y sin vaso todavía
+      onboarding: releases.length === 0 && (!profile || !!answersOf(profile)),
+      onbAnswers: answersOf(profile),
       canExit: bridge.embedded,
       activeCount: active.length,
       closed: releases.filter(r => r.status === "closed").length,
@@ -722,6 +661,13 @@ export default function App() {
       bridge.metric("release_create", "glass");
       return rel.id;
     },
+    // Fin del inicio: guarda las respuestas del test (o que lo saltó) y crea el primer vaso con la frase elegida
+    onOnboarded: ({ answers, roots, text, kind }) => {
+      const has = !!(answers && Object.keys(answers).length);
+      saveProfile({ testAnswers: has ? answers : {}, detectedRoots: roots || [], createdAt: (profile && profile.createdAt) || new Date().toISOString(), ...(has ? {} : { skipped: true }) });
+      bridge.metric("onboarding_done", has ? "test" : "propia");
+      return gameApi.onCreate({ text, kind });
+    },
     // Cambiar lo escrito en el papel: el historial va por id, así que no se pierde nada
     onRename: (id, { text, kind }) => {
       saveReleases(releasesRef.current.map(r => (r.id === id ? { ...r, text: String(text).trim(), type: kind === "Efecto" ? "effect" : "belief" } : r)));
@@ -775,13 +721,6 @@ export default function App() {
     if (active.length >= 5) { showToast(t.release_limit); return; }
     saveReleases(releases.map(r => r.id === relId ? { ...r, status: "active", pausedAt: null } : r));
     showToast(t.resumed);
-  };
-
-  const finishTest = () => {
-    const det = analyzeAnswers(testAnswers, lang);
-    setDetected(det);
-    saveProfile({ testAnswers, detectedRoots: det.map(d => d.id), createdAt: new Date().toISOString() });
-    setAppState("result");
   };
 
   const daysActive = (rel) => {
@@ -887,83 +826,6 @@ export default function App() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "60vh" }}>
             <div style={{ width: 36, height: 36, border: `3px solid ${C.border}`, borderTop: `3px solid ${C.mind.icon}`, borderRadius: "50%", animation: "spin 1s linear infinite" }} />
           </div>
-        )}
-
-        {/* WELCOME */}
-        {appState === "welcome" && (
-          <div style={{ animation: "fadeIn 0.25s", paddingTop: 24 }}>
-            <div style={{ width: 52, height: 52, borderRadius: 16, background: C.mind.bg, border: `1px solid ${C.mind.border}`, display: "flex", alignItems: "center", justifyContent: "center", color: C.mind.icon, marginBottom: 18 }}>
-              {Icon.brain(26)}
-            </div>
-            <h1 style={{ fontFamily: oswald, fontSize: 26, fontWeight: 600, margin: "0 0 4px", color: C.text, textTransform: "uppercase", letterSpacing: "0.02em" }}>
-              {t.welcome_title}
-            </h1>
-            <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 18, fontFamily: oswald, letterSpacing: "0.08em", textTransform: "uppercase" }}>{t.appSub}</div>
-            <p style={{ fontSize: 14, lineHeight: 1.65, color: C.textDim, marginBottom: 20 }}>{t.welcome_body}</p>
-            <Card style={{ background: C.bgSoft, marginBottom: 24 }}>
-              <div style={{ fontSize: 11.5, lineHeight: 1.6, color: C.textMuted }}>{t.disclaimer}</div>
-            </Card>
-            <PrimaryBtn onClick={() => { haptic(); setAppState("test"); }}>{t.welcome_cta}</PrimaryBtn>
-            <div style={{ height: 10 }} />
-            <GhostBtn onClick={() => { haptic(); saveProfile({ testAnswers: {}, detectedRoots: [], createdAt: new Date().toISOString(), skipped: true }); setAppState("dashboard"); setShowNew(true); }}>
-              {t.welcome_skip}
-            </GhostBtn>
-          </div>
-        )}
-
-        {/* TEST */}
-        {appState === "test" && (
-          <div style={{ animation: "fadeIn 0.25s", paddingTop: 12 }}>
-            <div style={{ fontSize: 11, color: C.textMuted, fontFamily: oswald, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 }}>
-              {t.test_title} · {testIdx + 1} {t.test_progress} {prompts.length}
-            </div>
-            {/* Barra de progreso */}
-            <div style={{ height: 4, background: C.border, borderRadius: 99, marginBottom: 22 }}>
-              <div style={{ height: "100%", width: `${((testIdx + 1) / prompts.length) * 100}%`, background: C.brandGrad, borderRadius: 99, transition: "width 0.3s" }} />
-            </div>
-            {testIdx === 0 && (
-              <p style={{ fontSize: 12.5, lineHeight: 1.6, color: C.textMuted, marginBottom: 18 }}>{t.test_sub}</p>
-            )}
-            <h2 style={{ fontSize: 19, fontWeight: 600, margin: "0 0 16px", color: C.text, lineHeight: 1.4 }}>
-              {prompts[testIdx].text}
-            </h2>
-            <textarea
-              key={prompts[testIdx].id}
-              value={testAnswers[prompts[testIdx].id] || ""}
-              onChange={(e) => setTestAnswers({ ...testAnswers, [prompts[testIdx].id]: e.target.value })}
-              placeholder={t.test_placeholder}
-              rows={3}
-              autoFocus
-              style={{
-                width: "100%", boxSizing: "border-box", padding: 14,
-                border: `1px solid ${C.borderStrong}`, borderRadius: 12,
-                fontSize: 14, lineHeight: 1.5, color: C.text, resize: "none",
-                outline: "none", background: C.bgSoft
-              }}
-            />
-            <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
-              {testIdx > 0 && (
-                <GhostBtn style={{ flex: 1 }} onClick={() => setTestIdx(testIdx - 1)}>{t.test_back}</GhostBtn>
-              )}
-              <PrimaryBtn style={{ flex: 2 }} onClick={() => {
-                haptic();
-                if (testIdx < prompts.length - 1) setTestIdx(testIdx + 1);
-                else finishTest();
-              }}>
-                {testIdx < prompts.length - 1 ? t.test_next : t.test_finish}
-              </PrimaryBtn>
-            </div>
-          </div>
-        )}
-
-        {/* RESULT */}
-        {appState === "result" && (
-          <TestResult t={t} C={C} bodyFont={bodyFont} oswald={oswald}
-            detected={detected} Card={Card} PrimaryBtn={PrimaryBtn}
-            onStart={(text, type) => {
-              createRelease(type, text, "glass");
-              setAppState("dashboard");
-            }} />
         )}
 
         {/* DASHBOARD */}
@@ -1428,50 +1290,6 @@ function CloseModal({ t, C, bodyFont, rel, onCancel, onConfirm }) {
           }}>{t.close_confirm}</button>
         </div>
       </div>
-    </div>
-  );
-}
-
-function TestResult({ t, C, oswald, detected, Card, PrimaryBtn, onStart }) {
-  const [selected, setSelected] = useState(null);
-  const [custom, setCustom] = useState("");
-  return (
-    <div style={{ animation: "fadeIn 0.25s", paddingTop: 12 }}>
-      <h2 style={{ fontFamily: oswald, fontSize: 22, fontWeight: 600, margin: "0 0 6px", textTransform: "uppercase", letterSpacing: "0.02em" }}>{t.result_title}</h2>
-      <p style={{ fontSize: 13, lineHeight: 1.6, color: C.textDim, marginBottom: 8 }}>{t.result_sub}</p>
-      <Card style={{ background: C.mind.bg, border: `1px solid ${C.mind.border}`, marginBottom: 18 }}>
-        <div style={{ fontSize: 11.5, lineHeight: 1.6, color: C.mind.text }}>{t.reflect_q}</div>
-      </Card>
-
-      <div style={{ fontSize: 11, color: C.textMuted, fontFamily: oswald, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>{t.result_root}</div>
-      {detected.map(d => (
-        <button key={d.id} onClick={() => { setSelected(d); setCustom(""); }} style={{
-          width: "100%", textAlign: "start", padding: "14px 16px", marginBottom: 10,
-          borderRadius: 14, cursor: "pointer",
-          border: `1.5px solid ${selected?.id === d.id ? C.brand1 : C.border}`,
-          background: selected?.id === d.id ? C.successBg : C.surface,
-          boxShadow: "0 3px 12px rgba(26,34,64,0.04)"
-        }}>
-          <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text, lineHeight: 1.45 }}>{d.label}</div>
-          <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 4, lineHeight: 1.4 }}>{d.hint}</div>
-        </button>
-      ))}
-
-      <div style={{ fontSize: 12, fontWeight: 600, color: C.textDim, margin: "14px 0 6px" }}>{t.result_custom}</div>
-      <textarea value={custom} onChange={(e) => { setCustom(e.target.value); setSelected(null); }} rows={2}
-        placeholder={t.release_what_ph}
-        style={{ width: "100%", boxSizing: "border-box", padding: 12, border: `1px solid ${C.borderStrong}`, borderRadius: 12, fontSize: 13.5, lineHeight: 1.5, resize: "none", outline: "none", background: C.bgSoft, color: C.text, marginBottom: 14 }} />
-
-      <p style={{ fontSize: 12, lineHeight: 1.55, color: C.textMuted, marginBottom: 14 }}>{t.result_pick}</p>
-
-      <PrimaryBtn
-        disabled={!selected && !custom.trim()}
-        onClick={() => {
-          if (selected) onStart(selected.label.replace(/[«»]/g, ""), "belief");
-          else if (custom.trim()) onStart(custom.trim(), "effect");
-        }}>
-        {t.result_start}
-      </PrimaryBtn>
     </div>
   );
 }

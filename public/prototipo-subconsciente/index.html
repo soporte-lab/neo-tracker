@@ -335,6 +335,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
   <div class="onb" id="onb" tabindex="-1" hidden>
     <section class="onb-step" id="onb-hola" aria-labelledby="onb-hola-t">
+      <button class="ic onb-x" id="onb-salir" aria-label="Volver a la app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <svg class="hero" viewBox="0 0 240 170" aria-hidden="true"><path class="h-paper" d="M28 133 148 112 214 141 92 165z"/><path class="h-fold" d="M88 122.5 153 153M60 149 181 126.5"/><path class="h-ink" d="M70 151c5-4 9 1 13-2s8-5 12-1 8 2 12-2"/><ellipse class="h-shade" cx="121" cy="139" rx="31" ry="5"/><path class="h-glass" d="M88 30h64l-8 103q-1 5-6 5h-36q-5 0-6-5z"/><path class="h-water" d="M93 56h54l-5.4 75q-.6 4-4.6 4h-34q-4 0-4.6-4z"/><ellipse class="h-surf" cx="120" cy="56" rx="27" ry="3.4"/><ellipse class="h-rim" cx="120" cy="30" rx="32" ry="3.4"/><path class="h-shine" d="M95 42 101 120"/></svg>
       <h1 id="onb-hola-t" tabindex="-1">Reprograma tu subconsciente</h1>
       <p class="lead">Según el método, envejecer es acumular información que no va contigo. Aquí la liberas cada día con dos herramientas del Módulo 2: el vaso de agua y el mantra.</p>
@@ -351,6 +352,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <button class="btn" id="onb-sig">Siguiente</button>
     </section>
     <section class="onb-step" id="onb-mapa" aria-labelledby="onb-mapa-t" hidden>
+      <button class="ic onb-back" id="mapa-atras" aria-label="Volver al test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
       <h1 id="onb-mapa-t" tabindex="-1">Tu mapa de memorias</h1>
       <p class="lead" id="mapa-lead"></p>
       <div class="raices" id="raices" role="radiogroup" aria-labelledby="onb-mapa-t"></div>
@@ -995,6 +997,7 @@ $('onb-resp').addEventListener('input',okFrase);
 $('onb-resp').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sigFrase()}});
 $('onb-elegir').addEventListener('click',function(){var x=onb.lista[onb.elegida];if(x)finOnb(x.r.papel,x.r.kind)});
 $('onb-mia').addEventListener('click',function(){abrePropia('mapa')});
+$('mapa-atras').addEventListener('click',function(){onb.i=FRASES.length-1;onbStep('test');pintaFrase()});
 $('pk-creencia').addEventListener('click',function(){setPropia('Creencia')});$('pk-efecto').addEventListener('click',function(){setPropia('Efecto')});
 $('propia-txt').addEventListener('input',okPropia);
 $('propia-txt').addEventListener('keydown',function(e){if(e.key==='Enter'&&!$('propia-ok').disabled){e.preventDefault();$('propia-ok').click()}});
@@ -1038,7 +1041,11 @@ window.__proto={analizar:analizar,FRASES:FRASES,RAICES:RAICES,tramo:tramo,cielo:
   background:linear-gradient(180deg,var(--bg-a) 0%,var(--bg-b) 62%,var(--surf-a) 100%);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
 .onb:focus{outline:none}
-.onb-step{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:420px;margin:0 auto;padding:20px 24px 28px;box-sizing:border-box;text-align:center}
+.onb-x,.onb-back{position:absolute;top:6px;z-index:1}
+.onb-x{right:6px}
+.onb-back{left:6px}
+.onb-back svg{width:22px;height:22px}
+.onb-step{position:relative;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:420px;margin:0 auto;padding:20px 24px 28px;box-sizing:border-box;text-align:center}
 .onb-step:not(.onb-test)::before,.onb-step:not(.onb-test)::after{content:"";flex:1 1 0;min-height:0}
 .onb h1{font-family:var(--f-display);font-weight:600;font-size:32px;line-height:1.08;margin:0;max-width:15ch;text-wrap:balance}
 .onb h1:focus{outline:none}

@@ -22,6 +22,9 @@
     <div class="nrt-marco">
     <div class="nrt-demo" id="nrt-demo">
       <div class="nrt-app">
+        <div class="nrt-tabs" aria-hidden="true">
+          <span class="is-on">__CAPSULA__Suplementos</span><span>__GRAFICA__Progreso</span><span>__ESCANER__Escáner</span><span>__AJUSTES__Ajustes</span>
+        </div>
         <div class="nrt-app-top">
           <div>
             <p class="nrt-app-dia">Hoy</p>
@@ -50,6 +53,11 @@
             <p><b>Noche</b><span>Te avisamos a las 21:30</span></p>
             <span class="nrt-cuenta">0 / 3</span>
           </div>
+          <ul class="nrt-tomas nrt-pm-lista" aria-label="Tomas de la noche">
+            <li class="nrt-pend"><span class="nrt-check" aria-hidden="true"></span><span class="nrt-nom">Vitamina C</span><span class="nrt-dosis">1000 mg</span></li>
+            <li class="nrt-pend"><span class="nrt-check" aria-hidden="true"></span><span class="nrt-nom">Reishi</span><span class="nrt-dosis">1500 mg</span></li>
+            <li class="nrt-pend"><span class="nrt-check" aria-hidden="true"></span><span class="nrt-nom">Ácido hialurónico</span></li>
+          </ul>
         </div>
         <p class="nrt-msg" id="nrt-msg" aria-live="polite">Toca un suplemento para marcarlo</p>
       </div>
@@ -92,9 +100,9 @@
         <p class="nrt-lead" style="margin-top:12px">Lo difícil no es tomar un suplemento, es acordarse cada día. De eso se ocupa la app.</p>
       </div>
       <div class="nrt-duo">
-        <figure class="nrt-tel a"><img src="__IMG__trk-progreso.webp" width="600" height="1298" loading="lazy" decoding="async" alt="Pantalla «Tu progreso»: 11 días de racha y la semana."></figure>
-        <div class="nrt-aviso b" aria-hidden="true">
-          <span class="nrt-aviso-ic"></span>
+        <figure class="nrt-tel"><img src="__IMG__trk-progreso.webp" width="600" height="1298" loading="lazy" decoding="async" alt="Pantalla «Tu progreso»: 11 días de racha y la semana."></figure>
+        <div class="nrt-aviso" aria-hidden="true">
+          <img class="nrt-aviso-ic" src="https://media.neorejuvenation.app/2025/08/NR-APP-favicon-192x192-1.jpg" width="30" height="30" loading="lazy" decoding="async" alt="">
           <p><b>NeoRejuvenation</b><span>Hora de tus suplementos de la noche: te quedan 3.</span></p>
           <time>21:30</time>
         </div>

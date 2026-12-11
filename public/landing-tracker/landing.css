@@ -193,6 +193,9 @@ body:has(#nrtrk) .et_pb_post,body:has(#nrtrk) .entry-content{margin:0!important;
 #nrtrk .nrt-toma[aria-pressed="true"] .nrt-check::after{content:"";position:absolute;left:6px;top:2.5px;width:5px;height:10px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
 #nrtrk .nrt-toma[aria-pressed="true"] .nrt-nom{text-decoration:line-through;text-decoration-thickness:1.5px;color:#626c88}
 #nrtrk .nrt-msg{min-height:2.9em;margin-top:12px;font-size:14.5px;line-height:1.45;text-align:center;color:#36424f}
+/* Las pestañas y las tomas de la noche solo caben dentro del móvil de escritorio */
+#nrtrk .nrt-tabs,#nrtrk .nrt-pm-lista{display:none}
+#nrtrk .nrt-pend{min-height:46px;display:flex;align-items:center;gap:11px;padding:9px 12px;background:#fff;border:1px solid #e4e1f7;border-radius:13px;color:rgba(26,34,64,.9)}
 
 /* La marca de cada momento del día */
 #nrtrk .nrt-momento{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;font:600 16px/1 var(--f-d);letter-spacing:.02em}
@@ -207,9 +210,15 @@ body:has(#nrtrk) .et_pb_post,body:has(#nrtrk) .entry-content{margin:0!important;
 /* Noche: los avisos, Antonio, los pasos y las preguntas */
 #nrtrk .nrt-noche{--ink:#eeedfe;--soft:#cbc7f1;--mute:#a9a5dc;--line:rgba(238,237,254,.16);--accent:#8fe0c4;--on-accent:#12113a;position:relative;color:var(--ink);background:linear-gradient(180deg,#3c3489 0%,#2a2470 26%,#191547 100%)}
 #nrtrk .nrt-noche :focus-visible{outline-color:#8fe0c4}
-#nrtrk .nrt-tel img{background:#fff var(--sb-osc) center top/100% auto no-repeat}
-#nrtrk .nrt-aviso{position:absolute;right:0;top:30%;width:64%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 13px;border-radius:18px;background:rgba(250,250,255,.95);color:#1a2240;box-shadow:0 22px 44px rgba(0,0,0,.38);transform:rotate(3deg)}
-#nrtrk .nrt-aviso-ic{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0f6e56,#5dcaa5)}
+/* El móvil de los avisos: de pie y entero, con la proporción de un iPhone (pantalla de 393 × 852) y el aviso cayendo por arriba */
+#nrtrk .nrt-duo{aspect-ratio:auto;width:min(340px,100%)}
+#nrtrk .nrt-tel{position:relative;left:auto;top:auto;width:250px;margin:0 auto;padding:3px;border-radius:43px;background:var(--rim);box-shadow:0 34px 70px rgba(5,4,30,.5),0 10px 24px rgba(5,4,30,.3);transform:none}
+#nrtrk .nrt-tel img{display:block;width:100%;height:auto;aspect-ratio:244/510;border:8px solid var(--bezel);border-radius:40px;padding-top:calc((100% - 16px)*.1282);background:#fff var(--sb-osc) center top/100% auto no-repeat;object-fit:cover;object-position:top}
+#nrtrk .nrt-tel::after{bottom:17px;width:36%;height:4px;background:rgba(12,22,38,.72)}
+/* Botones: dos de volumen a la izquierda y el de encendido a la derecha (dos copias seguidas de la sombra) */
+#nrtrk .nrt-tel::before{content:"";position:absolute;left:-3px;top:138px;width:3px;height:40px;border-radius:2px 0 0 2px;background:#3b3c43;box-shadow:0 52px 0 #3b3c43,253px 26px 0 #3b3c43,253px 56px 0 #3b3c43}
+#nrtrk .nrt-aviso{position:absolute;left:50%;top:50px;width:min(296px,100%);transform:translateX(-50%);display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 13px;border-radius:20px;background:rgba(246,246,251,.97);color:#1a2240;box-shadow:0 24px 48px rgba(0,0,0,.42),0 4px 12px rgba(0,0,0,.18)}
+#nrtrk .nrt-aviso-ic{display:block;width:30px;height:30px;border-radius:7px;background:#0a5fd0}   /* el icono de la app de neorejuvenation.app (el cuadrado azul con NR), con la esquina de un icono de iPhone */
 #nrtrk .nrt-aviso p{font-size:13px;line-height:1.35;color:#36424f}
 #nrtrk .nrt-aviso b{display:block;font-size:13px;color:#1a2240}
 #nrtrk .nrt-aviso time{font-size:12px;color:#626c88}
@@ -217,8 +226,25 @@ body:has(#nrtrk) .et_pb_post,body:has(#nrtrk) .entry-content{margin:0!important;
 
 @media (min-width:900px){
   #nrtrk .nrt-hero-in{padding:28px 0 96px}
-  #nrtrk .nrt-demo{margin:0;padding:41px 0 30px;background:var(--sb-osc) center top/100% auto no-repeat,#fff}
-  #nrtrk .nrt-app{border:0;border-radius:0;box-shadow:none;padding:10px 16px 4px}
+  /* El móvil de la portada, con la proporción de un iPhone: pantalla de 320 × 694 (393 × 852 a escala) */
+  #nrtrk .nrt-marco::before{top:196px;height:56px;box-shadow:0 70px 0 #3b3c43}
+  #nrtrk .nrt-marco::after{top:230px;height:92px}
+  #nrtrk .nrt-demo{height:712px;margin:0;padding:41px 0 0;background:var(--sb-osc) center top/100% auto no-repeat,#fff}
+  #nrtrk .nrt-demo::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(255,255,255,0),#fff 58%);pointer-events:none}
+  #nrtrk .nrt-demo::after{z-index:3}
+  #nrtrk .nrt-app{border:0;border-radius:0;box-shadow:none;padding:6px 14px 0}
+  #nrtrk .nrt-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:14px;padding:4px;border:1px solid #eef0f6;border-radius:22px;background:#fff;box-shadow:0 6px 16px rgba(26,34,64,.07)}
+  #nrtrk .nrt-tabs span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;border-radius:18px;font:600 9.5px/1 var(--f-d);letter-spacing:.03em;text-transform:uppercase;color:#626c88}
+  #nrtrk .nrt-tabs span.is-on{background:#e8f5ef;color:#0f6e56}
+  #nrtrk .nrt-tabs svg{width:15px;height:15px}
+  #nrtrk .nrt-pm-lista{display:grid}
+  /* El aviso de la demo, abajo como en una app, encima de lo que no cabe */
+  #nrtrk .nrt-msg{position:absolute;z-index:2;left:14px;right:14px;bottom:24px;min-height:0;margin:0;padding:10px 14px;border-radius:16px;background:rgba(26,34,64,.92);color:#fff;font-size:14px;box-shadow:0 10px 24px rgba(26,34,64,.22)}
   #nrtrk .nrt-tarde{padding:84px 0 104px}
-  #nrtrk .nrt-aviso{top:34%;width:60%}
+  #nrtrk .nrt-tel{width:300px;border-radius:50px}
+  #nrtrk .nrt-tel img{aspect-ratio:294/619;border-radius:47px}
+  #nrtrk .nrt-tel::after{bottom:18px}
+  #nrtrk .nrt-tel::before{top:166px;height:48px;box-shadow:0 62px 0 #3b3c43,303px 32px 0 #3b3c43,303px 68px 0 #3b3c43}
+  #nrtrk .nrt-fs{align-content:start}
+  #nrtrk .nrt-aviso{top:60px;width:340px;border-radius:22px}
 }

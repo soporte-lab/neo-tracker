@@ -23,6 +23,9 @@
 <div class="nrt-marco">
 <div class="nrt-demo" id="nrt-demo">
 <div class="nrt-app">
+<div class="nrt-tabs" aria-hidden="true">
+<span class="is-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/></svg>Suplementos</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg>Progreso</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7.5 12h9"/></svg>Escáner</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5"/></svg>Ajustes</span>
+</div>
 <div class="nrt-app-top">
 <div>
 <p class="nrt-app-dia">Hoy</p>
@@ -51,6 +54,11 @@
 <p><b>Noche</b><span>Te avisamos a las 21:30</span></p>
 <span class="nrt-cuenta">0 / 3</span>
 </div>
+<ul class="nrt-tomas nrt-pm-lista" aria-label="Tomas de la noche">
+<li class="nrt-pend"><span class="nrt-check" aria-hidden="true"></span><span class="nrt-nom">Vitamina C</span><span class="nrt-dosis">1000 mg</span></li>
+<li class="nrt-pend"><span class="nrt-check" aria-hidden="true"></span><span class="nrt-nom">Reishi</span><span class="nrt-dosis">1500 mg</span></li>
+<li class="nrt-pend"><span class="nrt-check" aria-hidden="true"></span><span class="nrt-nom">Ácido hialurónico</span></li>
+</ul>
 </div>
 <p class="nrt-msg" id="nrt-msg" aria-live="polite">Toca un suplemento para marcarlo</p>
 </div>
@@ -91,9 +99,9 @@
 <p class="nrt-lead" style="margin-top:12px">Lo difícil no es tomar un suplemento, es acordarse cada día. De eso se ocupa la app.</p>
 </div>
 <div class="nrt-duo">
-<figure class="nrt-tel a"><img src="https://neo-tracker-dun.vercel.app/landing-tracker/img/trk-progreso.webp" width="600" height="1298" loading="lazy" decoding="async" alt="Pantalla «Tu progreso»: 11 días de racha y la semana."></figure>
-<div class="nrt-aviso b" aria-hidden="true">
-<span class="nrt-aviso-ic"></span>
+<figure class="nrt-tel"><img src="https://neo-tracker-dun.vercel.app/landing-tracker/img/trk-progreso.webp" width="600" height="1298" loading="lazy" decoding="async" alt="Pantalla «Tu progreso»: 11 días de racha y la semana."></figure>
+<div class="nrt-aviso" aria-hidden="true">
+<img class="nrt-aviso-ic" src="https://media.neorejuvenation.app/2025/08/NR-APP-favicon-192x192-1.jpg" width="30" height="30" loading="lazy" decoding="async" alt="">
 <p><b>NeoRejuvenation</b><span>Hora de tus suplementos de la noche: te quedan 3.</span></p>
 <time>21:30</time>
 </div>

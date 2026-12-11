@@ -26,6 +26,11 @@ ICONOS = {
     '__CHECK__': f'<svg {S}><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.5 2.5 5-5.2"/></svg>',
     '__LLAMA__': f'<svg {S}><path d="M12 21.5c3.6 0 6.3-2.6 6.3-6.2 0-3.9-3-6.2-4.2-10.3-2.3 1.6-3 3.9-3 5.6-1-.5-1.8-1.6-2-2.8-1.9 1.9-3.4 4.4-3.4 7.4 0 3.7 2.8 6.3 6.3 6.3z"/></svg>',
     '__ESCUDO__': f'<svg {S}><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z"/><path d="M12 9v5M9.5 11.5h5"/></svg>',
+    # Las pestañas de la app, en el móvil de la portada
+    '__CAPSULA__': f'<svg {S}><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/></svg>',
+    '__GRAFICA__': f'<svg {S}><path d="M6 19v-6M12 19V6M18 19v-9"/></svg>',
+    '__ESCANER__': f'<svg {S}><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7.5 12h9"/></svg>',
+    '__AJUSTES__': f'<svg {S}><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5"/></svg>',
 }
 
 css = ((HERE / 'src/base.css').read_text(encoding='utf-8') + '\n' + (HERE / 'src/propio.css').read_text(encoding='utf-8')).replace('__LOGO__', LOGO)

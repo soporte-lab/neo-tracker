@@ -32,7 +32,7 @@ with sync_playwright() as p:
         ok(f'{w}px: no desborda a lo ancho', not r['desborda'])
         ok(f'{w}px: título en {"3" if movil else "2"} líneas como mucho', r['h1lineas'] <= (3 if movil else 2), r['h1lineas'])
         ok(f'{w}px: fuentes propias cargadas y sin pisar por el tema', r['fuente'] and 'NRT Oswald' in r['h2fam'], r)
-        ok(f'{w}px: imágenes del tracker cargadas', r['imgs'] <= 1, r['imgs'])   # la foto de Antonio viene de neorejuvenation.com
+        ok(f'{w}px: imágenes del tracker cargadas', r['imgs'] <= 2, r['imgs'])   # la foto de Antonio y el icono de la app vienen de fuera (aquí no hay red)
         ok(f'{w}px: botones al tracker', set(r['ctas']) == {'https://neorejuvenation.app/supplement/'} and len(r['ctas']) == 5 and r['entrar'] == 'https://neorejuvenation.app/supplement/?entrar=1', r['ctas'])
         if w == 390:
             ok('móvil: la barra fija se ve en la portada (allí es la llamada)', not pg.evaluate("document.querySelector('.nrt-barra').classList.contains('is-fuera')"))
@@ -46,12 +46,24 @@ with sync_playwright() as p:
             botones.nth(1).click(); botones.nth(2).click(); pg.wait_for_timeout(600)
             ok('demo: la mañana completa → 50 %, 3 / 3 y la franja marcada', pg.inner_text('#nrt-pct') == '50%' and pg.inner_text('#nrt-cuenta') == '3 / 3' and pg.evaluate("document.querySelector('.nrt-f-am').classList.contains('is-hecha')") and 'Mañana completada' in pg.inner_text('#nrt-msg'))
             ok('demo: las tomas son botones con estado', pg.locator('.nrt-toma[aria-pressed=true]').count() == 3)
+            m = pg.evaluate("(() => { const t = document.querySelector('.nrt-tel').getBoundingClientRect(); return { r: +(t.width / t.height).toFixed(3), tabs: getComputedStyle(document.querySelector('.nrt-tabs')).display, pm: getComputedStyle(document.querySelector('.nrt-pm-lista')).display } })()")
+            ok('móvil: el de los avisos con proporción de iPhone y la portada sin cambios', 0.46 < m['r'] < 0.50 and m['tabs'] == 'none' and m['pm'] == 'none', m)
             pg.screenshot(path=f'{out}/movil-demo-hecha.png')
             anchos = recorre(pg)
             ok('móvil: las cuatro capturas del tracker cargan al bajar', len(anchos) == 4 and all(a == 600 for a in anchos), anchos)
             pg.screenshot(path=f'{out}/movil-entera.png', full_page=True)
         if w == 1280:
             ok('escritorio: sin barra fija', r['barra'] == 'none')
+            m = pg.evaluate("""() => { const r = e => document.querySelector(e).getBoundingClientRect(); const a = r('.nrt-marco'), t = r('.nrt-tel'), d = r('.nrt-demo');
+              return { portada: +(a.width / a.height).toFixed(3), noche: +(t.width / t.height).toFixed(3), tabs: getComputedStyle(document.querySelector('.nrt-tabs')).display,
+                pm: r('.nrt-pm-lista').height, msgDentro: r('.nrt-msg').bottom < d.bottom - 9 && r('.nrt-msg').top > r('.nrt-f-am').bottom } }""")
+            ok('escritorio: los dos móviles con proporción de iPhone (0,46 a 0,50)', 0.46 < m['portada'] < 0.50 and 0.46 < m['noche'] < 0.50, m)
+            ok('escritorio: el de la portada con pestañas, la noche llena y el aviso abajo dentro de la pantalla', m['tabs'] == 'grid' and m['pm'] > 100 and m['msgDentro'], m)
+            for i in range(3): pg.locator('.nrt-toma').nth(i).click()
+            pg.wait_for_timeout(500)
+            ok('escritorio: la demo funciona dentro del móvil', pg.inner_text('#nrt-pct') == '50%' and 'Mañana completada' in pg.inner_text('#nrt-msg'))
+            pg.screenshot(path=f'{out}/escritorio-demo-hecha.png')
+            for i in range(3): pg.locator('.nrt-toma').nth(i).click()
             pg.screenshot(path=f'{out}/escritorio-portada.png')
             anchos = recorre(pg)
             ok('escritorio: las cuatro capturas del tracker cargan al bajar', len(anchos) == 4 and all(a == 600 for a in anchos), anchos)

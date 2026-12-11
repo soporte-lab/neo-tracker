@@ -65,7 +65,7 @@ with sync_playwright() as p:
             for i in range(3): pg.locator('.nrt-toma').nth(i).click()
             pg.wait_for_timeout(500)
             e = pg.evaluate("""() => { const r = x => document.querySelector(x).getBoundingClientRect(); const tel = r('.nrt-escaner .nrt-tel'), tx = r('.nrt-escaner-tx'), f = r('.nrt-firma'), cta = r('.nrt-hero-cta');
-              return { lado: tel.right < tx.left && tel.top < tx.bottom && tx.top < tel.bottom, ratio: +(tel.width / tel.height).toFixed(3), firma: f.bottom <= cta.top && f.height >= 88 && f.height < 110 } }""")
+              return { lado: tel.right < tx.left && tel.top < tx.bottom && tx.top < tel.bottom, ratio: +(tel.width / tel.height).toFixed(3), firma: f.bottom <= cta.top && f.height >= 100 && f.height < 120 } }""")
             ok('escritorio: escáner con el móvil a la izquierda, proporción de iPhone, y la firma de Antonio encima del botón', e['lado'] and 0.46 < e['ratio'] < 0.50 and e['firma'], e)
             ok('escritorio: la demo funciona dentro del móvil', pg.inner_text('#nrt-pct') == '50%' and 'Mañana completada' in pg.inner_text('#nrt-msg'))
             pg.screenshot(path=f'{out}/escritorio-demo-hecha.png')

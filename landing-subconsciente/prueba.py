@@ -137,6 +137,34 @@ with sync_playwright() as p:
         else: ok(f'{w}×{h}: en escritorio no hay botón fijo y el de la cabecera se ve', m['barra'] == 'none' and pg.evaluate("getComputedStyle(document.querySelector('#nrsub .nrs-desk')).display") != 'none', m)
         if (w, h) in ((320, 568), (768, 1024), (1024, 768)): pg.screenshot(path=f'{OUT}/t-{w}x{h}.png')
         ctx.close()
+    # 8 · Los móviles parecen móviles: proporción, canto, botones, barra de estado a la medida de la pantalla y barra de inicio
+    for (w, h) in ((1280, 800), (1024, 768)):
+        pg, ctx, errs = abrir(b, w, h, mobile=False, reduce=True); todos += [errs]; cargar(pg)
+        m = pg.evaluate("""(()=>{const q=s=>document.querySelector('#nrsub '+s),R=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height,b:r.bottom}},cs=(e,p)=>getComputedStyle(e,p),
+          mk=q('.nrs-marco'),d=q('.nrs-demo'),s=q('#nrs-scene'),api=window.__nrsub,rest=api.rest,dims=api.dims(),cd=cs(d),
+          pseudo=p=>{const c=cs(mk,p);return {c:c.content,w:c.width,h:c.height}};
+          const rep=q('#nrs-rep'),alto0=R(mk).h;rep.hidden=false;const alto1=R(mk).h;rep.hidden=true;
+          return {marco:R(mk),pantalla:[d.clientWidth,d.clientHeight],barra:parseFloat(cd.paddingTop),fondo:cd.backgroundImage.slice(0,40),borde:cd.borderTopWidth,radio:cd.borderTopLeftRadius,
+            botones:[pseudo('::before'),pseudo('::after')],inicio:cs(d,'::after').content,vasoTop:Math.round(R(s).t+rest.y-dims.GH),papel:(pa=>[Math.round(pa.left-R(s).l),Math.round(R(s).l+R(s).w-pa.right)])(q('.nrs-paper').getBoundingClientRect()),barraFin:Math.round(R(d).t+parseFloat(cd.borderTopWidth)+parseFloat(cd.paddingTop)),
+            crece:Math.round(alto1-alto0),vista:innerHeight}})()""")
+        mk_ = m['marco']
+        ok(f'{w}×{h}: el móvil de la portada tiene proporción de móvil ({round(mk_["w"])}×{round(mk_["h"])}) y cabe entero en la primera pantalla', round(mk_['w']) == 344 and .5 <= mk_['w'] / mk_['h'] <= .55 and mk_['b'] <= m['vista'], m)
+        ok(f'{w}×{h}: canto de metal, cristal negro de 9 px, botones a los lados y barra de inicio', m['borde'] == '9px' and m['radio'] == '55px' and m['botones'][0]['c'] == '""' and m['botones'][1]['c'] == '""' and m['botones'][0]['w'] == '3px' and m['inicio'] == '""', m)
+        ok(f'{w}×{h}: la barra de estado mide lo que en un móvil de verdad (50 por cada 390 de ancho) y el vaso queda por debajo', m['pantalla'][0] == 320 and abs(m['barra'] - 320 * 50 / 390) < 0.6 and 'svg' in m['fondo'] and m['vasoTop'] > m['barraFin'], m)
+        ok(f'{w}×{h}: al salir «Repetir» el móvil no cambia de tamaño', m['crece'] == 0, m)
+        ok(f'{w}×{h}: el papel cabe entero en la pantalla', m['papel'][0] >= 4 and m['papel'][1] >= 4, m['papel'])
+        if w == 1280:
+            t = pg.evaluate("""(()=>[...document.querySelectorAll('#nrsub .nrs-movil img,#nrsub .nrs-tel img')].map(i=>{const c=getComputedStyle(i),pant=i.clientWidth;
+              return {pant,barra:parseFloat(c.paddingTop),color:c.backgroundColor,svg:c.backgroundImage.includes('svg'),src:i.currentSrc.split('/').pop()}}))()""")
+            ok('los cinco móviles con captura llevan la barra de estado a su medida', len(t) == 5 and all(x['svg'] and abs(x['barra'] - x['pant'] * 50 / 390) < 0.6 for x in t), t)
+            ok('y su color empalma con lo de arriba de cada captura (claro en los pasos, de noche abajo)', [x['color'] for x in t] == ['rgb(214, 231, 239)'] * 3 + ['rgb(20, 19, 56)'] * 2, t)
+            pg.screenshot(path=f'{OUT}/movil-portada.png', clip={'x': mk_['l'] - 30, 'y': max(0, mk_['t'] - 20), 'width': mk_['w'] + 60, 'height': min(h - max(0, mk_['t'] - 20), mk_['h'] + 40)})
+        ctx.close()
+    pg, ctx, errs = abrir(b, 390, 844, reduce=True); todos += [errs]
+    m = pg.evaluate("""(()=>{const d=document.querySelector('#nrsub .nrs-demo'),c=getComputedStyle(d),s=document.getElementById('nrs-scene').getBoundingClientRect(),mk=getComputedStyle(document.querySelector('#nrsub .nrs-marco'),'::before');
+      return {ancho:Math.round(s.width),izq:Math.round(s.left),fondo:c.backgroundImage,borde:c.borderTopWidth,arriba:c.paddingTop,boton:mk.content}})()""")
+    ok('en el móvil la escena sigue a sangre: sin marco, sin barra de estado y sin botones', m['ancho'] == 390 and m['izq'] == 0 and m['fondo'] == 'none' and m['borde'] == '0px' and m['arriba'] == '0px' and m['boton'] in ('none', 'normal'), m)
+    ctx.close()
     real = [e for errs in todos for e in errs if 'fonts.g' not in str(e) and 'ERR_' not in str(e) and 'Failed to load resource' not in str(e)]
     ok('sin errores de consola', not real, real[:5])
     b.close()

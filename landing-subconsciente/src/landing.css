@@ -57,9 +57,8 @@ body:has(#nrsub) .et_pb_post,body:has(#nrsub) .entry-content{margin:0!important;
 #nrsub .nrs-firma img{flex:0 0 auto;width:100px;height:100px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 6px 16px rgba(20,19,56,.18)}
 #nrsub .nrs-firma span{font-size:15.5px;line-height:1.35;color:var(--soft)}
 #nrsub .nrs-firma b{display:block;font:600 20px/1.25 var(--f-d);color:var(--ink)}
-/* En el móvil la firma va después del vaso, para que el vaso quepa entero encima del botón fijo; en escritorio, encima del titular */
-#nrsub .nrs-solo-esc{display:none}
-#nrsub .nrs-firma.nrs-solo-movil{margin:0 -20px;padding:18px 20px 24px;background:#e7d1ae}   /* sobre la mesa, que sigue en la sección de abajo */
+/* En el móvil: arriba la firma, el titular y la frase, con aire; el vaso, al bajar (la demo arranca cuando se ve) */
+@media (max-width:899px){#nrsub .nrs-hero-tx{padding:26px 0 40px}}
 #nrsub .nrs-hero-cta{display:none}
 #nrsub .nrs-fine{font-size:13.5px;color:var(--mute)}
 
@@ -179,9 +178,6 @@ body:has(#nrsub) .et_pb_post,body:has(#nrsub) .entry-content{margin:0!important;
   #nrsub .nrs-hero-in{display:grid;grid-template-columns:minmax(0,1.1fr) 372px;gap:64px;align-items:center;padding:28px 0 84px}
   #nrsub .nrs-hero-tx{padding:0}
   #nrsub .nrs-firma{gap:20px;margin-bottom:28px}
-  #nrsub .nrs-solo-movil{display:none}
-  #nrsub span.nrs-solo-esc{display:inline}
-  #nrsub .nrs-firma.nrs-solo-esc{display:flex}
   #nrsub .nrs-firma span{font-size:16px}
   #nrsub .nrs-firma b{font-size:22px}
   #nrsub .nrs-h1{font-size:clamp(48px,5.4vw,64px);max-width:13ch}

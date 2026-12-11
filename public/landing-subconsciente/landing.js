@@ -234,7 +234,7 @@ measure();
 if(reduce)hint('pending');
 if('IntersectionObserver' in window){
   new IntersectionObserver(function(es){var e=es[0];run(e.isIntersecting);clearTimeout(autoT);
-    if(e.intersectionRatio>=.6&&!played&&!used&&!auto&&!reduce)autoT=setTimeout(function(){if(!played&&!used&&!drag&&G().phase==='pending'){auto={t:0,f:'pour'};hint('pending')}},1300)},{threshold:[0,.6]}).observe(scene);
+    if(e.intersectionRatio>=.9&&!played&&!used&&!auto&&!reduce)autoT=setTimeout(function(){if(!played&&!used&&!drag&&G().phase==='pending'){auto={t:0,f:'pour'};hint('pending')}},1300)},{threshold:[0,.9],rootMargin:'0px 0px -80px 0px'}).observe(scene);   // la demo, cuando el vaso se ve casi entero por encima del botón fijo del móvil (80 px)
 }else run(true);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&visible&&!raf)run(true)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);

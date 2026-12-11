@@ -119,6 +119,9 @@ with sync_playwright() as p:
     # 6 · La demostración: se anota sola una vez y luego invita
     pg, ctx, errs = abrir(b, 390, 700); todos += [errs]
     ok('al entrar, la frase presenta la demostración', pg.text_content('#nrs-now') == 'Así se anota tu vaso')
+    pg.wait_for_timeout(2500)
+    ok('y no arranca mientras el vaso está tapado por el botón fijo', pg.evaluate('window.__nrsub.auto()') is None and not pg.evaluate('window.__nrsub.flags().played'))
+    pg.evaluate("(()=>{const s=document.getElementById('nrs-scene').getBoundingClientRect(),b=document.getElementById('nrs-barra').getBoundingClientRect();window.scrollBy(0,s.bottom-b.top)})()")   # al bajar hasta el vaso
     visto = set()
     for _ in range(140):
         pg.wait_for_timeout(100); a = pg.evaluate("(()=>{const a=window.__nrsub.auto(),g=window.__nrsub.state().glasses[0];return [a?a.f:null,g.phase,document.getElementById('nrs-now').textContent]})()")

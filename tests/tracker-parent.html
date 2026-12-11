@@ -68,6 +68,13 @@
     }
     if (type === 'nrx-metric') return src.postMessage({ type: 'nr-tracker-' + type, requestId: id, ok: true, data: null }, ORIGEN);
     if (type === 'nrx-supp-recent') return src.postMessage({ type: 'nr-tracker-' + type, requestId: id, ok: true, data: [] }, ORIGEN);
+    // scan=demo: un escaneo de ejemplo (genérico, sin marca) para las capturas de la landing
+    if (type === 'nrx-supp-scan' && q.get('scan') === 'demo') return setTimeout(function () { src.postMessage({ type: 'nr-tracker-' + type, requestId: id, ok: true, data: {
+      id: 'demo-1', product_name: 'Magnesio bisglicinato', brand: '', scores: { overall: 82, safety: 88, efficacy: 80, transparency: 76 },
+      good: ['Indica la forma del magnesio: bisglicinato.', 'Dice cuánto magnesio aporta cada cápsula.', 'Sin azúcares ni colorantes.'],
+      bad: ['La cantidad diaria son tres cápsulas.', 'Lleva estearato de magnesio como antiaglomerante.'],
+      ingredients: [{ name: 'Magnesio (bisglicinato)', amount: '300', unit: 'mg' }, { name: 'Vitamina B6', amount: '1,4', unit: 'mg' }, { name: 'Celulosa microcristalina' }, { name: 'Estearato de magnesio' }, { name: 'Cápsula vegetal (HPMC)' }],
+      alternatives_hint: [] } }, ORIGEN); }, 300);
     if (type.indexOf('nrx-') === 0) return src.postMessage({ type: 'nr-tracker-' + type, requestId: id, ok: false, error: 'no simulado' }, ORIGEN);
     resp(src, type || 'nr-tracker-unknown', id, { ok: false, error: 'Unknown request type' });
   });

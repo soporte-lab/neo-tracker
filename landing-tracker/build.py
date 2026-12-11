@@ -47,7 +47,7 @@ def marcado(img, cta):
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'landing.css').write_text(css, encoding='utf-8')
 (OUT / 'landing.js').write_text(js, encoding='utf-8')
-for n in ('objetivos', 'rutina', 'anadir', 'progreso'):
+for n in ('objetivos', 'rutina', 'anadir', 'escaner', 'progreso'):
     assert (OUT / 'img' / f'trk-{n}.webp').exists(), f'falta img/trk-{n}.webp'
 for f in ('inter-latin-400-normal', 'inter-latin-600-normal', 'inter-latin-700-normal', 'oswald-latin-500-normal', 'oswald-latin-600-normal'):
     assert (OUT / 'fonts' / f'{f}.woff2').exists(), f'falta fonts/{f}.woff2'

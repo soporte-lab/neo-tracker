@@ -15,6 +15,12 @@
 #nrtrk .nrt-hero-in{padding-bottom:56px}
 @media (max-width:899px){#nrtrk .nrt-hero-tx{padding-top:26px}}   /* en el móvil, aire entre la marca y el título */
 
+/* La firma de Antonio, bajo el texto de la portada */
+#nrtrk .nrt-firma{display:flex;align-items:center;gap:14px;margin-top:20px}
+#nrtrk .nrt-firma img{flex:0 0 auto;width:60px;height:60px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 6px 16px rgba(133,79,11,.2)}
+#nrtrk .nrt-firma span{font-size:14px;line-height:1.35;color:var(--soft)}
+#nrtrk .nrt-firma b{display:block;font:600 17px/1.25 var(--f-d);color:var(--ink)}
+
 /* La demo: una mañana de la app que se puede marcar */
 #nrtrk .nrt-demo{margin:30px 0 0}
 #nrtrk .nrt-app{max-width:420px;margin:0 auto;padding:18px 16px 14px;background:#fff;border:1px solid #eef0f6;border-radius:24px;box-shadow:0 24px 50px rgba(133,79,11,.12),0 4px 12px rgba(26,34,64,.06)}
@@ -65,6 +71,11 @@
 /* Tarde: cómo funciona */
 #nrtrk .nrt-tarde{background:linear-gradient(180deg,#fdeee6 0%,#fbe6da 100%);padding:52px 0 64px}
 #nrtrk .nrt-movil img{background-color:#fff}
+/* El escáner, después de los tres pasos: el móvil entero, como el de los avisos */
+#nrtrk .nrt-escaner{display:grid;gap:30px;margin-top:64px}
+#nrtrk .nrt-escaner-tx .nrt-lead{margin-top:14px}
+#nrtrk .nrt-escaner-nota{margin-top:12px;font-size:15px;line-height:1.5;color:var(--soft)}
+#nrtrk .nrt-escaner .nrt-tel{box-shadow:0 30px 60px rgba(120,60,30,.22),0 8px 20px rgba(60,30,20,.12)}
 
 /* Noche: los avisos, Antonio, los pasos y las preguntas */
 #nrtrk .nrt-noche{--ink:#eeedfe;--soft:#cbc7f1;--mute:#a9a5dc;--line:rgba(238,237,254,.16);--accent:#8fe0c4;--on-accent:#12113a;position:relative;color:var(--ink);background:linear-gradient(180deg,#3c3489 0%,#2a2470 26%,#191547 100%)}
@@ -100,6 +111,13 @@
   /* El aviso de la demo, abajo como en una app, encima de lo que no cabe */
   #nrtrk .nrt-msg{position:absolute;z-index:2;left:14px;right:14px;bottom:24px;min-height:0;margin:0;padding:10px 14px;border-radius:16px;background:rgba(26,34,64,.92);color:#fff;font-size:14px;box-shadow:0 10px 24px rgba(26,34,64,.22)}
   #nrtrk .nrt-tarde{padding:84px 0 104px}
+  #nrtrk .nrt-firma{gap:16px;margin-top:24px}
+  #nrtrk .nrt-firma img{width:72px;height:72px}
+  #nrtrk .nrt-firma span{font-size:15px}
+  #nrtrk .nrt-firma b{font-size:19px}
+  #nrtrk .nrt-escaner{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"tel tx";column-gap:88px;align-items:center;max-width:900px;margin:104px auto 0}
+  #nrtrk .nrt-escaner-tx{grid-area:tx;max-width:32em}
+  #nrtrk .nrt-escaner .nrt-tel{grid-area:tel}
   #nrtrk .nrt-tel{width:300px;border-radius:50px}
   #nrtrk .nrt-tel img{aspect-ratio:294/619;border-radius:47px}
   #nrtrk .nrt-tel::after{bottom:18px}

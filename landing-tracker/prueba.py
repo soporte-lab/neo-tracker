@@ -47,9 +47,9 @@ with sync_playwright() as p:
             ok('demo: la mañana completa → 50 %, 3 / 3 y la franja marcada', pg.inner_text('#nrt-pct') == '50%' and pg.inner_text('#nrt-cuenta') == '3 / 3' and pg.evaluate("document.querySelector('.nrt-f-am').classList.contains('is-hecha')") and 'Mañana completada' in pg.inner_text('#nrt-msg'))
             ok('demo: las tomas son botones con estado', pg.locator('.nrt-toma[aria-pressed=true]').count() == 3)
             m = pg.evaluate("(() => { const t = document.querySelector('.nrt-tel').getBoundingClientRect(); return { r: +(t.width / t.height).toFixed(3), tabs: getComputedStyle(document.querySelector('.nrt-tabs')).display, pm: getComputedStyle(document.querySelector('.nrt-pm-lista')).display } })()")
-            e = pg.evaluate("""() => { const r = x => document.querySelector(x).getBoundingClientRect(); const tel = r('.nrt-escaner .nrt-tel'), tx = r('.nrt-escaner-tx'), f = r('.nrt-firma'), lead = r('.nrt-hero-tx .nrt-lead'), demo = r('.nrt-demo');
-              return { apilado: tx.bottom <= tel.top, firma: f.top >= lead.bottom && f.bottom <= demo.top } }""")
-            ok('móvil: escáner con el texto encima del móvil, y la firma entre el texto de la portada y la demo', e['apilado'] and e['firma'], e)
+            e = pg.evaluate("""() => { const r = x => document.querySelector(x).getBoundingClientRect(); const tel = r('.nrt-escaner .nrt-tel'), tx = r('.nrt-escaner-tx'), f = r('.nrt-firma'), h1 = r('.nrt-h1'), top = r('.nrt-top-in');
+              return { apilado: tx.bottom <= tel.top, firma: f.top >= top.bottom && f.bottom <= h1.top } }""")
+            ok('móvil: escáner con el texto encima del móvil, y la firma entre la cabecera y el titular', e['apilado'] and e['firma'], e)
             ok('móvil: el de los avisos con proporción de iPhone y la portada sin cambios', 0.46 < m['r'] < 0.50 and m['tabs'] == 'none' and m['pm'] == 'none', m)
             pg.screenshot(path=f'{out}/movil-demo-hecha.png')
             anchos = recorre(pg)
@@ -64,9 +64,9 @@ with sync_playwright() as p:
             ok('escritorio: el de la portada con pestañas, la noche llena y el aviso abajo dentro de la pantalla', m['tabs'] == 'grid' and m['pm'] > 100 and m['msgDentro'], m)
             for i in range(3): pg.locator('.nrt-toma').nth(i).click()
             pg.wait_for_timeout(500)
-            e = pg.evaluate("""() => { const r = x => document.querySelector(x).getBoundingClientRect(); const tel = r('.nrt-escaner .nrt-tel'), tx = r('.nrt-escaner-tx'), f = r('.nrt-firma'), cta = r('.nrt-hero-cta');
-              return { lado: tel.right < tx.left && tel.top < tx.bottom && tx.top < tel.bottom, ratio: +(tel.width / tel.height).toFixed(3), firma: f.bottom <= cta.top && f.height >= 100 && f.height < 120 } }""")
-            ok('escritorio: escáner con el móvil a la izquierda, proporción de iPhone, y la firma de Antonio encima del botón', e['lado'] and 0.46 < e['ratio'] < 0.50 and e['firma'], e)
+            e = pg.evaluate("""() => { const r = x => document.querySelector(x).getBoundingClientRect(); const tel = r('.nrt-escaner .nrt-tel'), tx = r('.nrt-escaner-tx'), f = r('.nrt-firma'), cta = r('.nrt-hero-cta'), h1 = r('.nrt-h1');
+              return { lado: tel.right < tx.left && tel.top < tx.bottom && tx.top < tel.bottom, ratio: +(tel.width / tel.height).toFixed(3), firma: f.bottom <= h1.top && h1.bottom <= cta.top && f.height >= 100 && f.height < 120 } }""")
+            ok('escritorio: escáner con el móvil a la izquierda, proporción de iPhone, y la firma de Antonio encima del titular', e['lado'] and 0.46 < e['ratio'] < 0.50 and e['firma'], e)
             ok('escritorio: la demo funciona dentro del móvil', pg.inner_text('#nrt-pct') == '50%' and 'Mañana completada' in pg.inner_text('#nrt-msg'))
             pg.screenshot(path=f'{out}/escritorio-demo-hecha.png')
             for i in range(3): pg.locator('.nrt-toma').nth(i).click()

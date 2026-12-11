@@ -1,0 +1,82 @@
+/* ───────── Landing del Supplement Tracker: lo propio (sobre base.css, la familia de la de Subconsciente) ─────────
+   Hilo: las tres tomas del día con los colores de la app. Mañana (portada), tarde (cómo funciona) y noche (avisos). */
+@font-face{font-family:'NRT Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'NRT Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'NRT Inter';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'NRT Oswald';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/oswald-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'NRT Oswald';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/oswald-latin-600-normal.woff2) format('woff2')}
+#nrtrk{--f-d:'NRT Oswald','Oswald','Arial Narrow',sans-serif;--f-b:'NRT Inter','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --am-bg:#fff6ec;--am-line:#fae2c4;--am-ink:#854f0b;--am-ico:#b7791f;
+  --td-bg:#fdeee6;--td-line:#f6d3c2;--td-ink:#993c1d;--td-ico:#c25420;
+  --no-bg:#eeedfe;--no-line:#d8d5f2;--no-ink:#3c3489;--no-ico:#534ab7}
+
+/* Mañana: la portada */
+#nrtrk .nrt-am{background:linear-gradient(180deg,#fff6ec 0%,#fffaf4 62%,#fdeee6 100%)}
+#nrtrk .nrt-hero-in{padding-bottom:56px}
+
+/* La demo: una mañana de la app que se puede marcar */
+#nrtrk .nrt-demo{margin:30px 0 0}
+#nrtrk .nrt-app{max-width:420px;margin:0 auto;padding:18px 16px 14px;background:#fff;border:1px solid #eef0f6;border-radius:24px;box-shadow:0 24px 50px rgba(133,79,11,.12),0 4px 12px rgba(26,34,64,.06)}
+#nrtrk .nrt-app-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#nrtrk .nrt-app-dia{font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#626c88}
+#nrtrk .nrt-app-h{font:600 23px/1.15 var(--f-d);color:rgba(26,34,64,.9)}
+#nrtrk .nrt-anillo{position:relative;width:52px;height:52px;flex:0 0 auto}
+#nrtrk .nrt-anillo svg{width:100%;height:100%;transform:rotate(-90deg)}
+#nrtrk .nrt-anillo circle{fill:none;stroke-width:5}
+#nrtrk .nrt-anillo-f{stroke:#e8f5ef}
+#nrtrk .nrt-anillo-p{stroke:#0f6e56;stroke-linecap:round;transition:stroke-dashoffset .45s cubic-bezier(.2,.8,.2,1)}
+#nrtrk .nrt-anillo span{position:absolute;inset:0;display:grid;place-items:center;font:600 13.5px/1 var(--f-d);color:#0f6e56}
+#nrtrk .nrt-franja{margin-top:14px;padding:12px;border-radius:16px;transition:border-color .3s ease,box-shadow .3s ease}
+#nrtrk .nrt-f-am{background:var(--am-bg);border:1px solid var(--am-line)}
+#nrtrk .nrt-f-am.is-hecha{border-color:#5dcaa5;box-shadow:0 0 0 3px rgba(93,202,165,.18)}
+#nrtrk .nrt-f-pm{background:var(--no-bg);border:1px solid var(--no-line)}
+#nrtrk .nrt-franja-h{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+#nrtrk .nrt-franja-h i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.75)}
+#nrtrk .nrt-franja-h svg{width:19px;height:19px}
+#nrtrk .nrt-f-am .nrt-franja-h i{color:var(--am-ico)}
+#nrtrk .nrt-f-pm .nrt-franja-h i{color:var(--no-ico)}
+#nrtrk .nrt-franja-h b{display:block;font:600 19px/1.1 var(--f-d)}
+#nrtrk .nrt-franja-h p span{display:block;margin-top:2px;font-size:12.5px;color:#626c88}
+#nrtrk .nrt-f-am b,#nrtrk .nrt-f-am .nrt-cuenta{color:var(--am-ink)}
+#nrtrk .nrt-f-pm b,#nrtrk .nrt-f-pm .nrt-cuenta{color:var(--no-ink)}
+#nrtrk .nrt-cuenta{font:600 14px/1 var(--f-d);white-space:nowrap}
+#nrtrk .nrt-tomas{list-style:none;display:grid;gap:8px;margin-top:12px;padding:0}
+#nrtrk .nrt-toma{width:100%;min-height:50px;display:flex;align-items:center;gap:11px;padding:10px 12px;background:#fff;border:1px solid #f0e4d2;border-radius:13px;cursor:pointer;text-align:left;font:inherit;color:rgba(26,34,64,.9);transition:background .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent}
+#nrtrk .nrt-toma:hover{border-color:#e7cfae}
+#nrtrk .nrt-check{position:relative;flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid #cfd5e3;transition:background .2s ease,border-color .2s ease}
+#nrtrk .nrt-nom{font:600 16px/1.2 var(--f-d)}
+#nrtrk .nrt-dosis{margin-left:auto;font:500 13px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:#626c88}
+#nrtrk .nrt-toma[aria-pressed="true"]{background:#f6fbf9;border-color:#cfeee2}
+#nrtrk .nrt-toma[aria-pressed="true"] .nrt-check{background:#0f6e56;border-color:#0f6e56}
+#nrtrk .nrt-toma[aria-pressed="true"] .nrt-check::after{content:"";position:absolute;left:6px;top:2.5px;width:5px;height:10px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+#nrtrk .nrt-toma[aria-pressed="true"] .nrt-nom{text-decoration:line-through;text-decoration-thickness:1.5px;color:#626c88}
+#nrtrk .nrt-msg{min-height:2.9em;margin-top:12px;font-size:14.5px;line-height:1.45;text-align:center;color:#36424f}
+
+/* La marca de cada momento del día */
+#nrtrk .nrt-momento{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;font:600 16px/1 var(--f-d);letter-spacing:.02em}
+#nrtrk .nrt-momento svg{width:19px;height:19px}
+#nrtrk .nrt-m-tarde{color:var(--td-ink)}
+#nrtrk .nrt-m-noche{color:#cbc7f1}
+
+/* Tarde: cómo funciona */
+#nrtrk .nrt-tarde{background:linear-gradient(180deg,#fdeee6 0%,#fbe6da 100%);padding:52px 0 64px}
+#nrtrk .nrt-movil img{background-color:#fff}
+
+/* Noche: los avisos, Antonio, los pasos y las preguntas */
+#nrtrk .nrt-noche{--ink:#eeedfe;--soft:#cbc7f1;--mute:#a9a5dc;--line:rgba(238,237,254,.16);--accent:#8fe0c4;--on-accent:#12113a;position:relative;color:var(--ink);background:linear-gradient(180deg,#3c3489 0%,#2a2470 26%,#191547 100%)}
+#nrtrk .nrt-noche :focus-visible{outline-color:#8fe0c4}
+#nrtrk .nrt-tel img{background:#fff var(--sb-osc) center top/100% auto no-repeat}
+#nrtrk .nrt-aviso{position:absolute;right:0;top:30%;width:64%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 13px;border-radius:18px;background:rgba(250,250,255,.95);color:#1a2240;box-shadow:0 22px 44px rgba(0,0,0,.38);transform:rotate(3deg)}
+#nrtrk .nrt-aviso-ic{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0f6e56,#5dcaa5)}
+#nrtrk .nrt-aviso p{font-size:13px;line-height:1.35;color:#36424f}
+#nrtrk .nrt-aviso b{display:block;font-size:13px;color:#1a2240}
+#nrtrk .nrt-aviso time{font-size:12px;color:#626c88}
+#nrtrk .nrt-f i svg{width:22px;height:22px}
+
+@media (min-width:900px){
+  #nrtrk .nrt-hero-in{padding:28px 0 96px}
+  #nrtrk .nrt-demo{margin:0;padding:41px 0 30px;background:var(--sb-osc) center top/100% auto no-repeat,#fff}
+  #nrtrk .nrt-app{border:0;border-radius:0;box-shadow:none;padding:10px 16px 4px}
+  #nrtrk .nrt-tarde{padding:84px 0 104px}
+  #nrtrk .nrt-aviso{top:34%;width:60%}
+}

@@ -20,6 +20,7 @@ def abrir(b, w, h, mobile=True, reduce=False, query=''):
     ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=mobile, is_mobile=mobile, locale='es-ES', reduced_motion='reduce' if reduce else 'no-preference')
     pg = ctx.new_page(); errs = []
     pg.route('**/Antonio-Moll-nkosmos*', lambda r: r.fulfill(content_type='image/jpeg' if (Path(OUT) / 'relleno-foto.jpg').exists() else 'image/png', **relleno('relleno-foto.jpg')))
+    pg.route('**/antonio-moll-neorejuvenation*', lambda r: r.fulfill(content_type='image/jpeg' if (Path(OUT) / 'relleno-foto.jpg').exists() else 'image/png', **relleno('relleno-foto.jpg')))   # la de la firma (neorejuvenation.app)
     pg.route('**/marca-neorejuvenation-2.png', lambda r: r.fulfill(content_type='image/png', **relleno('relleno-logo.png')))
     pg.on('console', lambda m: errs.append((m.type, m.text)) if m.type in ('error', 'warning') else None)
     pg.on('pageerror', lambda e: errs.append(('pageerror', str(e))))

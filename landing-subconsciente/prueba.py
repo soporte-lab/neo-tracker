@@ -26,8 +26,14 @@ with sync_playwright() as p:
     ok('se puede ampliar con los dedos y el idioma es español', 'maximum-scale' not in d['vp'] and d['lang'] == 'es', (d['vp'], d['lang']))
     ht = pg.evaluate("(()=>{const e=document.querySelector('#nrsub .nrs-h1');return {t:e.textContent,l:Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight))}})()")
     ok('el título es «Reprograma tu subconsciente», en dos líneas', ht['t'] == 'Reprograma tu subconsciente' and ht['l'] == 2, ht)
-    ld = pg.text_content('#nrsub .nrs-hero-tx .nrs-lead')
+    ld = pg.inner_text('#nrsub .nrs-hero-tx .nrs-lead')
     ok('debajo, qué se hace (el vaso) y de quién es el método', ld == 'Con un vaso de agua, mañana y noche, sueltas las creencias que no van contigo. Es el método de Antonio Moll, gratis en la app de NeoRejuvenation.', ld)
+    fi = pg.evaluate("(()=>{const q=s=>document.querySelector(s),R=e=>e.getBoundingClientRect(),f=q('#nrsub .nrs-firma.nrs-solo-movil'),i=f.querySelector('img');return {texto:f.innerText.replace(/\\n/g,' | '),bajoElVaso:R(f).top>=R(q('#nrsub .nrs-marco')).bottom,arriba:getComputedStyle(q('#nrsub .nrs-firma.nrs-solo-esc')).display,foto:Math.round(R(i).width),cabe:R(f).right<=innerWidth}})()")
+    ok('en el móvil, la firma de Antonio (foto de 100 px) va después del vaso', fi['texto'] == 'Antonio Moll | Autor de NeoRejuvenation' and fi['bajoElVaso'] and fi['arriba'] == 'none' and fi['foto'] == 100 and fi['cabe'], fi)
+    pe, ce, ee = abrir(b, 1280, 800, mobile=False); todos += [ee]
+    fe = pe.evaluate("(()=>{const q=s=>document.querySelector(s),R=e=>e.getBoundingClientRect(),f=q('#nrsub .nrs-firma.nrs-solo-esc');return {texto:f.innerText.replace(/\\n/g,' | '),encima:R(f).bottom<=R(q('#nrsub .nrs-h1')).top,abajo:getComputedStyle(q('#nrsub .nrs-firma.nrs-solo-movil')).display,foto:Math.round(R(f.querySelector('img')).width),lead:q('#nrsub .nrs-hero-tx .nrs-lead').innerText}})()")
+    ok('en escritorio, la firma va encima del título y la frase dice «Es su método»', fe['texto'] == 'Antonio Moll | Autor de NeoRejuvenation' and fe['encima'] and fe['abajo'] == 'none' and fe['foto'] == 100 and fe['lead'].endswith('Es su método, gratis en la app de NeoRejuvenation.'), fe)
+    ce.close()
     # 2 · Primer pantallazo del móvil: el vaso entero queda a la vista sobre el botón fijo
     v = pg.evaluate("""(()=>{const s=document.getElementById('nrs-scene').getBoundingClientRect(),b=document.getElementById('nrs-barra').getBoundingClientRect(),d=window.__nrsub.dims(),r=window.__nrsub.rest,
       g=document.getElementById('nrs-grab').getBoundingClientRect(),n=document.getElementById('nrs-now').getBoundingClientRect();
@@ -67,7 +73,7 @@ with sync_playwright() as p:
     ok('el móvil se presenta como opcional: no se pide en los pasos y la pregunta lo dice', 'Tu nombre, tu correo y una contraseña. Sin tarjeta.' in txt and 'tu correo y tu móvil' not in txt and '¿Tengo que dar mi número de móvil?' in txt and 'No, es opcional.' in txt and 'solo te escribimos por WhatsApp o SMS si marcas la casilla' in txt)
     pg.locator('#nrsub .nrs-faq summary').nth(3).click(); pg.wait_for_timeout(200)
     ok('las preguntas se abren al tocarlas', pg.evaluate("document.querySelectorAll('#nrsub .nrs-faq details')[3].open") and 'puedes parar los avisos' in pg.evaluate("document.querySelectorAll('#nrsub .nrs-faq details')[3].textContent"))
-    im = pg.evaluate("[...document.querySelectorAll('#nrsub img')].map(i=>({alt:i.alt.length,w:i.getAttribute('width'),h:i.getAttribute('height'),lazy:i.loading,src:i.getAttribute('src')}))")
+    im = pg.evaluate("[...document.querySelectorAll('#nrsub img:not(.nrs-firma img)')].map(i=>({alt:i.alt.length,w:i.getAttribute('width'),h:i.getAttribute('height'),lazy:i.loading,src:i.getAttribute('src')}))")
     ok('las 6 imágenes llevan descripción, medidas y carga diferida', len(im) == 6 and all(x['alt'] > 20 and x['w'] and x['h'] and x['lazy'] == 'lazy' for x in im), im)
     FOTO = 'https://neorejuvenation.com/wp-content/uploads/2026/03/Antonio-Moll-nkosmos'
     fa = pg.evaluate("(()=>{const i=document.querySelector('#nrsub .nrs-foto');return {src:i.getAttribute('src'),srcset:i.getAttribute('srcset'),sizes:i.getAttribute('sizes'),w:i.getAttribute('width'),h:i.getAttribute('height')}})()")

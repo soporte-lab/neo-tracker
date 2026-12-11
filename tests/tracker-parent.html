@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Padre de prueba del tracker</title>
+<style>html,body{margin:0;height:100%}.w{position:fixed;inset:0}iframe{width:100%;height:100%;border:0;display:block}</style>
+</head><body><div class="w"><iframe id="f" allow="notifications"></iframe></div>
+<script>
+/* Página padre de prueba del tracker: imita el puente de los snippets 144, 168 y 169 con una cuenta falsa.
+   Se sirve desde otro origen que la app (como en producción): ver tests/tracker_test.py.
+   Parámetros: lang, lento (ms de espera en el pull), pull=falla, gen=ok|429|corta|red, sub=1|0|nulo */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var ORIGEN = q.get('app') || 'http://localhost:4180';
+  var lento = parseInt(q.get('lento') || '0', 10);
+  var CLAVE = 'cuenta-tracker';
+  var cuenta = {}; try { cuenta = JSON.parse(sessionStorage.getItem(CLAVE) || '{}'); } catch (e) {}
+  var guardar = function () { sessionStorage.setItem(CLAVE, JSON.stringify(cuenta)); };
+  window.__log = []; window.__cuenta = function () { return cuenta; };
+  var LLAVES = ['profile', 'routine', 'history', 'reminders'];
+
+  var rutinaIA = { routine: {
+      morning: [
+        { id: 'vitc-am', name: 'Vitamina C', dose: '1000 mg', brand: 'SOLARAY 1000mg Retard', benefits: ['Antioxidante', 'Colágeno'], notes: 'Con el desayuno.', frequency: 'daily' },
+        { id: 'resv-am', name: 'Resveratrol', dose: '250 mg', brand: 'Solgar', benefits: ['Antienvejecimiento'], notes: 'Con comida.', frequency: 'daily' } ],
+      afternoon: [],
+      night: [
+        { id: 'om3-pm', name: 'Omega-3', dose: '1000 mg', brand: 'Lamberts', benefits: ['Corazón'], notes: 'Con la cena.', frequency: 'daily' },
+        { id: 'ah-pm', name: 'Ácido Hialurónico', dose: '120 mg', brand: 'Solgar', benefits: ['Piel'], notes: 'Antes de dormir.', frequency: 'daily' } ] },
+    personalMessage: 'Rutina de prueba generada.', warnings: ['Aviso de prueba: consulta con tu médico.'] };
+
+  function resp(src, type, id, extra) { src.postMessage(Object.assign({ type: type + '-response', requestId: id }, extra), ORIGEN); }
+
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== ORIGEN) return;
+    var d = ev.data; if (!d || typeof d.type !== 'string') return;
+    var bytes = 0; try { bytes = JSON.stringify(d.payload || null).length; } catch (e) {}
+    window.__log.push({ t: Date.now(), type: d.type, bytes: bytes, keys: d.payload && typeof d.payload === 'object' ? Object.keys(d.payload) : [], payload: d.type === 'nr-tracker-generate' || d.type === 'nr-tracker-state-push' ? d.payload : undefined });
+    var src = ev.source, id = d.requestId, type = d.type;
+
+    if (type === 'nr-tracker-bridge-ping') return resp(src, type, id, { ok: true });
+    if (type === 'nr-tracker-is-subscribed') { var s = q.get('sub'); return resp(src, type, id, { ok: true, subscribed: s === '1' ? true : s === '0' ? false : null }); }
+    if (type === 'nr-tracker-push-test') return resp(src, type, id, { ok: true, status: 200, data: { ok: true } });
+    if (type === 'nr-tracker-quota') return resp(src, type, id, { ok: true, status: 200, data: { used: 0, limit: 5, remaining: 5 } });
+
+    if (type === 'nr-tracker-state-pull') {
+      if (q.get('pull') === 'falla') return setTimeout(function () { resp(src, type, id, { ok: false, status: 403, data: { code: 'rest_cookie_invalid_nonce' } }); }, lento);
+      var out = { server_time: Date.now() };
+      LLAVES.forEach(function (k) { out[k] = cuenta[k] ? cuenta[k].value : null; out[k + '_ts'] = cuenta[k] ? cuenta[k].ts : 0; });
+      return setTimeout(function () { resp(src, type, id, { ok: true, status: 200, data: out }); }, lento);
+    }
+    if (type === 'nr-tracker-state-push') {
+      var b = d.payload || {}, updated = {}, skipped = [];
+      LLAVES.forEach(function (k) {
+        if (!(k in b)) return;
+        var ts = parseInt(b[k + '_ts'], 10) || Date.now();
+        if (cuenta[k] && cuenta[k].ts > ts) { skipped.push(k + ':stale'); return; }
+        cuenta[k] = { value: b[k], ts: ts }; updated[k] = ts;
+      });
+      guardar();
+      return resp(src, type, id, { ok: true, status: 200, data: { ok: true, updated: updated, skipped: skipped } });
+    }
+    if (type === 'nr-tracker-generate') {
+      var g = q.get('gen') || 'ok';
+      if (g === '429') return resp(src, type, id, { ok: false, status: 429, data: { code: 'nr_rate_limited', message: 'Has alcanzado el límite de 5 regeneraciones diarias. Inténtalo mañana.' } });
+      if (g === 'red') return resp(src, type, id, { ok: false, error: 'Failed to fetch' });
+      var txt = JSON.stringify(rutinaIA);
+      if (g === 'corta') txt = txt.slice(0, Math.floor(txt.length * 0.7));
+      return setTimeout(function () { resp(src, type, id, { ok: true, status: 200, data: { content: [{ type: 'text', text: txt }], stop_reason: g === 'corta' ? 'max_tokens' : 'end_turn' } }); }, 300);
+    }
+    if (type === 'nrx-metric') return src.postMessage({ type: 'nr-tracker-' + type, requestId: id, ok: true, data: null }, ORIGEN);
+    if (type === 'nrx-supp-recent') return src.postMessage({ type: 'nr-tracker-' + type, requestId: id, ok: true, data: [] }, ORIGEN);
+    if (type.indexOf('nrx-') === 0) return src.postMessage({ type: 'nr-tracker-' + type, requestId: id, ok: false, error: 'no simulado' }, ORIGEN);
+    resp(src, type || 'nr-tracker-unknown', id, { ok: false, error: 'Unknown request type' });
+  });
+
+  document.getElementById('f').src = ORIGEN + '/?lang=' + encodeURIComponent(q.get('lang') || 'es');
+})();
+</script></body></html>

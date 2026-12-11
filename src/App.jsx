@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
+import { crearRutina } from "./rutina.js";
 
 /* ───────────────── POSTMESSAGE BRIDGE (Fase 4) ───────────────── */
 /**
@@ -104,8 +105,6 @@ const bridge = (() => {
     isResolved:  () => available !== null,
     pullState:   ()    => send("nr-tracker-state-pull", null).then(r => r.data),
     pushState:   (p)   => send("nr-tracker-state-push", p).then(r => r.data),
-    generate:    (p)   => send("nr-tracker-generate", p, 60000).then(r => ({ status: r.status, data: r.data, ok: r.ok })),
-    quota:       ()    => send("nr-tracker-quota", null).then(r => r.data),
     pushTest:    ()    => send("nr-tracker-push-test", {}).then(r => ({ ok: r.ok, status: r.status, data: r.data })),
     // Estado de suscripción neo-push: el parent llama NRPush.isSubscribed().
     // Timeout corto y resuelve a null (desconocido) si el bridge no responde,
@@ -361,105 +360,72 @@ const CONTRA_I18N = {
 };
 
 /* ───────────────── STREAK MILESTONE MESSAGES (Antonio Moll, first person) ───────────────── */
+/* Hitos de racha: sobre el hábito, sin afirmaciones fisiológicas ni cifras
+   (dic-2026). Sin firma: si Antonio los aprueba, puede volver "— Antonio Moll". */
 const MILESTONE_MSG = {
   es: {
-    7: { title: "7 días siendo constante", body: "Esta es la primera barrera. El cuerpo empieza a registrar los cambios en tus niveles de vitamina C y cortisol. Sigue así, las próximas semanas son las que marcan la diferencia." },
-    14: { title: "14 días en el camino", body: "Dos semanas de constancia. Tu hígado ya está notando el efecto del Reishi, la regeneración celular se está activando de forma real. Esto ya no es solo un hábito, es química." },
-    30: { title: "Un mes completo", body: "Has cruzado la barrera que la mayoría no cruza. El 80% de las personas abandona antes de los 30 días. Tú no. Los cambios que vienen ahora son los que permanecen." },
-    60: { title: "60 días de regeneración", body: "Dos meses. Tu piel, tu energía y tu sistema inmune están entrando en una fase nueva. Esto ya no es un experimento, es una forma distinta de habitar tu cuerpo." },
-    100: { title: "100 días, 100 razones", body: "Eres parte del 3% que lleva esto hasta el final. Estás escribiendo una historia distinta para tu cuerpo y tu mente. Gracias por confiar en el método. Esto es NeoRejuvenation de verdad." }
+    7: { title: "7 días seguidos", body: "Una semana sin fallar. Lo más difícil de un hábito es empezarlo, y ya lo has hecho." },
+    14: { title: "14 días seguidos", body: "Dos semanas. Tomar tus suplementos ya empieza a ser parte de tu día, no algo que tengas que recordar." },
+    30: { title: "Un mes completo", body: "Treinta días de constancia. Lo que haces cada día cuenta más que lo que haces de vez en cuando." },
+    60: { title: "60 días seguidos", body: "Dos meses. Has convertido una intención en una rutina. Sigue así." },
+    100: { title: "100 días", body: "Cien días cuidándote cada día. Gracias por tu constancia." }
   },
   en: {
-    7: { title: "7 days of consistency", body: "This is the first barrier. Your body is starting to register the changes in your vitamin C and cortisol levels. Keep going — the next few weeks are the ones that make the difference." },
-    14: { title: "14 days on the path", body: "Two weeks of consistency. Your liver is already noticing the effect of Reishi, cellular regeneration is truly activating. This is no longer just a habit, it's chemistry." },
-    30: { title: "A full month", body: "You've crossed the barrier most people don't. 80% of people give up before day 30. You didn't. The changes coming now are the ones that stay." },
-    60: { title: "60 days of regeneration", body: "Two months. Your skin, your energy and your immune system are entering a new phase. This is no longer an experiment, it's a different way of inhabiting your body." },
-    100: { title: "100 days, 100 reasons", body: "You're part of the 3% that takes this all the way. You're writing a different story for your body and mind. Thank you for trusting the method. This is real NeoRejuvenation." }
+    7: { title: "7 days in a row", body: "A full week without missing a day. The hardest part of a habit is starting it, and you've done that." },
+    14: { title: "14 days in a row", body: "Two weeks. Taking your supplements is becoming part of your day, not something you have to remember." },
+    30: { title: "A full month", body: "Thirty days of consistency. What you do every day counts for more than what you do now and then." },
+    60: { title: "60 days in a row", body: "Two months. You've turned an intention into a routine. Keep going." },
+    100: { title: "100 days", body: "A hundred days of looking after yourself every day. Thank you for your consistency." }
   },
   fr: {
-    7: { title: "7 jours de constance", body: "C'est la première barrière. Votre corps commence à enregistrer les changements dans vos niveaux de vitamine C et de cortisol. Continuez, les prochaines semaines font la différence." },
-    14: { title: "14 jours sur le chemin", body: "Deux semaines de constance. Votre foie ressent déjà l'effet du Reishi, la régénération cellulaire s'active vraiment. Ce n'est plus une habitude, c'est de la chimie." },
-    30: { title: "Un mois complet", body: "Vous avez franchi la barrière que la plupart ne franchissent pas. 80% abandonnent avant 30 jours. Pas vous. Les changements qui arrivent maintenant sont ceux qui restent." },
-    60: { title: "60 jours de régénération", body: "Deux mois. Votre peau, votre énergie et votre système immunitaire entrent dans une nouvelle phase. Ce n'est plus une expérience, c'est une autre façon d'habiter votre corps." },
-    100: { title: "100 jours, 100 raisons", body: "Vous faites partie des 3% qui vont jusqu'au bout. Vous écrivez une histoire différente pour votre corps et votre esprit. Merci de faire confiance à la méthode." }
+    7: { title: "7 jours d'affilée", body: "Une semaine sans manquer un jour. Le plus difficile dans une habitude, c'est de commencer, et c'est fait." },
+    14: { title: "14 jours d'affilée", body: "Deux semaines. Prendre vos compléments commence à faire partie de votre journée, plus besoin d'y penser." },
+    30: { title: "Un mois complet", body: "Trente jours de régularité. Ce que vous faites chaque jour compte plus que ce que vous faites de temps en temps." },
+    60: { title: "60 jours d'affilée", body: "Deux mois. Vous avez transformé une intention en routine. Continuez ainsi." },
+    100: { title: "100 jours", body: "Cent jours à prendre soin de vous chaque jour. Merci pour votre régularité." }
   },
   de: {
-    7: { title: "7 Tage Konstanz", body: "Das ist die erste Hürde. Ihr Körper beginnt, die Veränderungen in Ihrem Vitamin-C- und Cortisolspiegel zu registrieren. Machen Sie weiter — die nächsten Wochen machen den Unterschied." },
-    14: { title: "14 Tage auf dem Weg", body: "Zwei Wochen Konstanz. Ihre Leber spürt bereits die Wirkung des Reishi, die Zellregeneration aktiviert sich wirklich. Das ist keine Gewohnheit mehr, das ist Chemie." },
-    30: { title: "Ein ganzer Monat", body: "Sie haben die Hürde überwunden, die die meisten nicht überwinden. 80% geben vor Tag 30 auf. Sie nicht. Die Veränderungen, die jetzt kommen, bleiben." },
-    60: { title: "60 Tage Regeneration", body: "Zwei Monate. Ihre Haut, Ihre Energie und Ihr Immunsystem treten in eine neue Phase ein. Das ist kein Experiment mehr, es ist eine andere Art, Ihren Körper zu bewohnen." },
-    100: { title: "100 Tage, 100 Gründe", body: "Sie gehören zu den 3%, die das bis zum Ende durchziehen. Sie schreiben eine andere Geschichte für Ihren Körper und Geist. Danke, dass Sie der Methode vertrauen." }
+    7: { title: "7 Tage am Stück", body: "Eine Woche ohne Unterbrechung. Das Schwierigste an einer Gewohnheit ist der Anfang, und den haben Sie geschafft." },
+    14: { title: "14 Tage am Stück", body: "Zwei Wochen. Ihre Präparate werden Teil Ihres Tages, nicht etwas, woran Sie denken müssen." },
+    30: { title: "Ein ganzer Monat", body: "Dreißig Tage Beständigkeit. Was Sie jeden Tag tun, zählt mehr als das, was Sie ab und zu tun." },
+    60: { title: "60 Tage am Stück", body: "Zwei Monate. Aus einem Vorsatz ist eine Routine geworden. Machen Sie weiter so." },
+    100: { title: "100 Tage", body: "Hundert Tage, an denen Sie jeden Tag auf sich geachtet haben. Danke für Ihre Beständigkeit." }
   },
   pt: {
-    7: { title: "7 dias de constância", body: "Esta é a primeira barreira. Seu corpo começa a registrar as mudanças nos níveis de vitamina C e cortisol. Continue, as próximas semanas são as que fazem a diferença." },
-    14: { title: "14 dias no caminho", body: "Duas semanas de constância. Seu fígado já está sentindo o efeito do Reishi, a regeneração celular está se ativando de verdade. Isto já não é um hábito, é química." },
-    30: { title: "Um mês completo", body: "Você cruzou a barreira que a maioria não cruza. 80% desiste antes dos 30 dias. Você não. As mudanças que vêm agora são as que permanecem." },
-    60: { title: "60 dias de regeneração", body: "Dois meses. Sua pele, sua energia e seu sistema imunológico estão entrando em uma nova fase. Isto já não é um experimento, é uma forma diferente de habitar seu corpo." },
-    100: { title: "100 dias, 100 razões", body: "Você faz parte dos 3% que levam isto até o fim. Está escrevendo uma história diferente para seu corpo e sua mente. Obrigado por confiar no método." }
+    7: { title: "7 dias seguidos", body: "Uma semana sem falhar. A parte mais difícil de um hábito é começar, e você já começou." },
+    14: { title: "14 dias seguidos", body: "Duas semanas. Tomar seus suplementos já começa a fazer parte do seu dia, não é mais algo para lembrar." },
+    30: { title: "Um mês completo", body: "Trinta dias de constância. O que você faz todo dia conta mais do que o que faz de vez em quando." },
+    60: { title: "60 dias seguidos", body: "Dois meses. Você transformou uma intenção em rotina. Continue assim." },
+    100: { title: "100 dias", body: "Cem dias cuidando de você todos os dias. Obrigado pela sua constância." }
   },
   it: {
-    7: { title: "7 giorni di costanza", body: "Questa è la prima barriera. Il tuo corpo inizia a registrare i cambiamenti nei livelli di vitamina C e cortisolo. Continua — le prossime settimane fanno la differenza." },
-    14: { title: "14 giorni sulla strada", body: "Due settimane di costanza. Il tuo fegato sta già notando l'effetto del Reishi, la rigenerazione cellulare si sta attivando davvero. Non è più un'abitudine, è chimica." },
-    30: { title: "Un mese intero", body: "Hai superato la barriera che la maggior parte non supera. L'80% abbandona prima dei 30 giorni. Tu no. I cambiamenti che arrivano ora sono quelli che restano." },
-    60: { title: "60 giorni di rigenerazione", body: "Due mesi. La tua pelle, la tua energia e il tuo sistema immunitario stanno entrando in una nuova fase. Non è più un esperimento, è un modo diverso di abitare il tuo corpo." },
-    100: { title: "100 giorni, 100 ragioni", body: "Fai parte del 3% che porta questo fino in fondo. Stai scrivendo una storia diversa per il tuo corpo e la tua mente. Grazie per aver creduto nel metodo." }
+    7: { title: "7 giorni di fila", body: "Una settimana senza saltare un giorno. La parte più difficile di un'abitudine è iniziare, e tu l'hai fatto." },
+    14: { title: "14 giorni di fila", body: "Due settimane. Prendere i tuoi integratori sta diventando parte della tua giornata, non qualcosa da ricordare." },
+    30: { title: "Un mese intero", body: "Trenta giorni di costanza. Quello che fai ogni giorno conta più di quello che fai ogni tanto." },
+    60: { title: "60 giorni di fila", body: "Due mesi. Hai trasformato un'intenzione in una routine. Continua così." },
+    100: { title: "100 giorni", body: "Cento giorni a prenderti cura di te ogni giorno. Grazie per la tua costanza." }
   },
   ea: {
-    7: { title: "7 أيام من الالتزام", body: "هذا هو الحاجز الأول. جسدك يبدأ في تسجيل التغييرات في مستويات فيتامين C والكورتيزول. استمر، فالأسابيع القادمة هي التي تصنع الفرق." },
-    14: { title: "14 يومًا على الطريق", body: "أسبوعان من الالتزام. كبدك يشعر فعلاً بتأثير الريشي، وتجديد الخلايا يتنشط بشكل حقيقي. هذه لم تعد عادة، بل كيمياء." },
-    30: { title: "شهر كامل", body: "لقد عبرت الحاجز الذي لا يعبره الأغلبية. 80% من الناس يستسلمون قبل اليوم الثلاثين. أنت لم تستسلم. التغييرات القادمة الآن هي التي تبقى." },
-    60: { title: "60 يومًا من التجديد", body: "شهران. بشرتك وطاقتك وجهازك المناعي يدخلون مرحلة جديدة. هذه لم تعد تجربة، بل طريقة مختلفة لتسكن جسدك." },
-    100: { title: "100 يوم، 100 سبب", body: "أنت جزء من الـ 3% الذين يذهبون إلى النهاية. أنت تكتب قصة مختلفة لجسدك وعقلك. شكرًا لثقتك بالمنهج. هذا هو NeoRejuvenation الحقيقي." }
+    7: { title: "7 أيام متتالية", body: "أسبوع كامل دون انقطاع. أصعب ما في أي عادة هو البدء بها، وقد بدأت." },
+    14: { title: "14 يومًا متتاليًا", body: "أسبوعان. أصبح تناول مكملاتك جزءًا من يومك، لا شيئًا عليك تذكّره." },
+    30: { title: "شهر كامل", body: "ثلاثون يومًا من المواظبة. ما تفعله كل يوم أهم مما تفعله من حين لآخر." },
+    60: { title: "60 يومًا متتاليًا", body: "شهران. حوّلت نية إلى روتين. واصل هكذا." },
+    100: { title: "100 يوم", body: "مئة يوم من الاهتمام بنفسك كل يوم. شكرًا على مواظبتك." }
   }
 };
 
 const MILESTONES = [7, 14, 30, 60, 100];
 
-/* ───────────────── PROMPT ───────────────── */
-/* ───────────────── FALLBACK ROUTINE (localizada) ─────────────────
-   Se usa cuando la generación con IA falla (límite diario, error de API,
-   JSON inválido o bridge no disponible). Antes estaba hardcodeada en
-   inglés y a usuarios no-EN les salía "Vitamin C / With breakfast". */
-const FALLBACK_T = {
-  es: { vc:"Vitamina C", b1:["Antioxidante","Colágeno","Inmunidad"], n1:"Con el desayuno.", b2:["Antienvejecimiento","Sistema inmune","Hígado"], n2:"Con la Vitamina C y comida.", b3:["Antioxidante","Regeneración"], n3:"Dosis de la noche.", b4:["Sueño","Antiestrés"], n4:"Regeneración nocturna." },
-  en: { vc:"Vitamin C", b1:["Antioxidant","Collagen","Immunity"], n1:"With breakfast.", b2:["Anti-aging","Immune","Liver"], n2:"With Vitamin C and food.", b3:["Antioxidant","Regeneration"], n3:"Evening dose.", b4:["Sleep","Anti-stress"], n4:"Night regeneration." },
-  fr: { vc:"Vitamine C", b1:["Antioxydant","Collagène","Immunité"], n1:"Avec le petit-déjeuner.", b2:["Anti-âge","Immunité","Foie"], n2:"Avec la Vitamine C et de la nourriture.", b3:["Antioxydant","Régénération"], n3:"Dose du soir.", b4:["Sommeil","Anti-stress"], n4:"Régénération nocturne." },
-  de: { vc:"Vitamin C", b1:["Antioxidans","Kollagen","Immunsystem"], n1:"Zum Frühstück.", b2:["Anti-Aging","Immunsystem","Leber"], n2:"Mit Vitamin C und Essen.", b3:["Antioxidans","Regeneration"], n3:"Abenddosis.", b4:["Schlaf","Anti-Stress"], n4:"Nächtliche Regeneration." },
-  it: { vc:"Vitamina C", b1:["Antiossidante","Collagene","Immunità"], n1:"Con la colazione.", b2:["Anti-età","Sistema immunitario","Fegato"], n2:"Con la Vitamina C e cibo.", b3:["Antiossidante","Rigenerazione"], n3:"Dose serale.", b4:["Sonno","Anti-stress"], n4:"Rigenerazione notturna." },
-  pt: { vc:"Vitamina C", b1:["Antioxidante","Colágeno","Imunidade"], n1:"Com o café da manhã.", b2:["Antienvelhecimento","Sistema imune","Fígado"], n2:"Com a Vitamina C e comida.", b3:["Antioxidante","Regeneração"], n3:"Dose da noite.", b4:["Sono","Antiestresse"], n4:"Regeneração noturna." },
-  ea: { vc:"فيتامين C", b1:["مضاد للأكسدة","الكولاجين","المناعة"], n1:"مع الفطور.", b2:["مكافحة الشيخوخة","المناعة","الكبد"], n2:"مع فيتامين C ومع الطعام.", b3:["مضاد للأكسدة","التجديد"], n3:"جرعة المساء.", b4:["النوم","مضاد للتوتر"], n4:"تجديد ليلي." }
-};
-
-const buildFallbackRoutine = (lang) => {
-  const f = FALLBACK_T[lang] || FALLBACK_T.es;
-  return {
-    morning: [
-      { id: "vc-am", name: f.vc, dose: "1000mg", brand: "SOLARAY 1000mg Retard", benefits: f.b1, notes: f.n1, frequency: "daily" },
-      { id: "rei-am", name: "Reishi", dose: "1500mg", brand: "Kinoko Reishi 1500mg", benefits: f.b2, notes: f.n2, frequency: "daily" }
-    ],
-    afternoon: [],
-    night: [
-      { id: "vc-pm", name: f.vc, dose: "1000mg", brand: "Solgar 500mg", benefits: f.b3, notes: f.n3, frequency: "daily" },
-      { id: "rei-pm", name: "Reishi", dose: "1500mg", brand: "Kinoko Reishi 1500mg", benefits: f.b4, notes: f.n4, frequency: "daily" }
-    ]
-  };
-};
-
-const buildPrompt = (lang) => {
-  const ln = {es:"Spanish",en:"English",fr:"French",de:"German",pt:"Portuguese",it:"Italian",ea:"Arabic"}[lang]||"English";
-  const native = {es:"español",en:"English",fr:"français",de:"Deutsch",pt:"português",it:"italiano",ea:"العربية"}[lang]||"English";
-  return `You are NeoRejuvenation assistant by Antonio Moll.
-
-⚠️ CRITICAL LANGUAGE REQUIREMENT ⚠️
-You MUST respond EXCLUSIVELY in ${ln} (${native}). Every single text field — name, dose, brand, benefits, notes, personalMessage, warnings — MUST be written in ${ln}. DO NOT use English for any field unless ${ln} IS English. If you write any text in a language other than ${ln}, the response is invalid.
-
-FUNDAMENTAL: Vitamin C (morning+night, SOLARAY 1000mg Retard), Reishi (morning+night with food, Kinoko 1500mg — CONTRAINDICATED: anticoagulants/autoimmune/surgery).
-OPTIONAL: Hyaluronic Acid (night, Solgar), Resveratrol (morning, Solgar/Revidox), Cordyceps (night — CONTRA: pregnancy/antipsychotics/anticoagulants), Shiitake+Maitake (morning), SOD (morning, Douglas), Milk Thistle (morning, Soria Natural), Omega-3 (night, Lamberts), Pomegranate 2-3x/wk (Keriba), Collagen+Mg every 2-3 days (Ana Maria Lajusticia), Horsetail+B (morning, Redenhair — CONTRA: pregnancy/antiretrovirals).
-RULES: VitC+Reishi mandatory unless contraindicated. Min 3 max 8. Respect all contraindications.
-
-Respond ONLY with valid JSON (no markdown, no explanations): {"routine":{"morning":[{"id":"string","name":"string in ${ln}","dose":"string in ${ln}","brand":"string","benefits":["string in ${ln}"],"notes":"string in ${ln}","frequency":"daily|alternate|2-3weekly"}],"afternoon":[],"night":[]},"personalMessage":"string in ${ln}","warnings":["string in ${ln}"]}
-
-REMINDER: ALL text fields must be in ${ln} (${native}). Product brand names (SOLARAY, Kinoko, Solgar, etc.) stay as-is. Everything else in ${ln}.`;
+/* Textos nuevos o revisados (dic-2026): rutina por tabla, edición manual,
+   carga y avisos. Se mezclan por encima de T y EXTRA_T. */
+const T2 = {
+  es: { dia_ant: "Día anterior", dia_sig: "Día siguiente", step1_sub: "Te preparamos una rutina con el método NeoRejuvenation y te avisamos de cada toma. Elige hasta 5 objetivos.", step2_sub: "Es importante para tu seguridad. Tu respuesta solo sirve para preparar la rutina en este dispositivo: no se guarda en tu cuenta.", notif_hint: "Te avisamos a estas horas aunque tengas la app cerrada.", regenerate_hint: "¿Han cambiado tus objetivos o tu salud? Responde de nuevo y rehacemos la rutina. Los suplementos que añadiste tú se mantienen.", regen_confirm_body: "Tu racha de {streak} días se mantiene. Responde de nuevo y prepararemos otra rutina; los suplementos que añadiste tú se conservan.", regen_confirm_body_nostreak: "Responde de nuevo y prepararemos otra rutina; los suplementos que añadiste tú se conservan.", add_supp: "Añadir suplemento", edit_title: "Editar suplemento", f_name: "Nombre", f_dose: "Dosis (opcional)", f_dose_ph: "Ej.: 1 cápsula o 500 mg", f_when: "¿Cuándo lo tomas?", f_freq: "¿Con qué frecuencia?", freq_daily: "Cada día", f_note: "Nota (opcional)", f_note_ph: "Ej.: con comida", save: "Guardar", delete_supp: "Eliminar de mi rutina", edit_aria: "Editar {name}", empty_title: "Tu rutina está vacía", empty_body: "Añade los suplementos que tomas y te avisaremos de cada toma.", load_err: "No hemos podido cargar tu rutina. Comprueba la conexión y vuelve a intentarlo.", retry: "Volver a intentarlo" },
+  en: { dia_ant: "Previous day", dia_sig: "Next day", step1_sub: "We'll build a routine with the NeoRejuvenation method and remind you of every dose. Choose up to 5 goals.", step2_sub: "This matters for your safety. Your answer is only used to prepare the routine on this device: it isn't saved to your account.", notif_hint: "We remind you at these times even when the app is closed.", regenerate_hint: "Have your goals or your health changed? Answer again and we'll rebuild your routine. Supplements you added yourself are kept.", regen_confirm_body: "Your {streak}-day streak stays. Answer again and we'll prepare a new routine; supplements you added yourself are kept.", regen_confirm_body_nostreak: "Answer again and we'll prepare a new routine; supplements you added yourself are kept.", add_supp: "Add supplement", edit_title: "Edit supplement", f_name: "Name", f_dose: "Dose (optional)", f_dose_ph: "E.g. 1 capsule or 500 mg", f_when: "When do you take it?", f_freq: "How often?", freq_daily: "Every day", f_note: "Note (optional)", f_note_ph: "E.g. with food", save: "Save", delete_supp: "Remove from my routine", edit_aria: "Edit {name}", empty_title: "Your routine is empty", empty_body: "Add the supplements you take and we'll remind you of every dose.", load_err: "We couldn't load your routine. Check your connection and try again.", retry: "Try again" },
+  fr: { dia_ant: "Jour précédent", dia_sig: "Jour suivant", step1_sub: "Nous préparons une routine avec la méthode NeoRejuvenation et vous rappelons chaque prise. Choisissez jusqu'à 5 objectifs.", step2_sub: "C'est important pour votre sécurité. Votre réponse sert uniquement à préparer la routine sur cet appareil : elle n'est pas enregistrée dans votre compte.", notif_hint: "Nous vous prévenons à ces heures, même quand l'application est fermée.", regenerate_hint: "Vos objectifs ou votre santé ont changé ? Répondez à nouveau et nous refaisons votre routine. Les compléments que vous avez ajoutés vous-même sont conservés.", regen_confirm_body: "Votre série de {streak} jours est conservée. Répondez à nouveau et nous préparerons une autre routine ; les compléments que vous avez ajoutés sont conservés.", regen_confirm_body_nostreak: "Répondez à nouveau et nous préparerons une autre routine ; les compléments que vous avez ajoutés sont conservés.", add_supp: "Ajouter un complément", edit_title: "Modifier le complément", f_name: "Nom", f_dose: "Dose (facultatif)", f_dose_ph: "Ex. : 1 gélule ou 500 mg", f_when: "Quand le prenez-vous ?", f_freq: "À quelle fréquence ?", freq_daily: "Tous les jours", f_note: "Note (facultatif)", f_note_ph: "Ex. : pendant un repas", save: "Enregistrer", delete_supp: "Retirer de ma routine", edit_aria: "Modifier {name}", empty_title: "Votre routine est vide", empty_body: "Ajoutez les compléments que vous prenez et nous vous rappellerons chaque prise.", load_err: "Impossible de charger votre routine. Vérifiez votre connexion et réessayez.", retry: "Réessayer" },
+  de: { dia_ant: "Vorheriger Tag", dia_sig: "Nächster Tag", step1_sub: "Wir erstellen eine Routine nach der NeoRejuvenation-Methode und erinnern Sie an jede Einnahme. Wählen Sie bis zu 5 Ziele.", step2_sub: "Das ist wichtig für Ihre Sicherheit. Ihre Antwort dient nur dazu, die Routine auf diesem Gerät zu erstellen: Sie wird nicht in Ihrem Konto gespeichert.", notif_hint: "Wir erinnern Sie zu diesen Zeiten, auch wenn die App geschlossen ist.", regenerate_hint: "Haben sich Ihre Ziele oder Ihre Gesundheit geändert? Antworten Sie erneut, und wir erstellen Ihre Routine neu. Selbst hinzugefügte Präparate bleiben erhalten.", regen_confirm_body: "Ihre Serie von {streak} Tagen bleibt erhalten. Antworten Sie erneut, und wir erstellen eine neue Routine; selbst hinzugefügte Präparate bleiben erhalten.", regen_confirm_body_nostreak: "Antworten Sie erneut, und wir erstellen eine neue Routine; selbst hinzugefügte Präparate bleiben erhalten.", add_supp: "Präparat hinzufügen", edit_title: "Präparat bearbeiten", f_name: "Name", f_dose: "Dosierung (optional)", f_dose_ph: "Z. B. 1 Kapsel oder 500 mg", f_when: "Wann nehmen Sie es ein?", f_freq: "Wie oft?", freq_daily: "Täglich", f_note: "Notiz (optional)", f_note_ph: "Z. B. zum Essen", save: "Speichern", delete_supp: "Aus meiner Routine entfernen", edit_aria: "{name} bearbeiten", empty_title: "Ihre Routine ist leer", empty_body: "Fügen Sie die Präparate hinzu, die Sie einnehmen, und wir erinnern Sie an jede Einnahme.", load_err: "Ihre Routine konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.", retry: "Erneut versuchen" },
+  pt: { dia_ant: "Dia anterior", dia_sig: "Próximo dia", step1_sub: "Preparamos uma rotina com o método NeoRejuvenation e lembramos você de cada dose. Escolha até 5 objetivos.", step2_sub: "É importante para a sua segurança. Sua resposta só serve para preparar a rotina neste dispositivo: ela não é salva na sua conta.", notif_hint: "Avisamos você nestes horários mesmo com o app fechado.", regenerate_hint: "Seus objetivos ou sua saúde mudaram? Responda de novo e refazemos a rotina. Os suplementos que você adicionou são mantidos.", regen_confirm_body: "Sua sequência de {streak} dias continua. Responda de novo e vamos preparar outra rotina; os suplementos que você adicionou são mantidos.", regen_confirm_body_nostreak: "Responda de novo e vamos preparar outra rotina; os suplementos que você adicionou são mantidos.", add_supp: "Adicionar suplemento", edit_title: "Editar suplemento", f_name: "Nome", f_dose: "Dose (opcional)", f_dose_ph: "Ex.: 1 cápsula ou 500 mg", f_when: "Quando você toma?", f_freq: "Com que frequência?", freq_daily: "Todo dia", f_note: "Nota (opcional)", f_note_ph: "Ex.: com comida", save: "Salvar", delete_supp: "Remover da minha rotina", edit_aria: "Editar {name}", empty_title: "Sua rotina está vazia", empty_body: "Adicione os suplementos que você toma e vamos lembrar você de cada dose.", load_err: "Não conseguimos carregar sua rotina. Verifique a conexão e tente de novo.", retry: "Tentar de novo" },
+  it: { dia_ant: "Giorno precedente", dia_sig: "Giorno successivo", step1_sub: "Prepariamo una routine con il metodo NeoRejuvenation e ti ricordiamo ogni assunzione. Scegli fino a 5 obiettivi.", step2_sub: "È importante per la tua sicurezza. La tua risposta serve solo a preparare la routine su questo dispositivo: non viene salvata nel tuo account.", notif_hint: "Ti avvisiamo a questi orari anche con l'app chiusa.", regenerate_hint: "Sono cambiati i tuoi obiettivi o la tua salute? Rispondi di nuovo e rifacciamo la routine. Gli integratori che hai aggiunto tu restano.", regen_confirm_body: "La tua serie di {streak} giorni resta. Rispondi di nuovo e prepareremo un'altra routine; gli integratori che hai aggiunto tu restano.", regen_confirm_body_nostreak: "Rispondi di nuovo e prepareremo un'altra routine; gli integratori che hai aggiunto tu restano.", add_supp: "Aggiungi integratore", edit_title: "Modifica integratore", f_name: "Nome", f_dose: "Dose (facoltativa)", f_dose_ph: "Es.: 1 capsula o 500 mg", f_when: "Quando lo prendi?", f_freq: "Con che frequenza?", freq_daily: "Ogni giorno", f_note: "Nota (facoltativa)", f_note_ph: "Es.: durante un pasto", save: "Salva", delete_supp: "Togli dalla mia routine", edit_aria: "Modifica {name}", empty_title: "La tua routine è vuota", empty_body: "Aggiungi gli integratori che prendi e ti ricorderemo ogni assunzione.", load_err: "Non siamo riusciti a caricare la tua routine. Controlla la connessione e riprova.", retry: "Riprova" },
+  ea: { dia_ant: "اليوم السابق", dia_sig: "اليوم التالي", step1_sub: "نُعدّ لك روتينًا وفق منهج NeoRejuvenation ونذكّرك بكل جرعة. اختر حتى 5 أهداف.", step2_sub: "هذا مهم لسلامتك. تُستخدم إجابتك فقط لإعداد الروتين على هذا الجهاز ولا تُحفظ في حسابك.", notif_hint: "نذكّرك في هذه الأوقات حتى عندما يكون التطبيق مغلقًا.", regenerate_hint: "هل تغيرت أهدافك أو صحتك؟ أجب من جديد وسنعيد إعداد روتينك. تبقى المكملات التي أضفتها بنفسك.", regen_confirm_body: "سلسلتك من {streak} أيام تبقى كما هي. أجب من جديد وسنعدّ روتينًا آخر؛ وتبقى المكملات التي أضفتها بنفسك.", regen_confirm_body_nostreak: "أجب من جديد وسنعدّ روتينًا آخر؛ وتبقى المكملات التي أضفتها بنفسك.", add_supp: "إضافة مكمل", edit_title: "تعديل المكمل", f_name: "الاسم", f_dose: "الجرعة (اختياري)", f_dose_ph: "مثال: كبسولة واحدة أو 500 ملغ", f_when: "متى تتناوله؟", f_freq: "كم مرة؟", freq_daily: "كل يوم", f_note: "ملاحظة (اختياري)", f_note_ph: "مثال: مع الطعام", save: "حفظ", delete_supp: "إزالة من روتيني", edit_aria: "تعديل {name}", empty_title: "روتينك فارغ", empty_body: "أضف المكملات التي تتناولها وسنذكّرك بكل جرعة.", load_err: "تعذّر تحميل روتينك. تحقق من الاتصال وحاول مرة أخرى.", retry: "حاول مرة أخرى" }
 };
 
 /* ───────────────── LIGHT THEME COLORS ───────────────── */
@@ -472,7 +438,7 @@ const C = {
   borderStrong: "#e4e7ef",
   text: "rgba(26,34,64,0.85)",
   textDim: "#4a5578",
-  textMuted: "#8590aa",
+  textMuted: "#626c88", // 4,6:1 o más sobre todos los fondos claros (antes #8590aa, 3,2:1)
   textGhost: "#b5bdd0",
   brand1: "#0f6e56",
   brand2: "#5DCAA5",
@@ -488,17 +454,15 @@ const C = {
 
 /* ───────────────── FONT + GLOBAL STYLES ───────────────── */
 const injectFonts = () => {
-  if (document.getElementById("neo-fonts")) return;
-  const l = document.createElement("link");
-  l.id = "neo-fonts"; l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Almarai:wght@400;700&display=swap";
-  document.head.appendChild(l);
+  // Las fuentes vienen empaquetadas con la app (main.jsx); aquí solo los estilos globales.
+  if (document.getElementById("neo-styles")) return;
   const s = document.createElement("style");
-  s.textContent = `*{box-sizing:border-box;margin:0;padding:0}body{background:${C.bg};font-feature-settings:"cv11","ss01","ss03";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.nr-tnum{font-variant-numeric:tabular-nums}.nr-expert-msg .nr-md-h{display:block;color:${C.text};font-family:Oswald,sans-serif;font-size:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.25;margin:24px 0 10px}.nr-expert-msg .nr-md-h:first-child{margin-top:2px}.nr-expert-msg p{margin:0 0 13px}.nr-expert-msg p:last-child{margin-bottom:0}.nr-expert-msg ul,.nr-expert-msg ol{margin:4px 0 16px;padding-inline-start:20px}.nr-expert-msg li{margin-bottom:8px}.nr-expert-msg li::marker{color:${C.brand1}}.nr-expert-msg strong{color:${C.brand1};font-weight:700}.nr-expert-msg code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;background:#e8f5ef;padding:1px 6px;border-radius:5px}.nr-mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-feature-settings:"zero","ss01"}::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#d6dbe8;border-radius:2px}@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.05);opacity:1}}@keyframes checkPop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes d1{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}@keyframes d2{0%,20%,80%,100%{transform:scale(0)}60%{transform:scale(1)}}@keyframes d3{0%,40%,100%{transform:scale(0)}80%{transform:scale(1.2)}}@keyframes orbRing{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.7);opacity:0}}@keyframes orbBreathe{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.06);opacity:1}}`;
+  s.id = "neo-styles";
+  s.textContent = `*{box-sizing:border-box;margin:0;padding:0}body{background:${C.bg};font-feature-settings:"cv11","ss01","ss03";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.nr-tnum{font-variant-numeric:tabular-nums}.nr-expert-msg .nr-md-h{display:block;color:${C.text};font-family:Oswald,sans-serif;font-size:16px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.25;margin:24px 0 10px}.nr-expert-msg .nr-md-h:first-child{margin-top:2px}.nr-expert-msg p{margin:0 0 13px}.nr-expert-msg p:last-child{margin-bottom:0}.nr-expert-msg ul,.nr-expert-msg ol{margin:4px 0 16px;padding-inline-start:20px}.nr-expert-msg li{margin-bottom:8px}.nr-expert-msg li::marker{color:${C.brand1}}.nr-expert-msg strong{color:${C.brand1};font-weight:700}.nr-expert-msg code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;background:#e8f5ef;padding:1px 6px;border-radius:5px}.nr-mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-feature-settings:"zero","ss01"}::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#d6dbe8;border-radius:2px}@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.05);opacity:1}}@keyframes checkPop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes d1{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}@keyframes d2{0%,20%,80%,100%{transform:scale(0)}60%{transform:scale(1)}}@keyframes d3{0%,40%,100%{transform:scale(0)}80%{transform:scale(1.2)}}@keyframes orbRing{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.7);opacity:0}}@keyframes orbBreathe{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.06);opacity:1}}:focus-visible{outline:2px solid ${C.brand1};outline-offset:2px}button:focus:not(:focus-visible),[tabindex]:focus:not(:focus-visible){outline:none}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}`;
   document.head.appendChild(s);
 };
 
-/* ───────────────── CONFETTI (CDN, lazy-loaded) ───────────────── */
+/* ───────────────── CONFETTI (empaquetado, carga diferida) ───────────────── */
 const fireConfetti = () => {
   const fire = () => {
     if (!window.confetti) return;
@@ -511,12 +475,8 @@ const fireConfetti = () => {
     setTimeout(() => window.confetti({ particleCount: 50, angle: 120, spread: 55, origin: { x: 1, y: 0.7 }, colors: ["#5DCAA5", "#7ed9b8"] }), 400);
   };
   if (window.confetti) { fire(); return; }
-  if (document.getElementById("neo-confetti-lib")) { setTimeout(fire, 300); return; }
-  const s = document.createElement("script");
-  s.id = "neo-confetti-lib";
-  s.src = "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js";
-  s.onload = fire;
-  document.head.appendChild(s);
+  // Empaquetado con la app (antes se cargaba de jsDelivr): se descarga la primera vez que hace falta
+  import("canvas-confetti").then(m => { window.confetti = m.default; fire(); }).catch(() => {});
 };
 
 /* ───────────────── HAPTIC FEEDBACK ───────────────── */
@@ -540,6 +500,8 @@ const Icon = {
   chat: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
   pill: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7z"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg>,
   chart: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+  pencil: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>,
+  plus: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
   gear: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
 };
 
@@ -676,7 +638,7 @@ const Ring = ({ pct, size = 72, stroke = 6, showLabel = true }) => {
       {showLabel && (
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: size * 0.27, color: C.text, lineHeight: 1 }}>
-            {Math.round(pct)}<span style={{ fontSize: size * 0.16 }}>%</span>
+            {Math.round(pct)}<span style={{ fontSize: Math.max(11, size * 0.16) }}>%</span>
           </div>
         </div>
       )}
@@ -685,7 +647,7 @@ const Ring = ({ pct, size = 72, stroke = 6, showLabel = true }) => {
 };
 
 /* ───────────────── SUPPLEMENT CARD ───────────────── */
-function SuppCard({ supp, checked, onToggle, compact, dense, ultra, t, readOnly, onDelete, isRTL }) {
+function SuppCard({ supp, checked, onToggle, compact, dense, ultra, t, readOnly, onDelete, onEdit, isRTL }) {
   const [exp, setExp] = useState(false);
   const [dragX, setDragX] = useState(0);
   const touch = useRef({ x: 0, y: 0, locked: null, moved: false });
@@ -757,6 +719,15 @@ function SuppCard({ supp, checked, onToggle, compact, dense, ultra, t, readOnly,
         </div>
       )}
       <div
+        role="checkbox"
+        aria-checked={!!checked}
+        aria-disabled={readOnly || undefined}
+        aria-label={[supp.name, supp.dose].filter(Boolean).join(", ")}
+        tabIndex={readOnly ? -1 : 0}
+        onKeyDown={e => {
+          if (readOnly || e.target !== e.currentTarget) return;
+          if (e.key === " " || e.key === "Enter") { e.preventDefault(); onToggle(supp.id); }
+        }}
         onClick={() => { if (readOnly || touch.current.moved) return; onToggle(supp.id); }}
         onTouchStart={onCardTouchStart}
         onTouchMove={onCardTouchMove}
@@ -794,34 +765,35 @@ function SuppCard({ supp, checked, onToggle, compact, dense, ultra, t, readOnly,
               textDecoration: checked ? "line-through" : "none"
             }}>{supp.name}</span>
             <span style={{
-              fontSize: ultra ? 9.5 : 11,
-              color: checked ? C.textGhost : C.textMuted,
+              fontSize: 12,
+              color: C.textMuted,
               fontFamily: '"JetBrains Mono", ui-monospace, monospace',
               fontFeatureSettings: '"zero", "ss01"',
               letterSpacing: "-0.01em"
-            }}>{supp.dose}</span>
+            }} dir="auto">{supp.dose}</span>
             {dense && hasNotes && !exp && (
               <button
                 onClick={e => { e.stopPropagation(); setExp(true); }}
                 style={{
-                  background: "none", border: "none", color: C.textGhost,
-                  fontSize: 10, cursor: "pointer", padding: 0, textDecoration: "underline",
+                  background: "none", border: "none", color: C.textMuted,
+                  fontSize: 12, cursor: "pointer", padding: 0, textDecoration: "underline",
                   fontFamily: "Inter, sans-serif"
                 }}
               >{t.more_info}</button>
             )}
             {supp.frequency && supp.frequency !== "daily" && (
               <span style={{
-                fontSize: 9, padding: "2px 7px", borderRadius: 20,
-                background: C.night.bg, color: C.night.text, fontWeight: 500, marginLeft: "auto"
+                fontSize: 11, padding: "2px 8px", borderRadius: 20,
+                background: C.night.bg, color: C.night.text, fontWeight: 500, marginInlineStart: "auto"
               }}>
                 {supp.frequency === "alternate" ? t.freq_alternate : t.freq_weekly}
               </span>
             )}
+
           </div>
           {showExpanded && (
             <div style={{
-              fontSize: 10, color: checked ? C.textGhost : C.textMuted, marginTop: 4, lineHeight: 1.4,
+              fontSize: 12, color: C.textMuted, marginTop: 4, lineHeight: 1.45,
               textDecoration: checked ? "line-through" : "none"
             }}>
               {brandShown && supp.brand}
@@ -833,7 +805,7 @@ function SuppCard({ supp, checked, onToggle, compact, dense, ultra, t, readOnly,
                     onClick={e => { e.stopPropagation(); setExp(v => !v); }}
                     style={{
                       background: "none", border: "none", color: C.textMuted,
-                      fontSize: 10, cursor: "pointer", padding: 0, textDecoration: "underline",
+                      fontSize: 12, cursor: "pointer", padding: 0, textDecoration: "underline",
                       fontFamily: "Inter, sans-serif"
                     }}
                   >
@@ -850,7 +822,7 @@ function SuppCard({ supp, checked, onToggle, compact, dense, ultra, t, readOnly,
                 onClick={e => { e.stopPropagation(); setExp(v => !v); }}
                 style={{
                   background: "none", border: "none", color: C.textMuted,
-                  fontSize: 10, cursor: "pointer", padding: 0, textDecoration: "underline",
+                  fontSize: 12, cursor: "pointer", padding: 0, textDecoration: "underline",
                   fontFamily: "Inter, sans-serif"
                 }}
               >
@@ -859,11 +831,25 @@ function SuppCard({ supp, checked, onToggle, compact, dense, ultra, t, readOnly,
             </div>
           )}
           {hasNotes && exp && (
-            <div style={{ marginTop: 6, padding: "8px 10px", background: C.bgSoft, borderRadius: 8, fontSize: 11, color: C.textDim, lineHeight: 1.55 }}>
+            <div style={{ marginTop: 6, padding: "8px 10px", background: C.bgSoft, borderRadius: 8, fontSize: 13, color: C.textDim, lineHeight: 1.55 }}>
               {sanitizeText(supp.notes)}
             </div>
           )}
         </div>
+        {onEdit && !readOnly && (
+          <button
+            type="button"
+            aria-label={(t.edit_aria || "").replace("{name}", supp.name || "")}
+            onClick={e => { e.stopPropagation(); onEdit(supp); }}
+            onKeyDown={e => e.stopPropagation()}
+            style={{
+              marginTop: -7, marginBottom: -7, marginInlineEnd: -6,
+              alignSelf: "center", width: 36, height: 36, flexShrink: 0,
+              display: "inline-flex", alignItems: "center", justifyContent: "center",
+              background: "none", border: "none", borderRadius: 10, cursor: "pointer", color: C.textMuted
+            }}
+          >{Icon.pencil(16)}</button>
+        )}
       </div>
     </div>
     </div>
@@ -871,7 +857,7 @@ function SuppCard({ supp, checked, onToggle, compact, dense, ultra, t, readOnly,
 }
 
 /* ───────────────── PERIOD SECTION ───────────────── */
-function PeriodSection({ period, supplements, checks, onToggle, onMarkAll, compact, dense, ultra, t, readOnly, isLast, onDelete, isRTL, fillGap = 0 }) {
+function PeriodSection({ period, supplements, checks, onToggle, onMarkAll, compact, dense, ultra, t, readOnly, isLast, onDelete, onEdit, isRTL, fillGap = 0 }) {
   const tone = C[period];
   if (!supplements.length) return null;
   const done = supplements.filter(s => checks[s.id]).length;
@@ -885,6 +871,10 @@ function PeriodSection({ period, supplements, checks, onToggle, onMarkAll, compa
     <div style={{ marginBottom: (isLast ? 0 : (ultra ? 8 : dense ? 12 : compact ? 14 : 22)) + (isLast ? 0 : fillGap) }}>
       <div
         onClick={handleHeaderClick}
+        role={readOnly ? undefined : "button"}
+        tabIndex={readOnly ? undefined : 0}
+        aria-label={readOnly ? undefined : `${t[period]}: ${allDone ? t.unmark_all : t.mark_all} (${done} / ${total})`}
+        onKeyDown={e => { if (!readOnly && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); handleHeaderClick(); } }}
         style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
           marginBottom: 10, cursor: readOnly ? "default" : "pointer",
@@ -903,22 +893,22 @@ function PeriodSection({ period, supplements, checks, onToggle, onMarkAll, compa
             <div style={{ fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: 22, color: tone.icon, letterSpacing: "0.01em", lineHeight: 1.15 }}>
               {t[period]}
             </div>
-            <div style={{ fontSize: 11, color: C.textMuted, marginTop: 2 }}>{t[period + "_hint"]}</div>
+            <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2 }}>{t[period + "_hint"]}</div>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {!readOnly && (
-            <span style={{ fontSize: 10, color: C.textMuted, fontFamily: "Inter, sans-serif", fontWeight: 500 }}>
+            <span style={{ fontSize: 12, color: C.textMuted, fontFamily: "Inter, sans-serif", fontWeight: 500 }}>
               {allDone ? t.unmark_all : t.mark_all}
             </span>
           )}
-          <div style={{ fontSize: 11, color: allDone ? tone.icon : C.textMuted, fontFamily: "Oswald,sans-serif", fontWeight: 600 }}>
+          <div style={{ fontSize: 13, color: allDone ? tone.icon : C.textMuted, fontFamily: "Oswald,sans-serif", fontWeight: 600 }}>
             {done} / {total}
           </div>
         </div>
       </div>
       {supplements.map(s => (
-        <SuppCard key={s.id} supp={s} checked={!!checks[s.id]} onToggle={onToggle} compact={compact} dense={dense} ultra={ultra} t={t} readOnly={readOnly} isRTL={isRTL} onDelete={onDelete ? (supp) => onDelete(supp, period) : null} />
+        <SuppCard key={s.id} supp={s} checked={!!checks[s.id]} onToggle={onToggle} compact={compact} dense={dense} ultra={ultra} t={t} readOnly={readOnly} isRTL={isRTL} onDelete={onDelete ? (supp) => onDelete(supp, period) : null} onEdit={onEdit ? (supp) => onEdit(supp, period) : null} />
       ))}
       {!isLast && <div style={{ height: 1, background: C.border, margin: ultra ? "8px -20px 0" : dense ? "12px -20px 0" : compact ? "14px -20px 0" : "22px -20px 0" }} />}
     </div>
@@ -935,7 +925,7 @@ function MilestoneModal({ days, lang, onClose, t }) {
       display: "flex", alignItems: "center", justifyContent: "center",
       zIndex: 200, padding: 20, animation: "fadeIn 0.3s", backdropFilter: "blur(4px)"
     }} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{
+      <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{
         background: C.surface, borderRadius: 20, maxWidth: 380, width: "100%",
         padding: "30px 24px 24px", animation: "modalIn 0.4s cubic-bezier(.2,.9,.3,1.2)",
         border: `1px solid ${C.border}`, position: "relative"
@@ -965,13 +955,9 @@ function MilestoneModal({ days, lang, onClose, t }) {
         }}>{msg.title}</h3>
 
         <p style={{
-          fontSize: 13, color: C.textDim, lineHeight: 1.65,
-          textAlign: "center", marginBottom: 22, fontStyle: "italic"
-        }}>"{msg.body}"</p>
-
-        <div style={{ fontSize: 11, color: C.textMuted, textAlign: "center", marginBottom: 22, letterSpacing: "0.05em" }}>
-          — Antonio Moll
-        </div>
+          fontSize: 14, color: C.textDim, lineHeight: 1.65,
+          textAlign: "center", marginBottom: 22
+        }}>{msg.body}</p>
 
         <button onClick={onClose} style={{
           width: "100%", padding: 13, borderRadius: 12,
@@ -997,7 +983,7 @@ function RegenConfirmModal({ streak, t, onCancel, onConfirm }) {
       display: "flex", alignItems: "center", justifyContent: "center",
       zIndex: 200, padding: 20, animation: "fadeIn 0.3s", backdropFilter: "blur(4px)"
     }} onClick={onCancel}>
-      <div onClick={e => e.stopPropagation()} style={{
+      <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{
         background: C.surface, borderRadius: 20, maxWidth: 380, width: "100%",
         padding: "28px 24px 22px", animation: "modalIn 0.4s cubic-bezier(.2,.9,.3,1.2)",
         border: `1px solid ${C.border}`
@@ -1046,7 +1032,7 @@ function DeleteSuppModal({ supp, t, onCancel, onConfirm }) {
       display: "flex", alignItems: "center", justifyContent: "center",
       zIndex: 200, padding: 20, animation: "fadeIn 0.3s", backdropFilter: "blur(4px)"
     }} onClick={onCancel}>
-      <div onClick={e => e.stopPropagation()} style={{
+      <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{
         background: C.surface, borderRadius: 20, maxWidth: 380, width: "100%",
         padding: "28px 24px 22px", animation: "modalIn 0.4s cubic-bezier(.2,.9,.3,1.2)",
         border: `1px solid ${C.border}`
@@ -1086,8 +1072,124 @@ function DeleteSuppModal({ supp, t, onCancel, onConfirm }) {
   );
 }
 
+/* ───────────────── AÑADIR / EDITAR SUPLEMENTO ───────────────── */
+function EditSuppModal({ supp, period, t, onCancel, onSave, onDelete }) {
+  const nuevo = !supp;
+  const [name, setName] = useState(supp?.name || "");
+  const [dose, setDose] = useState(supp?.dose || "");
+  const [notes, setNotes] = useState(supp?.notes || "");
+  const [frequency, setFrequency] = useState(supp?.frequency || "daily");
+  const [periods, setPeriods] = useState(period ? [period] : ["morning"]);
+  const nameRef = useRef(null);
+
+  useEffect(() => {
+    if (nameRef.current) nameRef.current.focus();
+    const onKey = e => { if (e.key === "Escape") onCancel(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Al añadir se pueden marcar varios momentos; al editar, la fila va a uno solo
+  const togglePeriod = (f) => setPeriods(cur => {
+    if (!nuevo) return [f];
+    if (cur.includes(f)) return cur.length > 1 ? cur.filter(x => x !== f) : cur;
+    return ["morning", "afternoon", "night"].filter(x => x === f || cur.includes(x));
+  });
+  const ok = name.trim().length > 0 && periods.length > 0;
+  const submit = e => {
+    e.preventDefault();
+    if (!ok) return;
+    onSave({ name: name.trim(), dose: dose.trim(), notes: notes.trim(), frequency, periods });
+  };
+
+  const label = { display: "block", fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 6 };
+  const input = {
+    width: "100%", padding: "11px 12px", borderRadius: 10, border: `1px solid ${C.borderStrong}`,
+    background: C.surface, color: C.text, fontSize: 16, fontFamily: "inherit"
+  };
+  const chip = sel => ({
+    minHeight: 40, padding: "8px 13px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontSize: 14,
+    border: `1px solid ${sel ? C.brand1 : C.borderStrong}`, background: sel ? "#e8f5ef" : C.surface,
+    color: sel ? C.brand1 : C.textDim, fontWeight: sel ? 600 : 400
+  });
+  const grupo = { border: "none", padding: 0, margin: "0 0 16px" };
+  const leyenda = { ...label, padding: 0 };
+  const freqs = [["daily", t.freq_daily], ["alternate", t.freq_alternate], ["2-3weekly", t.freq_weekly]];
+
+  return (
+    <div style={{
+      position: "fixed", inset: 0, background: "rgba(15,22,40,0.5)",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      zIndex: 210, padding: 16, animation: "fadeIn 0.2s", backdropFilter: "blur(4px)"
+    }} onClick={onCancel}>
+      <form
+        role="dialog" aria-modal="true" aria-labelledby="nr-edit-title"
+        onClick={e => e.stopPropagation()} onSubmit={submit}
+        style={{
+          background: C.surface, borderRadius: 20, maxWidth: 420, width: "100%", maxHeight: "92vh", overflowY: "auto",
+          padding: "22px 20px 18px", animation: "modalIn 0.3s cubic-bezier(.2,.9,.3,1.2)", border: `1px solid ${C.border}`
+        }}
+      >
+        <h3 id="nr-edit-title" style={{ fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: 20, color: C.text, marginBottom: 16 }}>
+          {nuevo ? t.add_supp : t.edit_title}
+        </h3>
+
+        <div style={{ marginBottom: 14 }}>
+          <label htmlFor="nr-f-name" style={label}>{t.f_name}</label>
+          <input id="nr-f-name" ref={nameRef} value={name} onChange={e => setName(e.target.value)} maxLength={60} required autoComplete="off" style={input} />
+        </div>
+        <div style={{ marginBottom: 16 }}>
+          <label htmlFor="nr-f-dose" style={label}>{t.f_dose}</label>
+          <input id="nr-f-dose" value={dose} onChange={e => setDose(e.target.value)} maxLength={30} placeholder={t.f_dose_ph} autoComplete="off" style={input} />
+        </div>
+
+        <fieldset style={grupo}>
+          <legend style={leyenda}>{t.f_when}</legend>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {["morning", "afternoon", "night"].map(f => (
+              <button type="button" key={f} aria-pressed={periods.includes(f)} onClick={() => togglePeriod(f)} style={chip(periods.includes(f))}>{t[f]}</button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset style={grupo}>
+          <legend style={leyenda}>{t.f_freq}</legend>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {freqs.map(([id, txt]) => (
+              <button type="button" key={id} aria-pressed={frequency === id} onClick={() => setFrequency(id)} style={chip(frequency === id)}>{txt}</button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div style={{ marginBottom: 18 }}>
+          <label htmlFor="nr-f-note" style={label}>{t.f_note}</label>
+          <input id="nr-f-note" value={notes} onChange={e => setNotes(e.target.value)} maxLength={140} placeholder={t.f_note_ph} autoComplete="off" style={input} />
+        </div>
+
+        <div style={{ display: "flex", gap: 10 }}>
+          <button type="button" onClick={onCancel} style={{
+            flex: 1, padding: 13, borderRadius: 12, background: "transparent", border: `1px solid ${C.borderStrong}`,
+            color: C.textDim, fontSize: 14, cursor: "pointer", fontFamily: "inherit"
+          }}>{t.regen_cancel_btn}</button>
+          <button type="submit" disabled={!ok} style={{
+            flex: 1.3, padding: 13, borderRadius: 12, border: "none",
+            background: ok ? C.brandGrad : C.border, color: ok ? "#fff" : C.textMuted,
+            fontFamily: "Oswald,sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: "0.03em", cursor: ok ? "pointer" : "not-allowed"
+          }}>{t.save}</button>
+        </div>
+        {!nuevo && (
+          <button type="button" onClick={onDelete} style={{
+            width: "100%", marginTop: 12, padding: 10, background: "none", border: "none",
+            color: C.afternoon.text, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit"
+          }}>{t.delete_supp}</button>
+        )}
+      </form>
+    </div>
+  );
+}
+
 /* ───────────────── ONBOARDING ───────────────── */
-function Onboarding({ onComplete, GOALS, CONTRA, t, draft, onDraftChange }) {
+function Onboarding({ onComplete, onCancel, GOALS, CONTRA, t, draft, onDraftChange }) {
   const [step, setStep] = useState(draft?.step || 0);
   const [goals, setGoals] = useState(draft?.goals || []);
   const [conds, setConds] = useState(draft?.conds || []);
@@ -1130,8 +1232,8 @@ function Onboarding({ onComplete, GOALS, CONTRA, t, draft, onDraftChange }) {
               const sel = goals.includes(g.id);
               const capped = !sel && goals.length >= MAX_GOALS;
               return (
-                <div key={g.id} onClick={() => tg(g.id)} style={{
-                  padding: "14px 12px", borderRadius: 14,
+                <button type="button" key={g.id} onClick={() => tg(g.id)} aria-pressed={sel} aria-disabled={capped || undefined} style={{
+                  padding: "14px 12px", borderRadius: 14, textAlign: "start", font: "inherit", width: "100%",
                   cursor: capped ? "not-allowed" : "pointer",
                   border: `1px solid ${sel ? "#0f6e56" : C.border}`,
                   background: sel ? "#e8f5ef" : C.surface,
@@ -1143,8 +1245,8 @@ function Onboarding({ onComplete, GOALS, CONTRA, t, draft, onDraftChange }) {
                     {GOAL_ICON[g.id] ? GOAL_ICON[g.id](22) : null}
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: sel ? "#0f6e56" : C.text, lineHeight: 1.3, fontFamily: "Oswald,sans-serif" }}>{g.label}</div>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginTop: 3, lineHeight: 1.4 }}>{g.desc}</div>
-                </div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginTop: 3, lineHeight: 1.4 }}>{g.desc}</div>
+                </button>
               );
             })}
           </div>
@@ -1161,8 +1263,8 @@ function Onboarding({ onComplete, GOALS, CONTRA, t, draft, onDraftChange }) {
             const bgCol = c.id === "none" ? C.successBg : C.warningBg;
             const disabled = noneSelected && c.id !== "none";
             return (
-              <div key={c.id} onClick={() => { if (!disabled) tc(c.id); }} style={{
-                padding: "13px 14px", borderRadius: 12,
+              <button type="button" key={c.id} onClick={() => { if (!disabled) tc(c.id); }} aria-pressed={sel} disabled={disabled} style={{
+                padding: "13px 14px", borderRadius: 12, textAlign: "start", font: "inherit", width: "100%",
                 cursor: disabled ? "not-allowed" : "pointer",
                 display: "flex", alignItems: "center", gap: 12,
                 border: `1px solid ${sel ? color : C.border}`,
@@ -1180,12 +1282,12 @@ function Onboarding({ onComplete, GOALS, CONTRA, t, draft, onDraftChange }) {
                 }}>
                   {sel && Icon.check(11)}
                 </div>
-                <span style={{ fontSize: 13, color: sel ? color : C.textDim }}>{c.label}</span>
-              </div>
+                <span style={{ fontSize: 14, color: sel ? color : C.textDim }}>{c.label}</span>
+              </button>
             );
           })}
           {noneSelected && (
-            <div style={{ fontSize: 11, color: C.textMuted, fontStyle: "italic", marginTop: 4, textAlign: "center", lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12, color: C.textMuted, fontStyle: "italic", marginTop: 4, textAlign: "center", lineHeight: 1.5 }}>
               {t.none_excludes}
             </div>
           )}
@@ -1195,12 +1297,12 @@ function Onboarding({ onComplete, GOALS, CONTRA, t, draft, onDraftChange }) {
     {
       ti: t.step3_title, su: t.step3_sub, ok: true,
       body: (
-        <div style={{ textAlign: "center", padding: "60px 0 20px" }}>
-          <div style={{ marginBottom: 36, display: "flex", justifyContent: "center" }}><BrandOrb size={72} /></div>
+        <div style={{ textAlign: "center", padding: "24px 0 8px" }}>
+          <div style={{ marginBottom: 28, display: "flex", justifyContent: "center" }}><BrandOrb size={72} /></div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 32 }}>
             {GOALS.filter(g => goals.includes(g.id)).map(g => (
               <span key={g.id} style={{
-                fontSize: 11, padding: "5px 12px 5px 10px", borderRadius: 20,
+                fontSize: 12, padding: "5px 12px 5px 10px", borderRadius: 20,
                 background: "#e8f5ef", color: C.brand1, border: `1px solid ${C.border}`,
                 display: "inline-flex", alignItems: "center", gap: 6
               }}>{GOAL_ICON[g.id] ? GOAL_ICON[g.id](12) : null} {g.label}</span>
@@ -1229,41 +1331,28 @@ function Onboarding({ onComplete, GOALS, CONTRA, t, draft, onDraftChange }) {
       </div>
       <h2 style={{ fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: 22, color: C.text, marginBottom: 6 }}>{cur.ti}</h2>
       <p style={{ fontSize: 13, color: C.textMuted, marginBottom: 22, lineHeight: 1.55 }}>{cur.su}</p>
-      <div style={{ marginBottom: 26 }}>{cur.body}</div>
-      <div style={{ display: "flex", gap: 12 }}>
-        {step > 0 && (
-          <button onClick={() => setStep(s => s - 1)} style={{
-            flex: 1, padding: 14, borderRadius: 12, background: "transparent",
-            border: `1px solid ${C.borderStrong}`, color: C.textDim, fontSize: 13, cursor: "pointer"
-          }}>{t.btn_back}</button>
+      <div style={{ marginBottom: 18 }}>{cur.body}</div>
+      {/* Botonera pegada abajo: "Continuar" visible sin tener que desplazar */}
+      <div style={{
+        display: "flex", gap: 12, position: "sticky", bottom: 0, zIndex: 5,
+        padding: "14px 0 calc(14px + env(safe-area-inset-bottom))",
+        background: `linear-gradient(to top, ${C.bg} 78%, ${C.bg}00)`
+      }}>
+        {(step > 0 || onCancel) && (
+          <button type="button" onClick={() => step > 0 ? setStep(s => s - 1) : onCancel()} style={{
+            flex: 1, padding: 14, borderRadius: 12, background: C.surface,
+            border: `1px solid ${C.borderStrong}`, color: C.textDim, fontSize: 14, cursor: "pointer"
+          }}>{step > 0 ? t.btn_back : t.regen_cancel_btn}</button>
         )}
-        <button onClick={() => step < 2 ? setStep(s => s + 1) : onComplete(goals, conds)} disabled={!cur.ok} style={{
+        <button type="button" onClick={() => step < 2 ? setStep(s => s + 1) : onComplete(goals, conds)} disabled={!cur.ok} style={{
           flex: 2, padding: 14, borderRadius: 12,
           background: cur.ok ? C.brandGrad : C.border, border: "none",
-          color: cur.ok ? "#fff" : C.textMuted, fontSize: 13,
+          color: cur.ok ? "#fff" : C.textMuted, fontSize: 14,
           fontFamily: "Oswald,sans-serif", fontWeight: 600, letterSpacing: "0.03em",
           textTransform: "uppercase", cursor: cur.ok ? "pointer" : "not-allowed"
         }}>
           {step < 2 ? t.btn_continue : t.btn_create}
         </button>
-      </div>
-    </div>
-  );
-}
-
-/* ───────────────── GENERATING ───────────────── */
-function Generating({ t }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "60vh", gap: 28, padding: 24, textAlign: "center" }}>
-      <BrandOrb size={84} />
-      <div>
-        <h2 style={{ fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: 20, color: C.text, marginBottom: 8 }}>{t.gen_title}</h2>
-        <p style={{ color: C.textMuted, fontSize: 13, lineHeight: 1.6, maxWidth: 300 }}>{t.gen_sub}</p>
-      </div>
-      <div style={{ display: "flex", gap: 8 }}>
-        {[0, 1, 2].map(i => (
-          <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: "#1abfe8", animation: `d${i + 1} 1.4s ease-in-out infinite` }} />
-        ))}
       </div>
     </div>
   );
@@ -1296,7 +1385,7 @@ function ProgressView({ history, streak, record, routine, t }) {
   return (
     <div style={{ animation: "fadeUp 0.3s" }}>
       <div style={{ marginBottom: 22 }}>
-        <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 4 }}>{t.progress_sub}</div>
+        <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 4 }}>{t.progress_sub}</div>
         <h2 style={{ fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: 22, color: C.text, lineHeight: 1.15 }}>{t.progress_title}</h2>
       </div>
 
@@ -1307,19 +1396,19 @@ function ProgressView({ history, streak, record, routine, t }) {
       }}>
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, color: C.morning.icon, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500, marginBottom: 6 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, color: C.morning.text, fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500, marginBottom: 6 }}>
               {Icon.flame(12)} {t.streak_card_label}
             </div>
             <div style={{
               fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: 42, lineHeight: 1,
               background: C.brandGrad, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text"
             }}>{streak}</div>
-            <div style={{ fontSize: 11, color: C.textMuted, marginTop: 4 }}>{t.streak_days}</div>
+            <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4 }}>{t.streak_days}</div>
           </div>
           <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 10, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 500 }}>{t.record_label}</div>
+            <div style={{ fontSize: 11, color: C.textMuted, textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 500 }}>{t.record_label}</div>
             <div style={{ fontFamily: "Oswald,sans-serif", fontWeight: 600, fontSize: 20, color: C.text, marginTop: 2 }}>{record}</div>
-            <div style={{ fontSize: 10, color: C.textMuted, marginBottom: 8 }}>{t.record_days}</div>
+            <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 8 }}>{t.record_days}</div>
             <Sparkline history={history} days={30} width={70} height={22} />
           </div>
         </div>
@@ -1328,8 +1417,8 @@ function ProgressView({ history, streak, record, routine, t }) {
       {/* 7-day bars */}
       <div style={{ padding: "18px 16px", border: `1px solid ${C.border}`, borderRadius: 16, marginBottom: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500 }}>{t.last7}</div>
-          <div style={{ fontSize: 11, color: C.textMuted }}>
+          <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500 }}>{t.last7}</div>
+          <div style={{ fontSize: 12, color: C.textMuted }}>
             {t.weekly_avg} <strong style={{ color: C.text }}>{Math.round(avg * 100)}%</strong>
           </div>
         </div>
@@ -1346,7 +1435,7 @@ function ProgressView({ history, streak, record, routine, t }) {
                     transition: "height 0.6s"
                   }} />
                 </div>
-                <span style={{ fontSize: 10, color: d.isToday ? C.brand1 : C.textMuted, fontWeight: d.isToday ? 600 : 400 }}>{d.label}</span>
+                <span style={{ fontSize: 12, color: d.isToday ? C.brand1 : C.textMuted, fontWeight: d.isToday ? 600 : 400 }}>{d.label}</span>
               </div>
             );
           })}
@@ -1355,7 +1444,7 @@ function ProgressView({ history, streak, record, routine, t }) {
 
       {/* Routine summary */}
       <div style={{ padding: "18px 16px", border: `1px solid ${C.border}`, borderRadius: 16 }}>
-        <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 14 }}>{t.routine_title}</div>
+        <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 14 }}>{t.routine_title}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {["morning", "afternoon", "night"].map((p, i, arr) => (
             <div key={p}>
@@ -1370,7 +1459,7 @@ function ProgressView({ history, streak, record, routine, t }) {
             </div>
           ))}
         </div>
-        <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.border}`, fontSize: 11, color: C.textMuted, textAlign: "center" }}>
+        <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.border}`, fontSize: 12, color: C.textMuted, textAlign: "center" }}>
           <strong style={{ color: C.text }}>
             {(routine?.morning?.length || 0) + (routine?.afternoon?.length || 0) + (routine?.night?.length || 0)}
           </strong> {t.total_supps}
@@ -1393,7 +1482,7 @@ function SettingsView({ rems, onRem, subscribed, onRegen, routine, compactManual
 
       {/* Reminders */}
       <div style={{ padding: 18, border: `1px solid ${C.border}`, borderRadius: 16, marginBottom: 14 }}>
-        <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 14, display: "flex", alignItems: "center", gap: 6 }}>
+        <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 14, display: "flex", alignItems: "center", gap: 6 }}>
           {Icon.bell(12)} {t.reminders_title}
         </div>
         {/* Estado informativo de suscripción neo-push. El permiso/suscripción
@@ -1426,28 +1515,28 @@ function SettingsView({ rems, onRem, subscribed, onRegen, routine, compactManual
                 <span style={{ fontSize: 13, color: C.text }}>{t[p.id]}</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <input type="time" value={rems[p.id]?.time || "08:00"} onChange={e => onRem(p.id, "time", e.target.value)} style={{
+                <input type="time" aria-label={`${t.reminders_title}: ${t[p.id]}`} value={rems[p.id]?.time || "08:00"} onChange={e => onRem(p.id, "time", e.target.value)} style={{
                   background: C.bgSoft, border: `1px solid ${C.border}`,
                   borderRadius: 8, padding: "6px 10px", color: C.text, fontSize: 12,
                   fontFamily: '"JetBrains Mono", ui-monospace, monospace',
                   fontFeatureSettings: '"zero", "ss01"'
                 }} />
-                <div onClick={() => onRem(p.id, "enabled", !rems[p.id]?.enabled)} style={{
-                  width: 38, height: 22, borderRadius: 11,
+                <button type="button" role="switch" aria-checked={!!rems[p.id]?.enabled} aria-label={`${t.reminders_title}: ${t[p.id]}`} onClick={() => onRem(p.id, "enabled", !rems[p.id]?.enabled)} style={{
+                  width: 38, height: 22, borderRadius: 11, border: "none", padding: 0, flexShrink: 0,
                   background: rems[p.id]?.enabled ? C.brandGrad : C.borderStrong,
                   position: "relative", cursor: "pointer", transition: "background 0.2s"
                 }}>
-                  <div style={{
+                  <span style={{
                     width: 18, height: 18, borderRadius: "50%", background: "#fff",
                     position: "absolute", top: 2, left: rems[p.id]?.enabled ? 18 : 2,
                     transition: "left 0.2s", boxShadow: "0 1px 3px rgba(0,0,0,0.15)"
                   }} />
-                </div>
+                </button>
               </div>
             </div>
           );
         })}
-        <div style={{ marginTop: 12, fontSize: 11, color: C.textMuted, lineHeight: 1.5 }}>{t.notif_hint}</div>
+        <div style={{ marginTop: 12, fontSize: 12, color: C.textMuted, lineHeight: 1.5 }}>{t.notif_hint}</div>
       </div>
 
       {/* Display */}
@@ -1455,25 +1544,25 @@ function SettingsView({ rems, onRem, subscribed, onRegen, routine, compactManual
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ flex: 1, paddingRight: 12 }}>
             <div style={{ fontSize: 13, color: C.text, fontWeight: 500, marginBottom: 3 }}>{t.compact_label}</div>
-            <div style={{ fontSize: 11, color: C.textMuted, lineHeight: 1.45 }}>{t.compact_hint}</div>
+            <div style={{ fontSize: 12, color: C.textMuted, lineHeight: 1.45 }}>{t.compact_hint}</div>
           </div>
-          <div onClick={() => onCompactToggle(!compactManual)} style={{
-            width: 38, height: 22, borderRadius: 11,
+          <button type="button" role="switch" aria-checked={!!compactManual} aria-label={t.compact_label} onClick={() => onCompactToggle(!compactManual)} style={{
+            width: 38, height: 22, borderRadius: 11, border: "none", padding: 0,
             background: compactManual ? C.brandGrad : C.borderStrong,
             position: "relative", cursor: "pointer", transition: "background 0.2s", flexShrink: 0
           }}>
-            <div style={{
+            <span style={{
               width: 18, height: 18, borderRadius: "50%", background: "#fff",
               position: "absolute", top: 2, left: compactManual ? 18 : 2,
               transition: "left 0.2s", boxShadow: "0 1px 3px rgba(0,0,0,0.15)"
             }} />
-          </div>
+          </button>
         </div>
       </div>
 
       {/* Regenerate */}
       <div style={{ padding: 18, border: `1px solid ${C.border}`, borderRadius: 16 }}>
-        <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 12 }}>{t.routine_section}</div>
+        <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 12 }}>{t.routine_section}</div>
         <p style={{ fontSize: 12, color: C.textDim, marginBottom: 14, lineHeight: 1.55 }}>{t.regenerate_hint}</p>
         <button onClick={onRegen} style={{
           width: "100%", padding: 12, borderRadius: 12,
@@ -1946,7 +2035,7 @@ function ScannerView({ lang, active, t, routine, onAddToRoutine }) {
 
 export default function App() {
   const [lang] = useState(() => detectLang());
-  const t = { ...(T[lang] || T.es), ...(EXTRA_T[lang] || EXTRA_T.es) };
+  const t = { ...(T[lang] || T.es), ...(EXTRA_T[lang] || EXTRA_T.es), ...(T2[lang] || T2.es) };
   const GOALS = GOALS_I18N[lang] || GOALS_I18N.es;
   const CONTRA = CONTRA_I18N[lang] || CONTRA_I18N.es;
 
@@ -1978,8 +2067,14 @@ export default function App() {
   const [onboardingDraft, setOnboardingDraft] = useState(null);
   const [showRegenConfirm, setShowRegenConfirm] = useState(false);
   const [showRoutineInfo, setShowRoutineInfo] = useState(false);
+  const [regenerando, setRegenerando] = useState(false);
+  const [editing, setEditing] = useState(null); // { supp, period } al editar | { nuevo: true } al añadir
 
-  const today = localDateKey();
+  // Día en curso como estado: si la app sigue abierta al pasar la medianoche
+  // (o vuelve de segundo plano otro día), cambia de día sin recargar.
+  const [today, setToday] = useState(() => localDateKey());
+  // true cuando ya se sabe qué tiene la cuenta (o que no hay cuenta)
+  const [hydrated, setHydrated] = useState(false);
   const isToday = viewDate === today;
   const reminderRef = useRef(null);
   const completedRef = useRef(false);
@@ -2005,6 +2100,7 @@ export default function App() {
   /* Load persisted state — hidratación local inmediata + pull del bridge en background */
   useEffect(() => {
     (async () => {
+      let conRutina = false;
       setHydrating(true);
       try {
         // 1. Hidratación local inmediata (la app arranca al instante)
@@ -2018,6 +2114,10 @@ export default function App() {
         const localHistory = hR ? JSON.parse(hR.value) : {};
 
         if (localProfile) setProfile(localProfile);
+        // Hitos ya vistos: se guardan en el perfil (sincronizado). La clave
+        // local antigua se sigue leyendo para no repetir los ya enseñados.
+        const hitosDe = (pr) => (pr && Array.isArray(pr.milestonesShown) ? pr.milestonesShown : []);
+        if (hitosDe(localProfile).length) setShownMilestones(prev => [...new Set([...prev, ...hitosDe(localProfile)])]);
         if (localRoutineWrap) {
           setRoutine(localRoutineWrap.routine);
           setAiMsg(localRoutineWrap.personalMessage);
@@ -2040,12 +2140,20 @@ export default function App() {
         if (cmR) setCompactManual(JSON.parse(cmR.value));
         if (odR) setOnboardingDraft(JSON.parse(odR.value));
 
-        setAppState((localProfile && localRoutineWrap) ? "dashboard" : "onboarding");
+        // Con rutina en este dispositivo se enseña al instante. Sin ella (lo
+        // normal en iPhone al reabrir: el almacenamiento del iframe se borra)
+        // se espera a la cuenta antes de decidir; antes salía el formulario
+        // inicial a quien ya tenía rutina, y rehacerlo la pisaba.
+        const conRutinaLocal = !!(localProfile && localRoutineWrap);
+        conRutina = conRutinaLocal;
+        if (conRutinaLocal) setAppState("dashboard");
 
         // 2. Handshake con el bridge (2s timeout). Si no hay parent WordPress,
         //    salimos del modo hydrating y operamos local-only.
         const bridgeOk = await bridge.handshake();
         if (!bridgeOk) {
+          // Sin WordPress alrededor (app abierta suelta): modo local
+          if (!conRutina) setAppState(localRoutineWrap ? "dashboard" : "onboarding");
           setHydrating(false);
           return;
         }
@@ -2071,7 +2179,8 @@ export default function App() {
             try { localStorage.setItem("neo-profile", JSON.stringify(remote.profile)); } catch {}
             try { localStorage.setItem("neo-profile-ts", String(remote.profile_ts)); } catch {}
             setProfile(remote.profile);
-            if (!localRoutineWrap && remote.routine) setAppState("dashboard");
+            if (hitosDe(remote.profile).length) setShownMilestones(prev => [...new Set([...prev, ...hitosDe(remote.profile)])]);
+            if (!localRoutineWrap && remote.routine) { conRutina = true; setAppState("dashboard"); }
           } else if (localProfileTs > remote.profile_ts && localProfile) {
             __nrSyncPending.profile = localProfile;
             __nrSyncPending.profile_ts = localProfileTs;
@@ -2085,7 +2194,7 @@ export default function App() {
             setRoutine(rw.routine || null);
             setAiMsg(rw.personalMessage || null);
             setWarns(rw.warnings || []);
-            if (rw.routine) setAppState("dashboard");
+            if (rw.routine) { conRutina = true; setAppState("dashboard"); }
           } else if (localRoutineTs > remote.routine_ts && localRoutineWrap) {
             __nrSyncPending.routine = localRoutineWrap;
             __nrSyncPending.routine_ts = localRoutineTs;
@@ -2141,24 +2250,36 @@ export default function App() {
             } catch { /* ignore */ }
           }
         }
+        if (!remote) {
+          // La cuenta no respondió (sesión caducada, sin conexión). Sin rutina en
+          // este dispositivo, mejor un aviso con reintento que el formulario.
+          if (!conRutina) setAppState("error");
+        } else if (!conRutina) {
+          setAppState(localRoutineWrap ? "dashboard" : "onboarding");
+        }
       } catch {
         // Si algo falla, al menos la app ya está hidratada localmente
+        if (!conRutina) setAppState("error");
       } finally {
         // 4. Salir del modo hidratación y flushear lo pendiente
         setHydrating(false);
         flushHydrationQueue();
+        setHydrated(true);
       }
     })();
   }, []);
 
   /* Calculate streak + record with "1 grace day per week" rule */
   useEffect(() => {
-    const n = new Date();
+    const n = new Date(today + "T12:00:00");
 
-    // Current streak walking backward with grace logic
+    // Current streak walking backward with grace logic. Hoy solo cuenta si ya
+    // está hecho: mientras no, la racha es la de hasta ayer (antes salía 0
+    // cada mañana hasta llegar al 50 %, y el aviso de las 21:00 decía otra cifra).
+    const hoyHecho = !!(history[today]?.completedOnce || (history[today]?.completionRate >= 0.5));
     let s = 0;
     let gracesUsed = 0;
-    for (let i = 0; i < 365; i++) {
+    for (let i = hoyHecho ? 0 : 1; i < 365; i++) {
       const d = new Date(n);
       d.setDate(d.getDate() - i);
       const k = localDateKey(d);
@@ -2202,7 +2323,41 @@ export default function App() {
       }
     }
     setRecord(Math.max(longest, s));
-  }, [history]);
+  }, [history, today]);
+
+  /* Cambio de día con la app abierta, y datos frescos al volver.
+     · Cada 30 s y al volver a primer plano se mira si ha cambiado la fecha:
+       el día nuevo empieza con sus propias marcas (antes heredaba las de ayer).
+     · Si la app estuvo 10 minutos o más en segundo plano, se recarga para
+       traer lo que se haya marcado desde otro dispositivo. */
+  useEffect(() => {
+    const comprobarDia = () => {
+      const k = localDateKey();
+      if (k === today) return;
+      setToday(k);
+      setViewDate(k);
+      let delDia = {};
+      try { delDia = JSON.parse(localStorage.getItem(`neo-checks-${k}`) || "null") || history[k]?.checks || {}; } catch { delDia = history[k]?.checks || {}; }
+      setChecks(delDia);
+    };
+    let oculto = 0;
+    const alCambiarVisibilidad = () => {
+      if (document.visibilityState === "hidden") { oculto = Date.now(); return; }
+      if (oculto && Date.now() - oculto >= 10 * 60 * 1000 && appState === "dashboard" && bridge.isAvailable()) {
+        window.location.reload();
+        return;
+      }
+      comprobarDia();
+    };
+    const id = setInterval(comprobarDia, 30000);
+    document.addEventListener("visibilitychange", alCambiarVisibilidad);
+    window.addEventListener("focus", comprobarDia);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", alCambiarVisibilidad);
+      window.removeEventListener("focus", comprobarDia);
+    };
+  }, [today, history, appState]);
 
   /* Persist today's checks + update history (maintains `completedOnce` flag) */
   useEffect(() => {
@@ -2259,17 +2414,23 @@ export default function App() {
 
   /* Milestone detection */
   useEffect(() => {
-    if (appState !== "dashboard") return;
+    // Solo con los datos de la cuenta ya cargados: los hitos vistos viajan en
+    // el perfil (antes solo en este dispositivo y en iPhone se repetían).
+    if (appState !== "dashboard" || !hydrated) return;
     const hit = MILESTONES.find(m => streak === m && !shownMilestones.includes(m));
     if (hit) {
-      setTimeout(() => {
-        setMilestone(hit);
-        const nw = [...shownMilestones, hit];
-        setShownMilestones(nw);
-        storage.set("neo-milestones-shown", JSON.stringify(nw));
-      }, 800);
+      const nw = [...shownMilestones, hit];
+      setShownMilestones(nw);
+      storage.set("neo-milestones-shown", JSON.stringify(nw));
+      if (profile && Array.isArray(profile.goals)) {
+        const { contraindications, ...resto } = profile; // ya no se guardan (perfiles antiguos)
+        const np = { ...resto, milestonesShown: nw };
+        setProfile(np);
+        storage.set("neo-profile", JSON.stringify(np));
+      }
+      setTimeout(() => setMilestone(hit), 800);
     }
-  }, [streak, appState]);
+  }, [streak, appState, hydrated]);
 
   /* Densidad automática Y medida: nivel base por nº de suplementos
      (≤4 normal · 5-7 compacto · ≥8 denso) y, tras renderizar, se mide la
@@ -2280,7 +2441,7 @@ export default function App() {
   // Arranca SIEMPRE en el nivel más grande (normal); la medición pre-pintado
   // baja solo lo necesario → la tipografía más grande que quepa en pantalla.
   const baseLevel = compactManual ? 1 : 0;
-  const level = Math.min(3, baseLevel + densityBump);
+  const level = Math.min(2, baseLevel + densityBump);
   const compact = level >= 1;
   const dense = level >= 2;
   const ultra = level >= 3;
@@ -2327,7 +2488,7 @@ export default function App() {
     const overflow = contentBottom - (window.innerHeight - BOTTOM_RESERVE);
     // Solo escalar densidad durante el asentamiento de la época (fillGap===0):
     // si el usuario expande notas después, el contenido extra hace scroll normal
-    if (overflow > 4 && level < 3 && fillGap === 0) { setDensityBump(b => b + 1); return; }
+    if (overflow > 4 && level < 2 && fillGap === 0) { setDensityBump(b => b + 1); return; }
     if (overflow <= 4 && fillGap === 0 && routine) {
       const slack = -overflow;
       const slots = ["morning", "afternoon", "night"].filter(px => (routine[px] || []).length > 0).length;
@@ -2352,6 +2513,35 @@ export default function App() {
     storage.set("neo-routine", JSON.stringify({ routine: next, personalMessage: aiMsg, warnings: warns }));
     setDeleteTarget(null);
   }, [deleteTarget, routine, aiMsg, warns]);
+
+  /* Añadir o editar a mano. Al añadir se puede elegir más de un momento del
+     día (una fila por momento, como la vitamina C de mañana y de noche). */
+  const SUF_FRANJA = { morning: "am", afternoon: "md", night: "pm" };
+  const saveSupp = ({ name, dose, notes, frequency, periods }) => {
+    if (!routine) return;
+    const next = { morning: [...(routine.morning || [])], afternoon: [...(routine.afternoon || [])], night: [...(routine.night || [])] };
+    if (editing && editing.supp) {
+      const { supp, period } = editing;
+      const destino = periods[0] || period;
+      const actualizado = { ...supp, name, dose, notes, frequency };
+      if (destino === period) {
+        next[period] = next[period].map(x => (x.id === supp.id ? actualizado : x));
+      } else {
+        next[period] = next[period].filter(x => x.id !== supp.id);
+        next[destino] = [...next[destino], actualizado];
+      }
+    } else {
+      const base = "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      periods.forEach(f => {
+        next[f] = [...next[f], { id: base + "-" + SUF_FRANJA[f], name, dose, brand: "", benefits: [], notes, frequency }];
+      });
+      // Sin el nombre: lo que alguien toma por indicación médica no va a las métricas
+      bridge.metric("add_routine", "manual");
+    }
+    setRoutine(next);
+    storage.set("neo-routine", JSON.stringify({ routine: next, personalMessage: aiMsg, warnings: warns }));
+    setEditing(null);
+  };
 
   const addSuppToRoutine = useCallback((product, period) => {
     if (!routine || !["morning", "afternoon", "night"].includes(period)) return "err";
@@ -2423,17 +2613,18 @@ export default function App() {
 
 const confirmRegen = () => {
     setShowRegenConfirm(false);
+    // No se borra nada hasta tener la rutina nueva: se puede cancelar y volver.
+    // Racha, historial y marcas de hoy se conservan; los suplementos añadidos
+    // a mano o desde el escáner pasan a la rutina nueva (ver finish).
+    setOnboardingDraft({ step: 0, goals: profile?.goals || [], conds: [] });
+    setRegenerando(true);
     setAppState("onboarding");
-    setView("today"); // Reset tab para que al volver a dashboard se vea la rutina nueva, no Ajustes
-    setRoutine(null);
-    // Note: we do NOT clear `checks`, `history`, or `neo-checks-${today}` — this
-    // preserves the user's streak and today's progress. The new routine's
-    // supplement IDs won't match old checks, so % naturally resets to 0, but
-    // history[today].completedOnce remains true if they'd already hit 50%.
-    storage.delete("neo-routine");
-    storage.delete("neo-profile");
+  };
+  const cancelRegen = () => {
+    setRegenerando(false);
     storage.delete("neo-onboarding-draft");
     setOnboardingDraft(null);
+    setAppState("dashboard");
   };
 
   const saveOnboardingDraft = useCallback((d) => {
@@ -2450,65 +2641,59 @@ const confirmRegen = () => {
     // In RTL: swipe right = forward (toward next day), swipe left = back (previous)
     // In LTR: swipe right = back, swipe left = forward
     const rtl = lang === "ea";
-    const delta = dx > 0 ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+    moverDia(dx > 0 ? (rtl ? 1 : -1) : (rtl ? -1 : 1));
+  };
+  /* -1 = día anterior, +1 = siguiente. También con botones (ratón y teclado). */
+  const moverDia = (delta) => {
     const d = new Date(viewDate + "T12:00:00");
     d.setDate(d.getDate() + delta);
     const newKey = localDateKey(d);
     if (newKey > today) return; // no future
     // Limit to last 30 days
-    const limit = new Date(); limit.setDate(limit.getDate() - 30);
+    const limit = new Date(today + "T12:00:00"); limit.setDate(limit.getDate() - 30);
     if (d < limit) return;
     haptic(8);
     setViewDate(newKey);
   };
 
-  /* Onboarding completion */
-  const finish = async (goals, conds) => {
-    const p = { goals, contraindications: conds, lang };
-    setProfile(p); setAppState("generating");
-    await storage.set("neo-profile", JSON.stringify(p));
-    // Clear the onboarding draft — no longer needed
+  /* Onboarding completion: rutina por tabla (instantánea, sin IA ni rutina
+     de reserva). Las contraindicaciones solo deciden la rutina: no se guardan. */
+  const finish = (goals, conds) => {
+    const p = { goals, lang, ...(shownMilestones.length ? { milestonesShown: shownMilestones } : {}) };
+    setProfile(p);
+    storage.set("neo-profile", JSON.stringify(p));
     storage.delete("neo-onboarding-draft");
     setOnboardingDraft(null);
-    const goalList = GOALS.filter(g => p.goals.includes(g.id)).map(g => g.label).join(", ");
-    const ln = { es: "Spanish", en: "English", fr: "French", de: "German", pt: "Portuguese", it: "Italian", ea: "Arabic" }[lang] || "English";
+    const etiquetas = Object.fromEntries(GOALS.map(g => [g.id, g.label]));
+    const nueva = crearRutina(goals, conds, lang, etiquetas);
+    // Lo que añadió la persona (a mano o desde el escáner) se conserva
+    const r = { ...nueva.routine };
+    ["morning", "afternoon", "night"].forEach(f => {
+      const nombres = new Set(r[f].map(x => (x.name || "").trim().toLowerCase()));
+      const propios = (routine?.[f] || []).filter(x => /^(u-|scan-)/.test(x.id || "") && !nombres.has((x.name || "").trim().toLowerCase()));
+      r[f] = [...r[f], ...propios];
+    });
+    const wrap = { routine: r, personalMessage: nueva.personalMessage, warnings: nueva.warnings };
+    storage.set("neo-routine", JSON.stringify(wrap));
+    setRoutine(r); setAiMsg(wrap.personalMessage); setWarns(wrap.warnings);
+    setShowRoutineInfo(nueva.source === "medico");
+    setRegenerando(false);
+    setView("today");
+    setAppState("dashboard");
+  };
+
+  /* Recargar la página de WordPress renueva la sesión (el permiso de la
+     página caduca tras horas abierta). Si el navegador no lo deja, se
+     recarga solo la app. */
+  const recargarPagina = () => {
     try {
-      if (!bridge.isAvailable()) {
-        // Sin bridge: no podemos llamar al proxy Anthropic desde el iframe.
-        // Caemos al fallback predeterminado.
-        throw new Error("bridge-unavailable");
+      const origen = new URL(document.referrer).origin;
+      if (/^https:\/\/([a-z0-9-]+\.)*neorejuvenation\.app$/.test(origen)) {
+        window.top.location.href = origen + (lang !== "es" ? "/" + lang : "") + "/supplement/";
+        return;
       }
-
-      const result = await bridge.generate({
-        model: "claude-sonnet-4-6",
-        max_tokens: 1500,
-        system: buildPrompt(lang),
-        messages: [{ role: "user", content: `Goals: ${goalList}. Contraindications: ${conds.join(", ")}. JSON only in ${ln}.` }]
-      });
-
-      if (!result.ok) {
-        const errMsg = (result.data && result.data.message) || `HTTP ${result.status || "?"}`;
-        setToast(errMsg);
-        setTimeout(() => setToast(null), 8000);
-        throw new Error(errMsg);
-      }
-
-      const data = result.data || {};
-      const txt = (data.content?.find(c => c.type === "text")?.text || "{}").replace(/```json|```/g, "").trim();
-      const parsed = JSON.parse(txt);
-      await storage.set("neo-routine", JSON.stringify(parsed));
-      setRoutine(parsed.routine); setAiMsg(parsed.personalMessage); setWarns(parsed.warnings || []);
-      setAppState("dashboard");
-    } catch {
-      const fb = {
-        routine: buildFallbackRoutine(lang),
-        personalMessage: t.fallback_msg,
-        warnings: [t.fallback_warning]
-      };
-      await storage.set("neo-routine", JSON.stringify(fb));
-      setRoutine(fb.routine); setAiMsg(fb.personalMessage); setWarns(fb.warnings);
-      setAppState("dashboard");
-    }
+    } catch { /* ignore */ }
+    window.location.reload();
   };
 
   /* Format view date */
@@ -2525,6 +2710,10 @@ const confirmRegen = () => {
   ];
 
   const isRTL = lang === "ea";
+  const diaBtn = {
+    width: 32, height: 32, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center",
+    background: "none", border: "none", borderRadius: 8, color: C.textMuted, cursor: "pointer", padding: 0
+  };
   const bodyFont = isRTL
     ? "Almarai, -apple-system, BlinkMacSystemFont, sans-serif"
     : "Inter, -apple-system, BlinkMacSystemFont, sans-serif";
@@ -2559,6 +2748,18 @@ const confirmRegen = () => {
         />
       )}
 
+      {/* Añadir / editar suplemento */}
+      {editing && (
+        <EditSuppModal
+          supp={editing.supp || null}
+          period={editing.period || null}
+          t={t}
+          onCancel={() => setEditing(null)}
+          onSave={saveSupp}
+          onDelete={() => { const e = editing; setEditing(null); setDeleteTarget({ supp: e.supp, period: e.period }); }}
+        />
+      )}
+
       {/* Regen confirmation modal */}
       {showRegenConfirm && (
         <RegenConfirmModal
@@ -2586,18 +2787,20 @@ const confirmRegen = () => {
               return (
                 <button
                   key={tab.id}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
                   onClick={() => { if (!active) { haptic(8); setView(tab.id); } }}
                   style={{
                     flex: 1, padding: "7px 2px 6px", border: "none",
                     background: active ? "#e8f5ef" : "transparent",
                     cursor: active ? "default" : "pointer",
                     color: active ? C.brand1 : C.textMuted,
-                    fontSize: 9.5,
+                    fontSize: 11,
                     fontWeight: 600,
                     borderRadius: 999,
                     transition: "all 0.2s",
                     fontFamily: "Oswald,sans-serif",
-                    letterSpacing: "0.05em",
+                    letterSpacing: "0.03em",
                     textTransform: "uppercase",
                     display: "flex", flexDirection: "column",
                     alignItems: "center", justifyContent: "center", gap: 3,
@@ -2619,9 +2822,20 @@ const confirmRegen = () => {
           </div>
         )}
 
+        {appState === "error" && (
+          <div role="alert" style={{ minHeight: "60vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, textAlign: "center", padding: 20 }}>
+            <p style={{ fontSize: 15, color: C.textDim, lineHeight: 1.55, maxWidth: 320 }}>{t.load_err}</p>
+            <button type="button" onClick={recargarPagina} style={{
+              padding: "13px 22px", borderRadius: 12, border: "none", background: C.brandGrad, color: "#fff",
+              fontFamily: "Oswald,sans-serif", fontWeight: 600, fontSize: 14, letterSpacing: "0.03em", cursor: "pointer"
+            }}>{t.retry}</button>
+          </div>
+        )}
+
         {appState === "onboarding" && (
           <Onboarding
             onComplete={finish}
+            onCancel={regenerando ? cancelRegen : undefined}
             GOALS={GOALS}
             CONTRA={CONTRA}
             t={t}
@@ -2630,7 +2844,6 @@ const confirmRegen = () => {
           />
         )}
 
-        {appState === "generating" && <Generating t={t} />}
 
         {appState === "dashboard" && routine && (
           <>
@@ -2648,10 +2861,10 @@ const confirmRegen = () => {
                     padding: "10px 14px", background: C.bgSoft, borderRadius: 12,
                     marginBottom: 16, border: `1px solid ${C.border}`
                   }}>
-                    <div style={{ fontSize: 11, color: C.textMuted }}>{t.viewing_past}</div>
-                    <button onClick={() => setViewDate(today)} style={{
+                    <div style={{ fontSize: 12, color: C.textMuted }}>{t.viewing_past}</div>
+                    <button type="button" onClick={() => setViewDate(today)} style={{
                       background: "none", border: "none", color: C.brand1,
-                      fontSize: 11, fontWeight: 600, cursor: "pointer", padding: 0
+                      fontSize: 13, fontWeight: 600, cursor: "pointer", padding: "6px 0"
                     }}>{t.back_to_today}</button>
                   </div>
                 )}
@@ -2659,7 +2872,7 @@ const confirmRegen = () => {
                 {/* HERO: date + swipe hint + ring */}
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 14, marginBottom: ultra ? 5 : dense ? 8 : compact ? 10 : 14 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 500, marginBottom: 4 }}>
+                    <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 500, marginBottom: 4 }}>
                       {eyebrowDate}
                     </div>
                     <h1 style={{ fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: 22, lineHeight: 1.15, color: C.text, letterSpacing: "-0.01em" }}>
@@ -2668,11 +2881,14 @@ const confirmRegen = () => {
                   </div>
                   <div style={{
                     alignSelf: "center", flexShrink: 0,
-                    display: "flex", alignItems: "center", gap: 4,
-                    fontSize: 10, color: C.textGhost,
-                    maxWidth: 120, textAlign: "center", lineHeight: 1.3
+                    display: "flex", alignItems: "center", gap: 4
                   }}>
-                    {Icon.chevLeft(12)} {t.swipe_hint} {Icon.chevRight(12)}
+                    <button type="button" aria-label={t.dia_ant} onClick={() => moverDia(-1)} style={diaBtn}>
+                      {isRTL ? Icon.chevRight(16) : Icon.chevLeft(16)}
+                    </button>
+                    <button type="button" aria-label={t.dia_sig} onClick={() => moverDia(1)} disabled={isToday} style={{ ...diaBtn, opacity: isToday ? 0.35 : 1, cursor: isToday ? "default" : "pointer" }}>
+                      {isRTL ? Icon.chevLeft(16) : Icon.chevRight(16)}
+                    </button>
                   </div>
                   <Ring pct={pct} size={ultra ? 48 : dense ? 56 : compact ? 62 : 72} stroke={ultra ? 4.5 : dense ? 5 : compact ? 5.5 : 6} />
                 </div>
@@ -2684,7 +2900,7 @@ const confirmRegen = () => {
                       display: "inline-flex", alignItems: "center", gap: 6,
                       padding: "5px 11px 5px 9px", borderRadius: 20,
                       background: C.morning.bg, border: `1px solid ${C.morning.border}`,
-                      color: C.morning.text, fontSize: 11, fontWeight: 600,
+                      color: C.morning.text, fontSize: 12, fontWeight: 600,
                       fontFamily: "Oswald,sans-serif"
                     }}>
                       {Icon.flame(13)} {streak} {t.streak_label}
@@ -2693,7 +2909,7 @@ const confirmRegen = () => {
                 )}
 
              {/* Collapsible info (opción B): preview truncado siempre visible + expandir */}
-                {isToday && (aiMsg || warns.length > 0) && (
+                {isToday && allSupps.length > 0 && (aiMsg || warns.length > 0) && (
                   <div style={{ marginBottom: 18 }}>
                     <button
                       onClick={() => setShowRoutineInfo(v => !v)}
@@ -2711,7 +2927,7 @@ const confirmRegen = () => {
                     >
                       <span style={{
                         flex: 1, minWidth: 0,
-                        fontSize: 12, color: C.textDim, lineHeight: 1.55,
+                        fontSize: 13, color: C.textDim, lineHeight: 1.55,
                         whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"
                       }}>
                         {sanitizeText(aiMsg) || (warns.length > 0 ? `⚠️ ${sanitizeText(warns[0])}` : "")}
@@ -2719,7 +2935,7 @@ const confirmRegen = () => {
                       <span style={{
                         flexShrink: 0,
                         display: "inline-flex", alignItems: "center", gap: 4,
-                        fontSize: 11, color: C.brand1, fontWeight: 600,
+                        fontSize: 12, color: C.brand1, fontWeight: 600,
                         fontFamily: "Oswald,sans-serif",
                         letterSpacing: "0.02em"
                       }}>
@@ -2744,17 +2960,17 @@ const confirmRegen = () => {
                             borderRadius: 12,
                             marginBottom: warns.length > 0 ? 8 : 0
                           }}>
-                            <div style={{ fontSize: 10, color: C.brand1, marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 600 }}>
+                            <div style={{ fontSize: 11, color: C.brand1, marginBottom: 4, textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 600 }}>
                               {t.ai_label}
                             </div>
-                            <p style={{ fontSize: 12, color: C.textDim, lineHeight: 1.55, margin: 0 }}>{sanitizeText(aiMsg)}</p>
+                            <p style={{ fontSize: 13, color: C.textDim, lineHeight: 1.55, margin: 0 }}>{sanitizeText(aiMsg)}</p>
                           </div>
                         )}
                         {warns.map((w, i) => (
                           <div key={i} style={{
                             padding: "10px 13px", background: C.warningBg,
                             border: `1px solid ${C.morning.border}`, borderRadius: 10,
-                            marginBottom: 6, fontSize: 11, color: C.warning
+                            marginBottom: 6, fontSize: 13, color: C.warning, lineHeight: 1.5
                           }}>⚠️ {sanitizeText(w)}</div>
                         ))}
                       </div>
@@ -2782,9 +2998,28 @@ const confirmRegen = () => {
                       isRTL={isRTL}
                       fillGap={fillGap}
                       onDelete={isToday ? requestDeleteSupp : null}
+                      onEdit={isToday ? (supp, period) => setEditing({ supp, period }) : null}
                     />
                   );
                 })}
+
+                {/* Rutina vacía (p. ej. quien marcó una contraindicación) */}
+                {isToday && allSupps.length === 0 && (
+                  <div style={{ padding: 18, border: `1px solid ${C.border}`, borderRadius: 16, background: C.bgSoft }}>
+                    <div style={{ fontFamily: "Oswald,sans-serif", fontWeight: 700, fontSize: 18, color: C.text, marginBottom: 6 }}>{t.empty_title}</div>
+                    <p style={{ fontSize: 14, color: C.textDim, lineHeight: 1.55, margin: 0 }}>{sanitizeText(aiMsg) || t.empty_body}</p>
+                  </div>
+                )}
+
+                {/* Añadir a mano (también lo que indique el médico) */}
+                {isToday && (
+                  <button type="button" onClick={() => setEditing({ nuevo: true })} style={{
+                    width: "100%", marginTop: allSupps.length ? 16 : 12, padding: 13, borderRadius: 12,
+                    border: `1px dashed ${C.borderStrong}`, background: "transparent", color: C.brand1,
+                    fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8
+                  }}>{Icon.plus(16)} {t.add_supp}</button>
+                )}
 
                 {/* Daily note (oculta tras flag SHOW_DAILY_NOTES — datos y sync intactos) */}
                 {SHOW_DAILY_NOTES && (

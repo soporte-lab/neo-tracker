@@ -1,7 +1,8 @@
 /* Respira dentro de la app: volver, días seguidos y recordatorio diario */
-.rsp .rsa-volver{position:absolute;z-index:6;top:max(14px,env(safe-area-inset-top));left:14px;min-height:40px;padding:0 14px 0 12px;border:1px solid rgba(243,237,228,.28);border-radius:999px;
+.rsp .rsa-volver{position:absolute;z-index:6;top:max(14px,env(safe-area-inset-top));inset-inline-start:14px;min-height:40px;padding-block:0;padding-inline:12px 14px;border:1px solid rgba(243,237,228,.28);border-radius:999px;
   background:rgba(20,16,14,.42);font-size:14.5px;font-weight:500;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.rsa-volver::before{content:'‹';margin-right:7px;font-size:18px;line-height:1}
+.rsa-volver::before{content:'‹';margin-inline-end:7px;font-size:18px;line-height:1}
+[dir="rtl"] .rsa-volver::before{content:'›'}
 .rsp[data-estado="activo"] .rsa-volver,.rsp[data-estado="cierre"] .rsa-volver{display:none}
 .rsp[data-puerta] .rsp-inicio{padding-top:64px}
 
@@ -10,7 +11,7 @@
 .rsp[data-puerta="cargando"] .rsp-inicio .rsp-dur,.rsp[data-puerta="cargando"] .rsp-inicio .rsp-boton{visibility:hidden}
 
 .rsa-racha{margin:14px 0 0;font-size:15.5px;font-weight:600;color:#f6c48a}
-.rsa-rec{margin:20px 0 0;width:100%;max-width:23em;padding:16px 16px 14px;border-radius:18px;background:rgba(20,16,14,.58);border:1px solid rgba(243,237,228,.22);text-shadow:none;text-align:left}
+.rsa-rec{margin:20px 0 0;width:100%;max-width:23em;padding:16px 16px 14px;border-radius:18px;background:rgba(20,16,14,.58);border:1px solid rgba(243,237,228,.22);text-shadow:none;text-align:start}
 .rsa-rec[hidden],.rsa-racha[hidden],.rsa-rec-x[hidden],.rsa-rec-p[hidden],.rsa-linea[hidden]{display:none}
 .rsa-rec-t{margin:0;font-size:16.5px;font-weight:600;line-height:1.25}
 .rsa-rec-x{margin:6px 0 0;font-size:14px;line-height:1.4;opacity:.84}

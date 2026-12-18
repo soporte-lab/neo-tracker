@@ -3,7 +3,7 @@
  */
 const APP = 'https://neorejuvenation.app';
 
-export function crearPuente() {
+export function crearPuente(lang = 'es') {
   const dentro = typeof window !== 'undefined' && window.parent && window.parent !== window;
   let origen = '*';
   try { if (document.referrer) origen = new URL(document.referrer).origin; } catch (e) {}
@@ -49,6 +49,6 @@ export function crearPuente() {
     avisos: () => tras(() => enviar('nrp-status', null, 5000)),
     // Si hay que pedir permiso, la página de la app enseña su botón (el permiso solo puede pedirse con un toque allí)
     activarAvisos: () => tras(() => enviar('nrp-enable', null, 180000)),
-    salir() { try { window.top.location.href = (origen !== '*' ? origen : APP) + '/home/'; } catch (e) {} },
+    salir() { try { window.top.location.href = (origen !== '*' ? origen : APP) + (lang && lang !== 'es' ? '/' + lang : '') + '/home/'; } catch (e) {} },
   };
 }

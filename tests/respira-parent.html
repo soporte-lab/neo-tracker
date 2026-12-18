@@ -14,7 +14,7 @@
     #nrr-avisos button:disabled{opacity:.6}
     #nrr-avisos #nrr-avisos-no{margin-top:8px;min-height:44px;background:none;color:#46423d;font-weight:500;font-size:15px}
     </style>
-    <iframe id="nrr-marco" src="/respira.html?app=1&lang=es" title="Respira" allow="screen-wake-lock; autoplay; vibrate" loading="eager"></iframe>
+    <iframe id="nrr-marco" src="about:blank" title="Respira" allow="screen-wake-lock; autoplay; vibrate" loading="eager"></iframe>
     <div id="nrr-avisos" role="dialog" aria-modal="true" aria-labelledby="nrr-avisos-t" hidden>
       <div class="nrr-caja">
         <h2 id="nrr-avisos-t">Activa los avisos</h2>
@@ -27,6 +27,7 @@
 // App simulada. Se configura por la URL: ?nr3=1 &rec=08:00 &sus=1 &permiso=default|granted|denied &soporte=0 &instalar=1 &niega=1 &racha=3 &mudo=1
 (function () {
   var q = new URLSearchParams(location.search);
+  document.getElementById('nrr-marco').src = '/respira.html?app=1&lang=' + encodeURIComponent(q.get('lang') || 'es');
   var S = window.__sim = { permiso: q.get('permiso') || 'default', suscrito: q.get('sus') === '1', llamadas: [],
     estado: { exige: q.get('nr3') !== '1', rec: { activo: !!q.get('rec'), hora: q.get('rec') || '' }, hoy: false, racha: +q.get('racha') || 0, total: 0 } };
   Object.defineProperty(window, 'Notification', { configurable: true, value: { get permission() { return S.permiso; } } });
@@ -50,7 +51,7 @@
 <script id="nrr-puente">
 if (new URLSearchParams(location.search).get("mudo") !== "1") {
 (function () {
-  var ORIGEN = location.origin, REST = "/sim-rest", NONCE = "nonce-de-prueba";
+  var ORIGEN = location.origin, REST = "/sim-rest", NONCE = "nonce-de-prueba", LANG = (new URLSearchParams(location.search).get("lang") || "es");
 
   function api(ruta, cuerpo) {
     var o = { credentials: 'same-origin', headers: { 'X-WP-Nonce': NONCE, 'Content-Type': 'application/json' } };
@@ -100,7 +101,7 @@ if (new URLSearchParams(location.search).get("mudo") !== "1") {
     if (t === 'nrr-ping') { ok(null); return; }
     if (t === 'nrr-estado') { api('/estado?tz=' + encodeURIComponent(String(p.tz || ''))).then(ok, mal); return; }
     if (t === 'nrr-hecho') { api('/hecho', { minutos: p.minutos, tz: p.tz }).then(ok, mal); return; }
-    if (t === 'nrr-recordatorio') { api('/recordatorio', { activo: !!p.activo, hora: p.hora, tz: p.tz }).then(ok, mal); return; }
+    if (t === 'nrr-recordatorio') { api('/recordatorio', { activo: !!p.activo, hora: p.hora, tz: p.tz, lang: LANG }).then(ok, mal); return; }
     if (t === 'nrp-status') { avisos().then(ok); return; }
     if (t === 'nrp-enable') {
       avisos().then(function (st) {

@@ -157,6 +157,32 @@ with sync_playwright() as p:
         if (w, h) in ((320, 568), (1280, 720)): pg.screenshot(path=str(OUT / f'tam-{w}.png'))
         ctx.close()
 
+    # 6b · Idiomas: los siete, sin restos de español, con las indicaciones en una línea también en 320 px
+    import re as _re
+    fuente = ''.join((RAIZ / 'src' / 'respira' / n).read_text(encoding='utf-8') for n in ('textos.js', 'escena.js', 'app.js'))
+    def bloque(ini):
+        a = fuente.index(ini); z = fuente.index('\n};', a)
+        return sorted(set(_re.findall(r'(?:^|[\n,])\s*([a-zA-Z0-9]+):\s', fuente[a:z])))
+    claves = {'es': sorted(set(bloque('export const TEXTOS_ES = {') + bloque('export const TEXTOS_APP_ES = {')))}
+    for l in ('en', 'fr', 'it', 'de', 'pt', 'ea'): claves[l] = bloque('const ' + l + ' = {')
+    faltan = {l: sorted(set(claves['es']) - set(k)) for l, k in claves.items() if set(claves['es']) - set(k)}
+    ok(f"los siete idiomas tienen las mismas {len(claves['es'])} claves de texto", len(claves) == 7 and len(claves['es']) > 35 and not faltan, faltan)
+    ESP = ('Empezar', 'Coge aire', 'Suelta', 'Duración', 'Música', 'Pausa', 'nivel', 'minutos')
+    for lang, titulo, entra in (('en', 'Can you reach level 9?', 'Breathe in'), ('fr', 'Atteindrez-vous le niveau 9 ?', 'Inspirez'), ('it', 'Arrivi al livello 9?', 'Inspira'), ('de', 'Schaffst du es bis Stufe 9?', 'Einatmen'),
+                                ('pt', 'Consegue chegar ao nível 9?', 'Inspire'), ('ea', 'هل تصل إلى المستوى 9؟', 'خذ شهيقًا')):
+        ctx = b.new_context(viewport={'width': 320, 'height': 568}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.clock.install()
+        pg.goto(URL + '?lang=' + lang); pg.wait_for_load_state('networkidle'); pg.clock.run_for(300)
+        ini = pg.evaluate("""() => { const q = s => document.querySelector(s); return { titulo: q('.rsp-inicio .rsp-titulo').textContent, todo: q('.rsp').innerText + ' ' + [...document.querySelectorAll('.rsp button')].map(x => x.textContent).join(' '),
+          lang: document.documentElement.lang, dir: document.documentElement.dir, ancho: document.documentElement.scrollWidth > innerWidth + 1 } }""")
+        resto = [x for x in ESP if x in ini['todo'] and not (lang == 'it' and x == 'Pausa')] if lang != 'pt' else [x for x in ('Empezar', 'Coge aire', 'Suelta el', 'Duración') if x in ini['todo']]
+        pg.screenshot(path=str(OUT / f'idioma-{lang}.png'))
+        pg.locator('.rsp-inicio .rsp-boton').click(); pg.clock.run_for(100); pg.clock.fast_forward(4500); pg.clock.run_for(80)
+        m = pg.evaluate("""() => { const fa = document.querySelector('.rsp-fase'), lh = parseFloat(getComputedStyle(fa).lineHeight), ahora = fa.textContent; return { ahora, alto: Math.round(fa.getBoundingClientRect().height / lh), ancho: document.documentElement.scrollWidth > innerWidth + 1 } }""")
+        ok(f'{lang}: portada, botones e indicaciones en su idioma, en una línea y sin salirse (320 px)', ini['titulo'] == titulo and not resto and ini['lang'] == ('ar' if lang == 'ea' else lang) and ini['dir'] == ('rtl' if lang == 'ea' else 'ltr')
+           and not ini['ancho'] and m['ahora'] == entra and m['alto'] == 1 and not m['ancho'] and not errs, (ini['titulo'], resto, m, errs))
+        ctx.close()
+
     # 7 · Con «reducir movimiento», la foto no se mueve
     pg, ctx, errs, fuera = abrir(b, 390, 844, reducido=True)
     r = empezar(pg); r.ir(0.3)

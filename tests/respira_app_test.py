@@ -81,7 +81,7 @@ with sync_playwright() as p:
     s, e = sim(pg), ve(pg)
     rec = [l for l in s['llamadas'] if l[0] == '/recordatorio']
     ok('con el permiso dado: se suscribe, se guarda el recordatorio (08:30, Europe/Madrid) y se abre el ejercicio', pg.locator('#nrr-avisos').is_hidden() and ['subscribe'] in s['llamadas'] and len(rec) == 1
-       and rec[0][1] == {'activo': True, 'hora': '08:30', 'tz': 'Europe/Madrid'} and e['empezar'] and e['dur'] and not e['caja'] and e['linea'].startswith('Aviso diario a las 08:30'), (s['llamadas'], e))
+       and rec[0][1] == {'activo': True, 'hora': '08:30', 'tz': 'Europe/Madrid', 'lang': 'es'} and e['empezar'] and e['dur'] and not e['caja'] and e['linea'].startswith('Aviso diario a las 08:30'), (s['llamadas'], e))
     pg.screenshot(path=str(OUT / 'gratis-abierta.png'))
     f.get_by_role('button', name='Cambiar').click()
     e = ve(pg)
@@ -139,6 +139,22 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page(); pg.goto(f'{BASE}/respira.html?app=1'); pg.wait_for_load_state('networkidle')
     suelto = pg.evaluate("() => ({ puerta: document.querySelector('.rsp').dataset.puerta || '', volver: !!document.querySelector('.rsa-volver'), empezar: !!document.querySelector('.rsp-inicio .rsp-boton').getClientRects().length })")
     ok('abierto suelto (sin página alrededor): el ejercicio de siempre, sin nada de la app', suelto == {'puerta': '', 'volver': False, 'empezar': True}, suelto)
+    ctx.close()
+
+    # 5b · En otro idioma: la tarjeta en francés, el idioma viaja con el recordatorio; en árabe, de derecha a izquierda
+    pg, ctx, f, errs, fuera = abrir(b, '?lang=fr')
+    e = ve(pg)
+    ok('francés: la tarjeta y «volver» en francés', e['titulo'] == 'Activez votre rappel pour commencer' and e['boton'] == 'Activer le rappel' and pg.frames[1].evaluate("document.querySelector('.rsa-volver').textContent") == 'Retour à l’app', e)
+    f.locator('.rsa-rec-h').fill('07:10'); f.get_by_role('button', name='Activer le rappel').click(); pg.get_by_role('button', name='Activar avisos').click()
+    f.locator('.rsp[data-puerta="abierta"]').wait_for(timeout=5000)
+    rec = [l for l in sim(pg)['llamadas'] if l[0] == '/recordatorio']
+    ok('francés: el recordatorio se guarda con su idioma', len(rec) == 1 and rec[0][1] == {'activo': True, 'hora': '07:10', 'tz': 'Europe/Madrid', 'lang': 'fr'} and ve(pg)['linea'].startswith('Rappel quotidien à 07:10') and not errs, (rec, ve(pg)))
+    ctx.close()
+    pg, ctx, f, errs, fuera = abrir(b, '?lang=ea', 320, 568)
+    m = pg.frames[1].evaluate("""() => { const q = s => document.querySelector(s), R = e => e.getBoundingClientRect(); return { dir: document.documentElement.dir, volverDerecha: R(q('.rsa-volver')).right > innerWidth - 30, alinea: getComputedStyle(q('.rsa-rec')).textAlign,
+      titulo: q('.rsa-rec-t').textContent, ancho: document.documentElement.scrollWidth > innerWidth + 1 } }""")
+    ok('árabe: de derecha a izquierda, «volver» a la derecha y nada se sale', m['dir'] == 'rtl' and m['volverDerecha'] and m['alinea'] in ('start', 'right') and m['titulo'] == 'فعّل تذكيرك لتبدأ' and not m['ancho'] and not errs, m)
+    pg.screenshot(path=str(OUT / 'arabe-puerta.png'))
     ctx.close()
 
     # 6 · Tamaños: la tarjeta cabe y «Volver» no pisa el título

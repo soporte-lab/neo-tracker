@@ -11,21 +11,10 @@ export const TEXTOS_ES = {
   salud: 'Si te mareas, respira normal un momento y sigue cuando pase. Si tienes un problema respiratorio o del corazón, consúltalo antes con tu médico.',
   empezar: 'Empezar',
   entra: 'Coge aire',
-  sale: 'Suéltalo despacio',
-  nivel: (n, k, de) => `Nivel ${n} · ${k} de ${de}`,
-  prepara: 'Suelta todo el aire', preparaFrase: 'Ponte cómodo y cierra la boca',
-  frases: {
-    1: ['Por la nariz, al entrar y al salir', 'Solo tienes que seguir la luz', 'No hay que hacerlo perfecto'],
-    2: ['La salida, un poco más larga', 'Suelta los hombros', 'Deja caer el peso del cuerpo'],
-    3: ['Afloja la mandíbula', 'Separa un poco los dientes', 'La lengua, blanda'],
-    4: ['Relaja la frente', 'Los ojos, quietos', 'Las manos, sueltas'],
-    5: ['Deja que el aire baje al vientre', 'El pecho apenas se mueve', 'No empujes el aire, déjalo salir'],
-    6: ['Al soltar, el pulso baja un poco', 'Así se pisa el freno', 'No hay prisa'],
-    7: ['Si llega un pensamiento, vuelve a la luz', 'Más despacio todavía', 'Todo lo demás puede esperar'],
-    8: ['Nota el aire fresco al entrar', 'Y templado al salir', 'Ya casi estás'],
-    9: ['Último nivel', 'Salidas largas, sin forzar', 'Quédate en esta calma', 'La última: suéltalo todo'],
-  },
-  cierra: 'Respira a tu ritmo', cierraFrase: 'Quédate un momento así',
+  sale: 'Suelta el aire',
+  prepara: 'Suelta todo el aire',
+  cierra: 'Respira a tu ritmo',
+  nivelDe: (n) => `Nivel ${n} de 9`,                      // para lectores de pantalla (a la vista, los puntos)
   pausa: 'Pausa', seguir: 'Seguir', enPausa: 'En pausa', salir: 'Salir',
   sonidoSi: 'Música: sí', sonidoNo: 'Música: no',
   finTitulo: 'Has llegado al nivel 9',
@@ -109,27 +98,18 @@ export function montarRespira(cont, op = {}) {
   const lienzo = el('canvas', 'rsp-lienzo'); lienzo.setAttribute('aria-hidden', 'true');
 
   const arriba = el('div', 'rsp-arriba');
-  const puntos = el('div', 'rsp-niveles'); puntos.setAttribute('aria-hidden', 'true');
+  const puntos = el('div', 'rsp-niveles'); puntos.setAttribute('role', 'img'); puntos.setAttribute('aria-label', T.nivelDe(0));
   for (let i = 0; i < 9; i++) puntos.append(el('span'));
-  const frase = el('p', 'rsp-frase', '');
   arriba.append(puntos);
-  let fraseActual = '', relojFrase = 0, relojCierre = 0, cerrojo = null;
-  function decir(txt) {                                    // la frase cambia con un fundido
-    if (txt === fraseActual) return;
-    fraseActual = txt; clearTimeout(relojFrase);
-    if (reducido || !frase.textContent) { frase.textContent = txt; frase.classList.remove('is-fuera'); return; }
-    frase.classList.add('is-fuera');
-    relojFrase = setTimeout(() => { frase.textContent = txt; frase.classList.remove('is-fuera'); }, 700);
-  }
-  function marcar(n) { [...puntos.children].forEach((p, i) => p.classList.toggle('is-on', i < n)); }
+  let relojCierre = 0, cerrojo = null;
+  function marcar(n) { [...puntos.children].forEach((p, i) => p.classList.toggle('is-on', i < n)); puntos.setAttribute('aria-label', T.nivelDe(n)); }
   // Que la pantalla del móvil no se apague durante los cinco minutos
   function despierta() { try { navigator.wakeLock && navigator.wakeLock.request('screen').then((c) => { cerrojo = c; }, () => {}); } catch (e) {} }
   function duerme() { try { cerrojo && cerrojo.release(); } catch (e) {} cerrojo = null; }
 
   const abajo = el('div', 'rsp-abajo');
   const fase = el('p', 'rsp-fase'); fase.setAttribute('aria-live', 'polite');
-  const cuenta = el('p', 'rsp-cuenta');
-  abajo.append(frase, fase, cuenta);                       // la frase, justo encima de «Coge aire»: se lee todo en el mismo sitio
+  abajo.append(fase);                                      // a la vista, solo esto: «Coge aire» o «Suelta el aire»
 
   const mandos = el('div', 'rsp-mandos');
   const bPausa = el('button', 'rsp-mando', T.pausa); bPausa.type = 'button';
@@ -167,8 +147,6 @@ export function montarRespira(cont, op = {}) {
     alNivel(n) { raiz.dataset.nivel = String(n); marcar(n); if (n > 1 && conSonido) sonido.nivel(); },
     alFase(f) {
       fase.textContent = f.tipo === 'entra' ? T.entra : T.sale;
-      cuenta.textContent = T.nivel(f.nivel, f.k, f.de);
-      if (f.tipo === 'entra') decir((T.frases[f.nivel] || [])[f.k - 1] || '');
       raiz.dataset.fase = f.tipo;
       if (conSonido) sonido.fase(f);
       if (navigator.vibrate && !reducido) { try { navigator.vibrate(12); } catch (e) {} }
@@ -176,7 +154,7 @@ export function montarRespira(cont, op = {}) {
     alTick(t, total) { raiz.style.setProperty('--noche', Math.max(0, Math.min(1, t / total)).toFixed(3)); },
     alFin(r) {                                             // un momento de calma antes de la pantalla final
       sonido.callar(6); raiz.dataset.estado = 'cierre'; mandos.hidden = true; duerme();
-      fase.textContent = T.cierra; cuenta.textContent = ''; decir(T.cierraFrase);
+      fase.textContent = T.cierra;
       op.alTerminar && op.alTerminar(r);
       relojCierre = setTimeout(() => {
         raiz.dataset.estado = 'fin'; fin.hidden = false;
@@ -190,8 +168,7 @@ export function montarRespira(cont, op = {}) {
     inicio.hidden = true; fin.hidden = true; pausa.hidden = true; mandos.hidden = false;
     raiz.dataset.estado = 'activo'; raiz.style.setProperty('--noche', '0');
     clearTimeout(relojCierre); marcar(0); despierta();
-    fraseActual = ''; frase.textContent = ''; decir(T.preparaFrase);
-    fase.textContent = T.prepara; cuenta.textContent = '';
+    fase.textContent = T.prepara;
     motor.empezar(4);                                      // cuatro segundos para soltar el aire antes de la primera subida
     bPausa.focus({ preventScroll: true });
   }
@@ -213,6 +190,6 @@ export function montarRespira(cont, op = {}) {
 
   return {
     raiz, motor, empezar,
-    destruir() { motor.destruir(); sonido.cerrar(); duerme(); clearTimeout(relojFrase); clearTimeout(relojCierre); document.removeEventListener('visibilitychange', alOcultar); raiz.remove(); },
+    destruir() { motor.destruir(); sonido.cerrar(); duerme(); clearTimeout(relojCierre); document.removeEventListener('visibilitychange', alOcultar); raiz.remove(); },
   };
 }

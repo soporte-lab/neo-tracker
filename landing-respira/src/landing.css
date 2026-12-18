@@ -23,7 +23,10 @@ body:has(#nrvago) .et_pb_post,body:has(#nrvago) .entry-content{margin:0!importan
 #nrvago img{display:block;max-width:100%;height:auto}
 #nrvago .nrv-wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 22px}
 
-/* Titulares, texto y botones */
+/* Titulares, texto y botones. Sin palabras huérfanas: los titulares reparten sus líneas y los párrafos no dejan
+   una palabra sola al final (donde el navegador no lo hace, landing.js une las dos últimas palabras). */
+#nrvago p,#nrvago li span,#nrvago li i{text-wrap:pretty}
+#nrvago h1,#nrvago h2,#nrvago h3,#nrvago summary,#nrvago li b,#nrvago .nrv-nota,#nrvago .nrv-fine,#nrvago .nrv-pie-marco{text-wrap:balance}
 #nrvago .nrv-h1{font:500 clamp(42px,11.5vw,76px)/1.02 var(--f-d);letter-spacing:-.018em}
 #nrvago .nrv-h2{font:500 clamp(30px,7.2vw,46px)/1.08 var(--f-d);letter-spacing:-.014em;max-width:18em}
 #nrvago .nrv-lead{font-size:clamp(17.5px,4.5vw,20px);line-height:1.55;max-width:34em}

@@ -4,6 +4,15 @@ var root=document.getElementById('nrvago');if(!root)return;
 
 // El tema fija un viewport que impide ampliar: se deja el normal. Y el idioma, para los lectores de pantalla.
 try{var vp=document.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1.0');document.documentElement.lang='es'}catch(e){}
+// Sin palabras huérfanas: en cada texto, la última palabra va unida a la anterior y no puede quedarse sola en su línea
+try{[].forEach.call(root.querySelectorAll('h1,h2,h3,p,summary,li b,li span,.nrv-firma span'),function(el){
+  if((el.textContent||'').trim().split(/\s+/).length<4)return;
+  var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),n,ult=null;
+  while((n=w.nextNode()))if(n.nodeValue.trim())ult=n;
+  if(!ult)return;
+  var v=ult.nodeValue.replace(/\s+$/,''),i=v.lastIndexOf(' ');
+  if(i>0&&v.length-i<=16)ult.nodeValue=v.slice(0,i)+'\u00a0'+v.slice(i+1);
+})}catch(e){}
 // Los botones de empezar llevan a la app los parámetros de la campaña (utm, fbclid…)
 var ctas=root.querySelectorAll('a[data-nrv-cta]');
 try{var q=window.location.search;if(q&&q.length>1)[].forEach.call(ctas,function(a){a.href+=(a.href.indexOf('?')<0?'?':'&')+q.slice(1)})}catch(e){}

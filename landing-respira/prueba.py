@@ -60,7 +60,7 @@ with sync_playwright() as p:
         raya: r.innerText.includes('—'), tema: ['#main-header', '#main-footer', '.main_title'].map(s => getComputedStyle(q(s)).display).join(),
         h2: getComputedStyle(q('.nrv-h2')).fontFamily.split(',')[0], cuerpo: getComputedStyle(r).fontFamily.split(',')[0], lang: document.documentElement.lang,
         tres0: q('a[href*="3-0-es"]') ? q('a[href*="3-0-es"]').href : '' } }""")
-    ok('titular, firma de Antonio encima y nada del tema de la web', d['h1'] == '¿Llegas al nivel 9?' and d['firma'] == 'Antonio Moll Autor de NeoRejuvenation' and d['tema'] == 'none,none,none' and d['lang'] == 'es', d)
+    ok('titular, firma de Antonio encima y nada del tema de la web', d['h1'].replace('\xa0', ' ') == '¿Llegas al nivel 9?' and d['firma'] == 'Antonio Moll Autor de NeoRejuvenation' and d['tema'] == 'none,none,none' and d['lang'] == 'es', d)
     ok('tipos de NeoRejuvenation 3.0 (Newsreader y Hanken Grotesk) y ninguna raya larga', 'Newsreader' in d['h2'] and 'Hanken' in d['cuerpo'] and not d['raya'], (d['h2'], d['cuerpo']))
     ok('todos los botones llevan al alta de Respira, marcados como venidos de la landing y con los parámetros de la campaña', len(d['ctas']) == 5 and all(u == 'https://neorejuvenation.app/respira/?desde=landing&utm_source=meta&utm_campaign=respira' for u in d['ctas']), d['ctas'])
     ok('«Ya tengo cuenta» lleva al login con vuelta a Respira; NR 3.0 enlaza a su landing', d['entrar'] == 'https://neorejuvenation.app/respira/?entrar=1' and d['tres0'] == 'https://neorejuvenation.com/3-0-es/', d)
@@ -95,6 +95,18 @@ with sync_playwright() as p:
         ok(f'{w}×{h}: no se sale de ancho, la firma (100 px, sobre un círculo blanco) va encima del titular y el ejercicio tiene tamaño de móvil', not m['ancho'] and m['firma'] == 100 and m['fondo'] == 'rgb(255, 255, 255) 50%' and m['encima'] and 270 <= m['marco'][0] <= 430 and m['marco'][1] >= 500
            and m['barra'] == (w < 940 and m['ve'] < .5) and not errs, m)
         if w < 940:
+            pg.evaluate("document.querySelectorAll('#nrvago details').forEach(d => d.open = true)")
+            hu = pg.evaluate("""() => { const mal = [];
+              for (const el of document.querySelectorAll('#nrvago h1,#nrvago h2,#nrvago h3,#nrvago p,#nrvago summary,#nrvago li b,#nrvago li span')) {
+                const pal = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+                while ((n = w.nextNode())) { const re = /[^\\s\\u00a0]+/g; let m; while ((m = re.exec(n.nodeValue))) pal.push([n, m.index, m.index + m[0].length]); }
+                if (pal.length < 4) continue;
+                const top = (p) => { const r = document.createRange(); r.setStart(p[0], p[1]); r.setEnd(p[0], p[2]); const b = r.getClientRects(); return b.length ? Math.round(b[b.length - 1].top) : null; };
+                const a = top(pal[pal.length - 1]), b = top(pal[pal.length - 2]);
+                if (a !== null && b !== null && a - b > 4) mal.push(el.textContent.trim().slice(-40));
+              } return mal; }""")
+            ok(f'{w}×{h}: ningún texto acaba con una palabra sola en su línea', not hu, hu[:5])
+            pg.evaluate("document.querySelectorAll('#nrvago details').forEach(d => d.open = false)")
             pg.evaluate("document.querySelector('#nrv-ejercicio').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(500)
             ok(f'{w}×{h}: con el ejercicio en pantalla, el botón fijo no tapa sus botones', pg.evaluate("document.querySelector('#nrv-barra').classList.contains('is-fuera')"))
             pg.evaluate("document.querySelector('.nrv-clara').scrollIntoView({ block: 'start' })"); pg.wait_for_timeout(500)

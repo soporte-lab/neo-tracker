@@ -132,17 +132,24 @@ with sync_playwright() as p:
     ok('con el permiso ya dado se suscribe sin enseñar el cuadro', pg.locator('#nrr-avisos').is_hidden() and ['subscribe'] in sim(pg)['llamadas'] and ve(pg)['empezar'])
     ctx.close()
 
-    # 4b · Cuenta gratuita, al terminar: el botón para leer el módulo VII, que lleva a su página en la app
-    pg, ctx, f, errs, fuera = abrir(b, '?rec=07:45&sus=1&permiso=granted&lang=fr', reloj=True)
+    # 4b · Con el curso gratuito (registrada desde la landing), al terminar: el botón para leer el módulo VII
+    pg, ctx, f, errs, fuera = abrir(b, '?rec=07:45&sus=1&permiso=granted&lang=fr&curso=1', reloj=True)
     f.get_by_role('button', name='Commencer').click(); pg.clock.run_for(100)
     pg.clock.fast_forward(int((4 + TOTAL + 0.5) * 1000)); pg.clock.run_for(200); pg.clock.fast_forward(6200); pg.clock.run_for(300)
     pg.wait_for_function("window.__sim.llamadas.some(l => l[0] === '/hecho')", timeout=5000); pg.clock.run_for(200)
     bm = f.get_by_role('button', name='Lire le module sur le nerf vague')
-    ok('gratis, al terminar: aparece el botón del módulo', bm.is_visible() and ve(pg)['racha'] != '', ve(pg))
+    ok('con el curso gratuito, al terminar: aparece el botón del módulo', bm.is_visible() and ve(pg)['racha'] != '', ve(pg))
     pg.screenshot(path=str(OUT / 'gratis-fin.png'))
     idas = []; pg.on('framenavigated', lambda fr: idas.append(fr.url) if fr == pg.main_frame else None)
     bm.click(); pg.wait_for_timeout(600)
     ok('y lleva a la página del módulo en su idioma (/fr/nr30/m07/)', any(u.endswith('/fr/nr30/m07/') for u in idas), idas)
+    ctx.close()
+
+    pg, ctx, f, errs, fuera = abrir(b, '?rec=07:45&sus=1&permiso=granted', reloj=True)
+    f.get_by_role('button', name='Empezar').click(); pg.clock.run_for(100)
+    pg.clock.fast_forward(int((4 + TOTAL + 0.5) * 1000)); pg.clock.run_for(200); pg.clock.fast_forward(6200); pg.clock.run_for(300)
+    pg.wait_for_function("window.__sim.llamadas.some(l => l[0] === '/hecho')", timeout=5000); pg.clock.run_for(200)
+    ok('cuenta sin el curso (no viene de la landing): al terminar no hay botón del módulo', ve(pg)['estado'] == 'fin' and pg.frames[1].evaluate("document.querySelector('.rsa-modulo').hidden") is True, ve(pg))
     ctx.close()
 
     # 5 · Si la página no contesta (snippet apagado) o se abre fuera de la app, el ejercicio funciona igual

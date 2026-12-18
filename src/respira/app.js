@@ -44,12 +44,12 @@ export function horaPropuesta(ahora = new Date()) {
 
 /** Devuelve lo que la escena necesita ({ pieFin, alTerminar }) y `montar(raiz)` para lo de la pantalla de inicio. */
 export function crearApp(puente, T = TEXTOS_APP_ES, lang = 'es') {
-  let estado = null;                       // { exige, rec: { activo, hora }, racha, hoy }, o null si la app no contesta
+  let estado = null;                       // { exige, curso, rec: { activo, hora }, racha, hoy }, o null si la app no contesta
   let avisos = null;                       // { supported, permission, subscribed, needsInstall }
   let raiz = null, editando = false;
 
   const racha = el('p', 'rsa-racha'); racha.hidden = true;
-  // Con cuenta gratuita, al terminar: el módulo VII, que puede leer entero (no existe en árabe)
+  // Con el curso gratuito (cuentas registradas desde la landing), al terminar: el módulo VII (no existe en árabe)
   const modulo = el('button', 'rsa-modulo', T.modulo); modulo.type = 'button'; modulo.hidden = true;
   modulo.addEventListener('click', () => puente.ir('/nr30/m07/'));
 
@@ -80,7 +80,7 @@ export function crearApp(puente, T = TEXTOS_APP_ES, lang = 'es') {
   function pinta(mensaje) {
     if (estado && estado.racha > 0) { racha.textContent = T.racha(estado.racha); racha.hidden = false; } else racha.hidden = true;
     const exige = !!(estado && estado.exige), ok = puesto();
-    modulo.hidden = !(exige && lang !== 'ea');
+    modulo.hidden = !(estado && estado.curso && lang !== 'ea');
     const cerrada = exige && (!ok || editando);
     if (raiz) raiz.dataset.puerta = cerrada ? 'cerrada' : 'abierta';
     caja.hidden = !cerrada;

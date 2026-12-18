@@ -24,12 +24,12 @@
       </div>
     </div>
 <script>
-// App simulada. Se configura por la URL: ?nr3=1 &rec=08:00 &sus=1 &permiso=default|granted|denied &soporte=0 &instalar=1 &niega=1 &racha=3 &mudo=1
+// App simulada. Se configura por la URL: ?nr3=1 &rec=08:00 &sus=1 &permiso=default|granted|denied &soporte=0 &instalar=1 &niega=1 &racha=3 &mudo=1 &curso=1 &lang=fr
 (function () {
   var q = new URLSearchParams(location.search);
   document.getElementById('nrr-marco').src = '/respira.html?app=1&lang=' + encodeURIComponent(q.get('lang') || 'es');
   var S = window.__sim = { permiso: q.get('permiso') || 'default', suscrito: q.get('sus') === '1', llamadas: [],
-    estado: { exige: q.get('nr3') !== '1', rec: { activo: !!q.get('rec'), hora: q.get('rec') || '' }, hoy: false, racha: +q.get('racha') || 0, total: 0 } };
+    estado: { exige: q.get('nr3') !== '1', curso: q.get('curso') === '1', rec: { activo: !!q.get('rec'), hora: q.get('rec') || '' }, hoy: false, racha: +q.get('racha') || 0, total: 0 } };
   Object.defineProperty(window, 'Notification', { configurable: true, value: { get permission() { return S.permiso; } } });
   window.NRPush = {
     isSupported: function () { return q.get('soporte') !== '0'; },

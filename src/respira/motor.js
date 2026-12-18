@@ -2,24 +2,26 @@
  *
  * Una onda avanza de derecha a izquierda y una luz la recorre: en las crestas se coge aire por la nariz,
  * en los valles se suelta por la nariz, un poco más despacio de lo que entró (módulo VII de NeoRejuvenation 3.0).
- * Nueve niveles; en cada uno la salida se alarga un poco. Cinco minutos, o diez con el doble de respiraciones por nivel.
+ * Diez niveles; en cada uno la salida se alarga un poco. Cinco minutos, o diez con el doble de respiraciones por nivel.
  * El fondo (la foto del lago) lo pone la escena; aquí se pintan la onda, la luz y su reflejo en el agua.
  *
  * crearRespira(lienzo, { niveles, alFase, alNivel, alFin, alTick, reducido, ahora })
  *   → { empezar, pausar, seguir, parar, destruir, estado }
  */
 
-// Suben poco a poco hasta el ritmo del módulo VII (4 entra, 6 sale: nivel 6) y un paso más, sin pasar de 5 y 7.
+// Suben poco a poco hasta el ritmo del módulo VII (4 entra, 6 sale: nivel 7) y un poco más, sin pasar de 5 y 7.
+// Son diez: el reto de la portada habla del 9 y el 10 queda de propina.
 export const NIVELES = [
-  { n: 1, entra: 3,   sale: 3,   veces: 4 },
-  { n: 2, entra: 3,   sale: 4,   veces: 4 },
-  { n: 3, entra: 3.5, sale: 4.5, veces: 4 },
-  { n: 4, entra: 3.5, sale: 5,   veces: 3 },
-  { n: 5, entra: 4,   sale: 5,   veces: 3 },
-  { n: 6, entra: 4,   sale: 6,   veces: 4 },
-  { n: 7, entra: 4.5, sale: 6.5, veces: 3 },
-  { n: 8, entra: 5,   sale: 6.5, veces: 3 },
-  { n: 9, entra: 5,   sale: 7,   veces: 5 },
+  { n: 1,  entra: 3,   sale: 3,   veces: 4 },
+  { n: 2,  entra: 3,   sale: 3.5, veces: 4 },
+  { n: 3,  entra: 3,   sale: 4,   veces: 3 },
+  { n: 4,  entra: 3.5, sale: 4.5, veces: 3 },
+  { n: 5,  entra: 3.5, sale: 5,   veces: 3 },
+  { n: 6,  entra: 4,   sale: 5,   veces: 3 },
+  { n: 7,  entra: 4,   sale: 6,   veces: 4 },
+  { n: 8,  entra: 4.5, sale: 6.5, veces: 3 },
+  { n: 9,  entra: 5,   sale: 6.5, veces: 3 },
+  { n: 10, entra: 5,   sale: 7,   veces: 4 },
 ];
 
 /** Los niveles para una sesión de 5 o de 10 minutos: en la de 10, cada nivel dura el doble. */

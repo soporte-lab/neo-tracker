@@ -67,7 +67,7 @@ with sync_playwright() as p:
     ok('inicio: el texto del módulo VII (seguir la luz, por la nariz, sin contar), el aviso de salud, 5 min elegido y la foto de fondo',
        ini['estado'] == 'inicio' and ini['titulo'] == '¿Llegas al nivel 9?' and 'seguir la luz' in ini['texto'] and 'por la nariz' in ini['texto'] and 'ni contar nada' in ini['texto'] and 'círculo' not in ini['texto']
        and 'mareo' in ini['salud'] and 'médico' in ini['salud'] and ini['dur'] == '5 min:true 10 min:false' and ini['foto'] > 0 and ini['arriba'] == 'none', ini)
-    ok(f'cinco minutos son {TOTAL} s y diez, {TOTAL10} s, con los mismos nueve niveles', 295 <= TOTAL <= 315 and TOTAL10 == 2 * TOTAL and len(FASES10) == 2 * len(FASES) and FASES10[-1]['nivel'] == 9, (TOTAL, TOTAL10))
+    ok(f'cinco minutos son {TOTAL} s y diez, {TOTAL10} s, con los mismos diez niveles', 295 <= TOTAL <= 315 and TOTAL10 == 2 * TOTAL and len(FASES10) == 2 * len(FASES) and FASES10[-1]['nivel'] == 10 and FASES[-1]['nivel'] == 10, (TOTAL, TOTAL10))
     pg.screenshot(path=str(OUT / 'inicio.png'))
 
     # 2 · Preparación: cuatro segundos para soltar el aire
@@ -82,9 +82,9 @@ with sync_playwright() as p:
         e = pg.evaluate(LEE)
         texto = 'Coge aire' if f['tipo'] == 'entra' else 'Suelta el aire'
         sube = f"Nivel {f['nivel']}" if (f['tipo'] == 'entra' and f['k'] == 1) else ''      # solo al empezar un nivel, y se va a los 2,5 s
-        if not (e['abajo'] == texto and e['arriba'] == '' and e['sube'] == sube and e['puntos'] == f['nivel'] and e['nivelLeido'] == f"Nivel {f['nivel']} de 9"):
+        if not (e['abajo'] == texto and e['arriba'] == '' and e['sube'] == sube and e['puntos'] == f['nivel'] and e['nivelLeido'] == f"Nivel {f['nivel']} de 10"):
             mal.append((f['t0'], f['tipo'], e))
-        if f['tipo'] == 'entra' and (f['nivel'], f['k']) in ((4, 1), (9, 4)): pg.screenshot(path=str(OUT / f"nivel{f['nivel']}.png"))
+        if f['tipo'] == 'entra' and (f['nivel'], f['k']) in ((4, 1), (10, 4)): pg.screenshot(path=str(OUT / f"nivel{f['nivel']}.png"))
         if f['tipo'] == 'sale' and (f['nivel'], f['k']) == (5, 2): pg.screenshot(path=str(OUT / 'nivel5.png'))
     ok(f'las {len(FASES)} fases: «Coge aire» o «Suelta el aire», los puntos del nivel, y «Nivel N» solo un momento al subir', not mal, mal[:2])
     ok('el fondo se va cerrando hacia la noche', 0.9 < pg.evaluate(LEE)['noche'] <= 1)
@@ -95,7 +95,7 @@ with sync_playwright() as p:
     ok('al acabar: un momento de calma («Respira a tu ritmo»), sin botones', e['estado'] == 'cierre' and e['abajo'] == 'Respira a tu ritmo' and e['sube'] == '' and not e['mandos'] and pg.evaluate('window.__wlr') >= 1, e)
     pg.clock.fast_forward(6200); pg.clock.run_for(200)
     fin = pg.evaluate("() => ({ estado: document.querySelector('.rsp').dataset.estado, titulo: document.querySelector('.rsp-fin .rsp-titulo').textContent, visible: !document.querySelector('.rsp-fin').hidden })")
-    ok('seis segundos después, la pantalla final', fin['estado'] == 'fin' and fin['visible'] and fin['titulo'] == 'Has llegado al nivel 9' and pg.evaluate("document.querySelector('.rsp-fin .rsp-texto').textContent").startswith('Cinco minutos'), fin)
+    ok('seis segundos después, la pantalla final', fin['estado'] == 'fin' and fin['visible'] and fin['titulo'] == 'Has llegado al nivel 10' and pg.evaluate("document.querySelector('.rsp-fin .rsp-texto').textContent").startswith('Cinco minutos'), fin)
     pg.screenshot(path=str(OUT / 'fin.png'))
     pg.get_by_role('button', name='Otra vez').click(); pg.clock.run_for(100)
     e = pg.evaluate(LEE)

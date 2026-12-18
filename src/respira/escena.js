@@ -3,7 +3,7 @@
  * montarRespira(contenedor, { fondo: {v, h}, textos, minutos, sonido, alTerminar, pieFin, reducido }) → { destruir, empezar }
  *   pieFin(div, { otraVez }): para poner en la pantalla final lo de cada sitio (en la landing, el botón de alta).
  */
-import { crearRespira, nivelesPara } from './motor.js';
+import { crearRespira, nivelesPara, NIVELES } from './motor.js';
 
 export const TEXTOS_ES = {
   reto: '¿Llegas al nivel 9?',
@@ -17,10 +17,10 @@ export const TEXTOS_ES = {
   prepara: 'Suelta todo el aire',
   cierra: 'Respira a tu ritmo',
   nivelN: (n) => `Nivel ${n}`,
-  nivelDe: (n) => `Nivel ${n} de 9`,                      // para lectores de pantalla (a la vista, los puntos)
+  nivelDe: (n, de) => `Nivel ${n} de ${de}`,                   // para lectores de pantalla (a la vista, los puntos)
   pausa: 'Pausa', seguir: 'Seguir', enPausa: 'En pausa', salir: 'Salir',
   sonidoSi: 'Música: sí', sonidoNo: 'Música: no',
-  finTitulo: 'Has llegado al nivel 9',
+  finTitulo: (n) => `Has llegado al nivel ${n}`,
   finTexto: (min) => `${min >= 10 ? 'Diez' : 'Cinco'} minutos con el freno puesto. Hecho cada día a la misma hora, es como mejor funciona.`,
   otraVez: 'Otra vez',
 };
@@ -101,12 +101,12 @@ export function montarRespira(cont, op = {}) {
   const lienzo = el('canvas', 'rsp-lienzo'); lienzo.setAttribute('aria-hidden', 'true');
 
   const arriba = el('div', 'rsp-arriba');
-  const puntos = el('div', 'rsp-niveles'); puntos.setAttribute('role', 'img'); puntos.setAttribute('aria-label', T.nivelDe(0));
-  for (let i = 0; i < 9; i++) puntos.append(el('span'));
+  const puntos = el('div', 'rsp-niveles'); puntos.setAttribute('role', 'img'); puntos.setAttribute('aria-label', T.nivelDe(0, NIVELES.length));
+  for (let i = 0; i < NIVELES.length; i++) puntos.append(el('span'));
   arriba.append(puntos);
   let relojCierre = 0, relojSube = 0, cerrojo = null;
   let minutos = op.minutos >= 10 ? 10 : 5;
-  function marcar(n) { [...puntos.children].forEach((p, i) => p.classList.toggle('is-on', i < n)); puntos.setAttribute('aria-label', T.nivelDe(n)); }
+  function marcar(n) { [...puntos.children].forEach((p, i) => p.classList.toggle('is-on', i < n)); puntos.setAttribute('aria-label', T.nivelDe(n, NIVELES.length)); }
   // Que la pantalla del móvil no se apague durante los cinco minutos
   function despierta() { try { navigator.wakeLock && navigator.wakeLock.request('screen').then((c) => { cerrojo = c; }, () => {}); } catch (e) {} }
   function duerme() { try { cerrojo && cerrojo.release(); } catch (e) {} cerrojo = null; }
@@ -149,7 +149,7 @@ export function montarRespira(cont, op = {}) {
   const bOtra = el('button', 'rsp-boton rsp-boton-2', T.otraVez); bOtra.type = 'button';
   const finPie = el('div', 'rsp-fin-pie');
   const finTxt = el('p', 'rsp-texto', T.finTexto(minutos));
-  fin.append(el('h2', 'rsp-titulo', T.finTitulo), finTxt, finPie, bOtra);
+  fin.append(el('h2', 'rsp-titulo', T.finTitulo(NIVELES.length)), finTxt, finPie, bOtra);
   fin.hidden = true;
 
   raiz.append(cielo, lienzo, arriba, abajo, mandos, inicio, pausa, fin);

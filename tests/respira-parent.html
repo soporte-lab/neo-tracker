@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Página de la app (simulada) · Respira</title>
+<!-- Generada por monta.py desde el snippet NR-RESPIRA: no editar a mano -->
+</head><body style="margin:0">
+    <style>
+    #nrr-marco{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:block;z-index:100000;background:#14100e}
+    #nrr-avisos{position:fixed;top:0;left:0;width:100%;height:100%;z-index:100001;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(20,16,14,.78);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+    #nrr-avisos[hidden]{display:none}
+    #nrr-avisos .nrr-caja{width:100%;max-width:360px;padding:26px 22px 20px;border-radius:20px;background:#f3ede4;color:#2a2420;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+    #nrr-avisos h2{margin:0;font-size:21px;line-height:1.2;font-weight:600;color:#2a2420}
+    #nrr-avisos p{margin:10px 0 0;font-size:15.5px;line-height:1.45;color:#46423d}
+    #nrr-avisos button{display:block;width:100%;min-height:50px;margin-top:18px;border:0;border-radius:999px;background:#b06a44;color:#fff8ef;font-size:16.5px;font-weight:600;cursor:pointer}
+    #nrr-avisos button:disabled{opacity:.6}
+    #nrr-avisos #nrr-avisos-no{margin-top:8px;min-height:44px;background:none;color:#46423d;font-weight:500;font-size:15px}
+    </style>
+    <iframe id="nrr-marco" src="/respira.html?app=1&lang=es" title="Respira" allow="screen-wake-lock; autoplay; vibrate" loading="eager"></iframe>
+    <div id="nrr-avisos" role="dialog" aria-modal="true" aria-labelledby="nrr-avisos-t" hidden>
+      <div class="nrr-caja">
+        <h2 id="nrr-avisos-t">Activa los avisos</h2>
+        <p>Para recordarte tu respiración cada día, la app necesita tu permiso para enviarte avisos.</p>
+        <button type="button" id="nrr-avisos-si">Activar avisos</button>
+        <button type="button" id="nrr-avisos-no">Ahora no</button>
+      </div>
+    </div>
+<script>
+// App simulada. Se configura por la URL: ?nr3=1 &rec=08:00 &sus=1 &permiso=default|granted|denied &soporte=0 &instalar=1 &niega=1 &racha=3 &mudo=1
+(function () {
+  var q = new URLSearchParams(location.search);
+  var S = window.__sim = { permiso: q.get('permiso') || 'default', suscrito: q.get('sus') === '1', llamadas: [],
+    estado: { exige: q.get('nr3') !== '1', rec: { activo: !!q.get('rec'), hora: q.get('rec') || '' }, hoy: false, racha: +q.get('racha') || 0, total: 0 } };
+  Object.defineProperty(window, 'Notification', { configurable: true, value: { get permission() { return S.permiso; } } });
+  window.NRPush = {
+    isSupported: function () { return q.get('soporte') !== '0'; },
+    needsIosInstall: function () { return q.get('instalar') === '1'; },
+    isSubscribed: function () { return Promise.resolve(S.suscrito); },
+    subscribe: function () { S.llamadas.push(['subscribe']); if (q.get('niega') === '1') { S.permiso = 'denied'; return Promise.reject(new Error('denied')); } S.permiso = 'granted'; S.suscrito = true; return Promise.resolve(true); }
+  };
+  var real = window.fetch;
+  window.fetch = function (url, o) {
+    url = String(url); if (url.indexOf('/sim-rest/') !== 0) return real.apply(this, arguments);
+    var ruta = url.slice(9).split('?')[0], c = o && o.body ? JSON.parse(o.body) : null;
+    S.llamadas.push([ruta, c, (o && o.headers && o.headers['X-WP-Nonce']) || '']);
+    if (ruta === '/hecho') { if (!S.estado.hoy) S.estado.racha++; S.estado.hoy = true; S.estado.total++; }
+    if (ruta === '/recordatorio') { S.estado.rec = { activo: !!c.activo, hora: /^\d\d:\d\d$/.test(c.hora || '') ? c.hora : S.estado.rec.hora }; }
+    return Promise.resolve(new Response(JSON.stringify(S.estado), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  };
+})();
+</script>
+<script id="nrr-puente">
+if (new URLSearchParams(location.search).get("mudo") !== "1") {
+(function () {
+  var ORIGEN = location.origin, REST = "/sim-rest", NONCE = "nonce-de-prueba";
+
+  function api(ruta, cuerpo) {
+    var o = { credentials: 'same-origin', headers: { 'X-WP-Nonce': NONCE, 'Content-Type': 'application/json' } };
+    if (cuerpo) { o.method = 'POST'; o.body = JSON.stringify(cuerpo); }
+    return fetch(REST + ruta, o).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw (j && j.message) || r.status; return j; });
+    });
+  }
+
+  // Los avisos tal como los ve este dispositivo: permiso del sistema y suscripción real.
+  function avisos() {
+    var P = window.NRPush, out = { supported: false, permission: 'default', subscribed: false, needsInstall: false };
+    try { out.permission = (window.Notification && window.Notification.permission) || 'default'; } catch (e) {}
+    if (!P) return Promise.resolve(out);
+    try { out.supported = !!P.isSupported(); out.needsInstall = !!(P.needsIosInstall && P.needsIosInstall()); } catch (e) {}
+    if (!out.supported) return Promise.resolve(out);
+    return P.isSubscribed().then(function (s) { out.subscribed = !!s; return out; }, function () { return out; });
+  }
+
+  // El permiso del móvil solo puede pedirse con un toque en esta página (no desde el iframe): por eso este cuadro.
+  var caja = document.getElementById('nrr-avisos'), si = document.getElementById('nrr-avisos-si'), no = document.getElementById('nrr-avisos-no');
+  var espera = null;
+  function pedir() {
+    return new Promise(function (res) {
+      if (espera) espera(false);
+      espera = res; caja.hidden = false;
+      try { si.focus(); } catch (e) {}
+    });
+  }
+  function cerrar(v) { caja.hidden = true; if (espera) { var f = espera; espera = null; f(v); } }
+  si.addEventListener('click', function () {
+    var P = window.NRPush;
+    if (!P) { cerrar(false); return; }
+    si.disabled = true;
+    var fin = function () { si.disabled = false; cerrar(true); };
+    try { P.subscribe().then(fin, fin); } catch (e) { fin(); }
+  });
+  no.addEventListener('click', function () { cerrar(false); });
+
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== ORIGEN || !ev.data || typeof ev.data.type !== 'string') return;
+    var t = ev.data.type, id = ev.data.requestId, p = ev.data.payload || {};
+    if (t.indexOf('nrr-') !== 0 && t !== 'nrp-status' && t !== 'nrp-enable') return;
+    function ok(data) { try { ev.source.postMessage({ type: t, requestId: id, ok: true, data: data }, ORIGEN); } catch (e) {} }
+    function mal(e) { try { ev.source.postMessage({ type: t, requestId: id, ok: false, error: String(e) }, ORIGEN); } catch (x) {} }
+
+    if (t === 'nrr-ping') { ok(null); return; }
+    if (t === 'nrr-estado') { api('/estado?tz=' + encodeURIComponent(String(p.tz || ''))).then(ok, mal); return; }
+    if (t === 'nrr-hecho') { api('/hecho', { minutos: p.minutos, tz: p.tz }).then(ok, mal); return; }
+    if (t === 'nrr-recordatorio') { api('/recordatorio', { activo: !!p.activo, hora: p.hora, tz: p.tz }).then(ok, mal); return; }
+    if (t === 'nrp-status') { avisos().then(ok); return; }
+    if (t === 'nrp-enable') {
+      avisos().then(function (st) {
+        var P = window.NRPush;
+        if (!P || !st.supported || st.subscribed || st.permission === 'denied') { ok(st); return; }
+        if (st.permission === 'granted') { P.subscribe().then(avisos, avisos).then(ok); return; }
+        pedir().then(avisos).then(ok);
+      });
+    }
+  });
+})();
+}
+</script>
+</body></html>

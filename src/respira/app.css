@@ -1,0 +1,29 @@
+/* Respira dentro de la app: volver, días seguidos y recordatorio diario */
+.rsp .rsa-volver{position:absolute;z-index:6;top:max(14px,env(safe-area-inset-top));left:14px;min-height:40px;padding:0 14px 0 12px;border:1px solid rgba(243,237,228,.28);border-radius:999px;
+  background:rgba(20,16,14,.42);font-size:14.5px;font-weight:500;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rsa-volver::before{content:'‹';margin-right:7px;font-size:18px;line-height:1}
+.rsp[data-estado="activo"] .rsa-volver,.rsp[data-estado="cierre"] .rsa-volver{display:none}
+.rsp[data-puerta] .rsp-inicio{padding-top:64px}
+
+/* Sin recordatorio (cuenta gratuita) o mientras se pregunta a la app: ni duración ni botón de empezar */
+.rsp[data-puerta="cerrada"] .rsp-inicio .rsp-dur,.rsp[data-puerta="cerrada"] .rsp-inicio .rsp-boton{display:none}
+.rsp[data-puerta="cargando"] .rsp-inicio .rsp-dur,.rsp[data-puerta="cargando"] .rsp-inicio .rsp-boton{visibility:hidden}
+
+.rsa-racha{margin:14px 0 0;font-size:15.5px;font-weight:600;color:#f6c48a}
+.rsa-rec{margin:20px 0 0;width:100%;max-width:23em;padding:16px 16px 14px;border-radius:18px;background:rgba(20,16,14,.58);border:1px solid rgba(243,237,228,.22);text-shadow:none;text-align:left}
+.rsa-rec[hidden],.rsa-racha[hidden],.rsa-rec-x[hidden],.rsa-rec-p[hidden],.rsa-linea[hidden]{display:none}
+.rsa-rec-t{margin:0;font-size:16.5px;font-weight:600;line-height:1.25}
+.rsa-rec-x{margin:6px 0 0;font-size:14px;line-height:1.4;opacity:.84}
+.rsa-rec-f{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.rsa-rec-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rsp .rsa-rec-h{flex:0 0 auto;min-height:46px;padding:0 12px;border:1px solid rgba(243,237,228,.34);border-radius:12px;background:rgba(243,237,228,.1);color:inherit;
+  font:600 18px/1 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}
+.rsp .rsa-rec-h:focus-visible{outline:2px solid var(--crema);outline-offset:2px}
+.rsp .rsa-rec-b{flex:1 1 9em;min-height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--terra);color:#fff8ef;font-size:15.5px;font-weight:600}
+.rsp .rsa-rec-b:disabled,.rsp .rsa-rec-q:disabled{opacity:.55;cursor:default}
+.rsa-rec-n{margin:10px 0 0;font-size:13.5px;line-height:1.38;color:#f6c48a}
+.rsa-rec-n:empty{display:none}
+.rsa-rec-p{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.rsp .rsa-rec-q{min-height:36px;padding:0;border:0;background:none;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;opacity:.78}
+.rsa-linea{margin:14px 0 0;font-size:14px;opacity:.9;text-shadow:0 1px 10px rgba(15,12,10,.6)}
+.rsp .rsa-linea-b{min-height:36px;padding:0 2px;border:0;background:none;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}

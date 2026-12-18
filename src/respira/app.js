@@ -11,6 +11,8 @@ export const TEXTOS_APP_ES = {
   volver: 'Volver a la app',
   racha: (n) => (n === 1 ? 'Primer día hecho.' : `Llevas ${n} días seguidos.`),
   modulo: 'Leer el módulo del nervio vago',
+  landingTexto: 'Con tu cuenta gratis, la app te avisa cada día a tu hora y puedes ver el vídeo de Antonio y leer el módulo completo.',
+  landingBoton: 'Crear mi cuenta gratis',
   puertaTitulo: 'Activa tu recordatorio para empezar',
   puertaTexto: 'Este ejercicio funciona haciéndolo cada día a la misma hora. Elige la tuya y te avisamos.',
   recTitulo: 'Recordatorio diario',

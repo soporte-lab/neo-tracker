@@ -22,8 +22,12 @@
 /* Durante el ejercicio */
 .rsp-arriba{position:absolute;left:0;right:0;top:7%;padding:0 22px;text-align:center}
 .rsp-arriba,.rsp-abajo{text-shadow:0 1px 14px rgba(15,12,10,.55)}
-.rsp-reto{margin:0;font:500 clamp(26px,6.6vw,40px)/1.1 'Newsreader',Georgia,serif;letter-spacing:-.01em}
-.rsp-frase{margin:10px 0 0;min-height:1.4em;font-size:clamp(15px,3.8vw,18px);line-height:1.4;opacity:.78;transition:opacity .6s}
+/* Los nueve niveles, como puntos que se van encendiendo, y la frase de la meditación */
+.rsp-niveles{display:flex;justify-content:center;gap:9px}
+.rsp-niveles span{width:7px;height:7px;border-radius:50%;background:rgba(243,237,228,.26);transition:background .8s,box-shadow .8s}
+.rsp-niveles span.is-on{background:#f6c48a;box-shadow:0 0 8px rgba(246,196,138,.7)}
+.rsp-frase{margin:18px auto 0;max-width:15em;min-height:2.3em;font:400 clamp(23px,5.9vw,32px)/1.15 'Newsreader',Georgia,serif;letter-spacing:-.008em;text-wrap:balance;transition:opacity .7s}
+.rsp-frase.is-fuera{opacity:0}
 .rsp-abajo{position:absolute;left:0;right:0;top:72%;padding:0 22px;text-align:center}
 .rsp-fase{margin:0;font:400 clamp(32px,8.4vw,48px)/1.05 'Newsreader',Georgia,serif;letter-spacing:-.01em}
 .rsp-cuenta{margin:10px 0 0;font-size:14px;font-weight:500;letter-spacing:.04em;opacity:.66;font-variant-numeric:tabular-nums}
@@ -49,6 +53,7 @@
 .rsp[data-estado="fin"] .rsp-arriba,.rsp[data-estado="fin"] .rsp-abajo,.rsp[data-estado="fin"] .rsp-mandos{display:none}
 .rsp-mandos[hidden]{display:none}
 .rsp[data-estado="inicio"] .rsp-lienzo,.rsp[data-estado="fin"] .rsp-lienzo{opacity:0}
+.rsp[data-estado="cierre"] .rsp-lienzo{opacity:.35}
 .rsp-lienzo{transition:opacity .8s}
 .rsp-boton{text-shadow:none}
 
@@ -56,4 +61,4 @@
   .rsp-arriba{top:8%}
   .rsp-abajo{top:71%}
 }
-@media (prefers-reduced-motion:reduce){.rsp-foto{transform:none}.rsp-frase{transition:none}.rsp-boton{transition:none}}
+@media (prefers-reduced-motion:reduce){.rsp-foto{transform:none}.rsp-frase,.rsp-niveles span,.rsp-lienzo{transition:none}.rsp-boton{transition:none}}

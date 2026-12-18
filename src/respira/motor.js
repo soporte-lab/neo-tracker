@@ -174,7 +174,7 @@ export function crearRespira(lienzo, op = {}) {
 
   return {
     plan,
-    empezar() { inicio = ahora(); pausaEn = null; acumuladoPausa = 0; faseAnterior = null; nivelAnterior = 0; terminado = false; },
+    empezar(prepara = 0) { inicio = ahora() + prepara; pausaEn = null; acumuladoPausa = 0; faseAnterior = null; nivelAnterior = 0; terminado = false; },
     pausar() { if (inicio !== null && pausaEn === null && !terminado) pausaEn = ahora(); },
     seguir() { if (pausaEn !== null) { acumuladoPausa += ahora() - pausaEn; pausaEn = null; } },
     parar() { inicio = null; pausaEn = null; terminado = false; faseAnterior = null; nivelAnterior = 0; },

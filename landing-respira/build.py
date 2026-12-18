@@ -14,7 +14,9 @@ REPO = HERE.parent
 OUT = REPO / 'public/landing-respira'; OUT.mkdir(parents=True, exist_ok=True)
 BASE = 'https://neo-tracker-dun.vercel.app/landing-respira/'
 EJERCICIO = 'https://neo-tracker-dun.vercel.app/respira.html?landing=1&lang=es'
-CTA = sys.argv[1] if len(sys.argv) > 1 else 'https://neorejuvenation.app/respira/'   # sin sesión, esa dirección enseña el alta; con sesión, la herramienta
+# Sin sesión, esa dirección enseña el alta; con sesión, la herramienta. «desde=landing» es lo que activa el curso gratuito
+# a quien ya tiene cuenta y llega con la sesión abierta (snippet 267).
+CTA = sys.argv[1] if len(sys.argv) > 1 else 'https://neorejuvenation.app/respira/?desde=landing'
 EJ_PREVIA = sys.argv[2] if len(sys.argv) > 2 else '/respira.html?landing=1&lang=es'  # en la vista previa, el ejercicio del mismo servidor
 LOGO = 'https://neorejuvenation.com/wp-content/uploads/2021/02/marca-neorejuvenation-2.png'
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'

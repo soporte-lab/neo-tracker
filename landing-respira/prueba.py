@@ -62,7 +62,7 @@ with sync_playwright() as p:
         tres0: q('a[href*="3-0-es"]') ? q('a[href*="3-0-es"]').href : '' } }""")
     ok('titular, firma de Antonio encima y nada del tema de la web', d['h1'] == '¿Llegas al nivel 9?' and d['firma'] == 'Antonio Moll Autor de NeoRejuvenation' and d['tema'] == 'none,none,none' and d['lang'] == 'es', d)
     ok('tipos de NeoRejuvenation 3.0 (Newsreader y Hanken Grotesk) y ninguna raya larga', 'Newsreader' in d['h2'] and 'Hanken' in d['cuerpo'] and not d['raya'], (d['h2'], d['cuerpo']))
-    ok('todos los botones llevan al alta de Respira, con los parámetros de la campaña', len(d['ctas']) == 5 and all(u == 'https://neorejuvenation.app/respira/?utm_source=meta&utm_campaign=respira' for u in d['ctas']), d['ctas'])
+    ok('todos los botones llevan al alta de Respira, marcados como venidos de la landing y con los parámetros de la campaña', len(d['ctas']) == 5 and all(u == 'https://neorejuvenation.app/respira/?desde=landing&utm_source=meta&utm_campaign=respira' for u in d['ctas']), d['ctas'])
     ok('«Ya tengo cuenta» lleva al login con vuelta a Respira; NR 3.0 enlaza a su landing', d['entrar'] == 'https://neorejuvenation.app/respira/?entrar=1' and d['tres0'] == 'https://neorejuvenation.com/3-0-es/', d)
     ok('el ejercicio va en modo landing, con permiso de pantalla encendida; el índice tiene los diez puntos', 'landing=1' in d['marco'] and 'screen-wake-lock' in d['permiso'] and d['indice'] == 10 and d['faq'] == 8, d) if 'permiso' in d else ok('el ejercicio va en modo landing, con permiso de pantalla encendida; el índice tiene los diez puntos', 'landing=1' in d['marco'] and 'screen-wake-lock' in d['permite'] and d['indice'] == 10 and d['faq'] == 8, d)
     pg.screenshot(path=str(OUT / 'escritorio-hero.png'))
@@ -83,7 +83,7 @@ with sync_playwright() as p:
     ok('al terminar ofrece crear la cuenta gratis', fin['estado'] == 'fin' and fin['boton'] == 'Crear mi cuenta gratis' and 'vídeo de Antonio' in fin['texto'], fin)
     pg.locator('#nrv-ejercicio').scroll_into_view_if_needed(); pg.screenshot(path=str(OUT / 'movil-fin-ejercicio.png'))
     f.get_by_role('button', name='Crear mi cuenta gratis').click(); pg.clock.run_for(300); pg.wait_for_timeout(500)
-    ok('y ese botón lleva al alta con la campaña', idas == ['https://neorejuvenation.app/respira/?utm_source=meta'], idas)
+    ok('y ese botón lleva al alta con la campaña', idas == ['https://neorejuvenation.app/respira/?desde=landing&utm_source=meta'], idas)
     ctx.close()
 
     # 3 · Tamaños: nada se sale, el botón fijo del móvil aparece y se retira al final

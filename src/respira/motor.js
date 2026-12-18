@@ -9,16 +9,17 @@
  *   → { empezar, pausar, seguir, parar, destruir, estado }
  */
 
+// Suben poco a poco hasta el ritmo del módulo VII (4 entra, 6 sale: nivel 6) y un paso más, sin pasar de 5 y 7.
 export const NIVELES = [
-  { n: 1, entra: 3, sale: 3, veces: 3 },
-  { n: 2, entra: 3, sale: 4, veces: 3 },
-  { n: 3, entra: 4, sale: 5, veces: 3 },
-  { n: 4, entra: 4, sale: 6, veces: 3 },
-  { n: 5, entra: 5, sale: 6, veces: 3 },
-  { n: 6, entra: 5, sale: 7, veces: 3 },
-  { n: 7, entra: 5, sale: 8, veces: 3 },
-  { n: 8, entra: 6, sale: 8, veces: 3 },
-  { n: 9, entra: 6, sale: 9, veces: 4 },
+  { n: 1, entra: 3,   sale: 3,   veces: 4 },
+  { n: 2, entra: 3,   sale: 4,   veces: 4 },
+  { n: 3, entra: 3.5, sale: 4.5, veces: 4 },
+  { n: 4, entra: 3.5, sale: 5,   veces: 3 },
+  { n: 5, entra: 4,   sale: 5,   veces: 3 },
+  { n: 6, entra: 4,   sale: 6,   veces: 4 },
+  { n: 7, entra: 4.5, sale: 6.5, veces: 3 },
+  { n: 8, entra: 5,   sale: 6.5, veces: 3 },
+  { n: 9, entra: 5,   sale: 7,   veces: 5 },
 ];
 
 /** Los niveles para una sesión de 5 o de 10 minutos: en la de 10, cada nivel dura el doble. */
@@ -120,23 +121,14 @@ export function crearRespira(lienzo, op = {}) {
     trazo(desde, t, 'rgba(243,237,228,0.95)', 2.6);
     trazo(t, hasta, 'rgba(243,237,228,0.32)', 1.6);
 
-    // En la onda, solo los segundos: arriba lo que dura la entrada, abajo lo que dura la salida.
-    // Y un anillo pequeño sobre la línea donde empieza cada nivel.
-    ctx.font = `500 ${w > 700 ? 15 : 13.5}px 'Hanken Grotesk', system-ui, sans-serif`;
-    ctx.textAlign = 'center';
+    // En la onda no hay números («no hace falta contar nada; la luz lleva el ritmo»):
+    // solo un anillo pequeño sobre la línea donde empieza cada nivel.
     for (const f of plan.fases) {
-      const xf = X(f.t0 + f.dur);
-      if (xf > -40 && xf < w + 40) {
-        ctx.fillStyle = `rgba(243,237,228,${f.t0 + f.dur <= t ? 0.45 : 0.72})`;
-        if (f.tipo === 'entra') { ctx.textBaseline = 'bottom'; ctx.fillText(String(f.dur), xf, g.cresta - 11); }
-        else { ctx.textBaseline = 'top'; ctx.fillText(String(f.dur), xf, g.valle + 11); }
-      }
-      if (f.tipo === 'entra' && f.k === 1 && f.t0 > t) {
-        const xn = X(f.t0);
-        if (xn > -10 && xn < w + 10) {
-          ctx.fillStyle = '#2a2420'; ctx.strokeStyle = 'rgba(246,196,138,0.85)'; ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.arc(xn, g.valle, 4.5, 0, 6.2832); ctx.fill(); ctx.stroke();
-        }
+      if (f.tipo !== 'entra' || f.k !== 1 || f.t0 <= t) continue;
+      const xn = X(f.t0);
+      if (xn > -10 && xn < w + 10) {
+        ctx.fillStyle = '#2a2420'; ctx.strokeStyle = 'rgba(246,196,138,0.85)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(xn, g.valle, 4.5, 0, 6.2832); ctx.fill(); ctx.stroke();
       }
     }
 

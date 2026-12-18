@@ -91,8 +91,8 @@ with sync_playwright() as p:
         pg, ctx, errs, idas = abrir(b, w, h)
         m = pg.evaluate("""() => { const q = s => document.querySelector(s), R = e => e.getBoundingClientRect(), b = q('#nrv-barra'), mk = q('#nrv-ejercicio');
           return { ancho: document.documentElement.scrollWidth > innerWidth + 1, barra: getComputedStyle(b).display !== 'none' && !b.classList.contains('is-fuera'), marco: [Math.round(R(mk).width), Math.round(R(mk).height)],
-            h1: Math.round(parseFloat(getComputedStyle(q('.nrv-h1')).fontSize)), ve: Math.max(0, Math.min(innerHeight, R(mk).bottom) - Math.max(0, R(mk).top)) / R(mk).height, firma: Math.round(R(q('.nrv-firma img')).width), encima: R(q('.nrv-firma')).bottom <= R(q('.nrv-h1')).top + 1 } }""")
-        ok(f'{w}×{h}: no se sale de ancho, la firma (100 px) va encima del titular y el ejercicio tiene tamaño de móvil', not m['ancho'] and m['firma'] == 100 and m['encima'] and 270 <= m['marco'][0] <= 430 and m['marco'][1] >= 500
+            h1: Math.round(parseFloat(getComputedStyle(q('.nrv-h1')).fontSize)), fondo: getComputedStyle(q('.nrv-firma img')).backgroundColor + ' ' + getComputedStyle(q('.nrv-firma img')).borderRadius, ve: Math.max(0, Math.min(innerHeight, R(mk).bottom) - Math.max(0, R(mk).top)) / R(mk).height, firma: Math.round(R(q('.nrv-firma img')).width), encima: R(q('.nrv-firma')).bottom <= R(q('.nrv-h1')).top + 1 } }""")
+        ok(f'{w}×{h}: no se sale de ancho, la firma (100 px, sobre un círculo blanco) va encima del titular y el ejercicio tiene tamaño de móvil', not m['ancho'] and m['firma'] == 100 and m['fondo'] == 'rgb(255, 255, 255) 50%' and m['encima'] and 270 <= m['marco'][0] <= 430 and m['marco'][1] >= 500
            and m['barra'] == (w < 940 and m['ve'] < .5) and not errs, m)
         if w < 940:
             pg.evaluate("document.querySelector('#nrv-ejercicio').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(500)

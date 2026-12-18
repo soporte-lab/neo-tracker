@@ -1,0 +1,59 @@
+/* Respira · escena. Paleta de NeoRejuvenation 3.0: taupe #46423D, terracota #B06A44 / #C9825A, crema #F3EDE4.
+   Letras: Newsreader (lo que se lee grande) y Hanken Grotesk (lo pequeño). --noche va de 0 a 1 con el ejercicio. */
+.rsp{--noche:0;--crema:#f3ede4;--terra:#b06a44;--terra-2:#c9825a;--hz:60%;
+  position:relative;width:100%;height:100%;overflow:hidden;color:var(--crema);background:#1d1917;
+  font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rsp *{box-sizing:border-box}
+.rsp button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rsp button:focus-visible{outline:2px solid var(--crema);outline-offset:3px}
+
+/* Fondo: la foto del lago al anochecer (vertical en el móvil, horizontal en pantallas anchas), con el horizonte
+   siempre al 60 % del alto; se acerca muy despacio mientras se respira y un velo la oscurece para que se lea el texto */
+.rsp-cielo,.rsp-velo{position:absolute;inset:0}
+.rsp-cielo{background:#1d1917}
+.rsp-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;
+  transform:scale(calc(1 + var(--noche) * .07));transform-origin:50% 60%}
+.rsp-velo{background:linear-gradient(180deg,rgba(20,16,14,.5) 0%,rgba(20,16,14,.12) 30%,rgba(20,16,14,0) 52%,rgba(20,16,14,.1) 66%,rgba(20,16,14,.5) 100%);
+  opacity:calc(.75 + var(--noche) * .25)}
+@media (min-aspect-ratio:1/1){.rsp-foto{object-position:50% 58.6%;transform-origin:50% 58.6%}.rsp{--hz:58.6%}}
+.rsp-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* Durante el ejercicio */
+.rsp-arriba{position:absolute;left:0;right:0;top:7%;padding:0 22px;text-align:center}
+.rsp-arriba,.rsp-abajo{text-shadow:0 1px 14px rgba(15,12,10,.55)}
+.rsp-reto{margin:0;font:500 clamp(26px,6.6vw,40px)/1.1 'Newsreader',Georgia,serif;letter-spacing:-.01em}
+.rsp-frase{margin:10px 0 0;min-height:1.4em;font-size:clamp(15px,3.8vw,18px);line-height:1.4;opacity:.78;transition:opacity .6s}
+.rsp-abajo{position:absolute;left:0;right:0;top:72%;padding:0 22px;text-align:center}
+.rsp-fase{margin:0;font:400 clamp(32px,8.4vw,48px)/1.05 'Newsreader',Georgia,serif;letter-spacing:-.01em}
+.rsp-cuenta{margin:10px 0 0;font-size:14px;font-weight:500;letter-spacing:.04em;opacity:.66;font-variant-numeric:tabular-nums}
+.rsp-mandos{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+.rsp-mando{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(243,237,228,.28);background:rgba(243,237,228,.08);font-size:14px;font-weight:500}
+.rsp-mando:hover{background:rgba(243,237,228,.16)}
+
+/* Capas: inicio, pausa y final */
+.rsp-capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:28px 26px;text-align:center;
+  background:linear-gradient(180deg,rgba(20,16,14,.2),rgba(20,16,14,.5));backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);text-shadow:0 1px 16px rgba(15,12,10,.6)}
+.rsp-capa[hidden]{display:none}
+.rsp-titulo{margin:0;font:500 clamp(30px,7.6vw,46px)/1.08 'Newsreader',Georgia,serif;letter-spacing:-.012em;max-width:14em}
+.rsp-texto{margin:16px 0 0;max-width:30em;font-size:clamp(16px,4vw,18px);line-height:1.5;opacity:.9}
+.rsp-salud{margin:22px 0 0;max-width:32em;font-size:13.5px;line-height:1.45;opacity:.66}
+.rsp-boton{margin-top:26px;min-height:52px;padding:0 34px;border:0;border-radius:999px;background:var(--terra);color:#fff8ef;font-size:17px;font-weight:600;
+  box-shadow:0 10px 26px rgba(176,106,68,.35);transition:background .2s,transform .2s}
+.rsp-boton:hover{background:#9c5b38}
+.rsp-boton:active{transform:scale(.98)}
+.rsp-boton-2{background:transparent;border:1px solid rgba(243,237,228,.4);box-shadow:none;font-weight:500}
+.rsp-boton-2:hover{background:rgba(243,237,228,.1)}
+.rsp-fin-pie:empty{display:none}
+.rsp[data-estado="inicio"] .rsp-arriba,.rsp[data-estado="inicio"] .rsp-abajo,.rsp[data-estado="inicio"] .rsp-mandos,
+.rsp[data-estado="fin"] .rsp-arriba,.rsp[data-estado="fin"] .rsp-abajo,.rsp[data-estado="fin"] .rsp-mandos{display:none}
+.rsp-mandos[hidden]{display:none}
+.rsp[data-estado="inicio"] .rsp-lienzo,.rsp[data-estado="fin"] .rsp-lienzo{opacity:0}
+.rsp-lienzo{transition:opacity .8s}
+.rsp-boton{text-shadow:none}
+
+@media (min-width:700px){
+  .rsp-arriba{top:8%}
+  .rsp-abajo{top:71%}
+}
+@media (prefers-reduced-motion:reduce){.rsp-foto{transform:none}.rsp-frase{transition:none}.rsp-boton{transition:none}}

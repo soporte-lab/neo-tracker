@@ -112,7 +112,7 @@ export function montarRespira(cont, op = {}) {
   const puntos = el('div', 'rsp-niveles'); puntos.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < 9; i++) puntos.append(el('span'));
   const frase = el('p', 'rsp-frase', '');
-  arriba.append(puntos, frase);
+  arriba.append(puntos);
   let fraseActual = '', relojFrase = 0, relojCierre = 0, cerrojo = null;
   function decir(txt) {                                    // la frase cambia con un fundido
     if (txt === fraseActual) return;
@@ -129,7 +129,7 @@ export function montarRespira(cont, op = {}) {
   const abajo = el('div', 'rsp-abajo');
   const fase = el('p', 'rsp-fase'); fase.setAttribute('aria-live', 'polite');
   const cuenta = el('p', 'rsp-cuenta');
-  abajo.append(fase, cuenta);
+  abajo.append(frase, fase, cuenta);                       // la frase, justo encima de «Coge aire»: se lee todo en el mismo sitio
 
   const mandos = el('div', 'rsp-mandos');
   const bPausa = el('button', 'rsp-mando', T.pausa); bPausa.type = 'button';

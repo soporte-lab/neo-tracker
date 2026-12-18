@@ -22,11 +22,12 @@
 /* Durante el ejercicio */
 .rsp-arriba{position:absolute;left:0;right:0;top:7%;padding:0 22px;text-align:center}
 .rsp-arriba,.rsp-abajo{text-shadow:0 1px 14px rgba(15,12,10,.55)}
-/* Los nueve niveles, como puntos que se van encendiendo, y la frase de la meditación */
+/* Arriba, los nueve niveles como puntos que se van encendiendo. La frase de la meditación va abajo, pegada a «Coge aire» */
 .rsp-niveles{display:flex;justify-content:center;gap:9px}
 .rsp-niveles span{width:7px;height:7px;border-radius:50%;background:rgba(243,237,228,.26);transition:background .8s,box-shadow .8s}
 .rsp-niveles span.is-on{background:#f6c48a;box-shadow:0 0 8px rgba(246,196,138,.7)}
-.rsp-frase{margin:18px auto 0;max-width:15em;min-height:2.3em;font:400 clamp(23px,5.9vw,32px)/1.15 'Newsreader',Georgia,serif;letter-spacing:-.008em;text-wrap:balance;transition:opacity .7s}
+.rsp-frase{position:absolute;left:50%;bottom:100%;width:min(100% - 44px,17em);margin:0 0 12px;transform:translateX(-50%);
+  font:400 clamp(19px,5vw,25px)/1.2 'Newsreader',Georgia,serif;letter-spacing:-.005em;color:rgba(243,237,228,.86);text-wrap:balance;transition:opacity .7s}   /* crece hacia arriba: «Coge aire» no se mueve */
 .rsp-frase.is-fuera{opacity:0}
 .rsp-abajo{position:absolute;left:0;right:0;top:72%;padding:0 22px;text-align:center}
 .rsp-fase{margin:0;font:400 clamp(32px,8.4vw,48px)/1.05 'Newsreader',Georgia,serif;letter-spacing:-.01em}

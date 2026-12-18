@@ -71,6 +71,7 @@ with sync_playwright() as p:
     e = pg.evaluate(LEE)
     ok('al empezar: «Suelta todo el aire», sin nivel todavía y con la pantalla despierta', e['estado'] == 'activo' and e['fase'] == 'Suelta todo el aire' and e['cuenta'] == '' and e['frase'] == 'Ponte cómodo y cierra la boca' and e['puntos'] == 0 and pg.evaluate('window.__wl') == 1, e)
     ok('durante el ejercicio ya no sale «¿Llegas al nivel 9?»', '¿Llegas al nivel 9?' not in pg.inner_text('.rsp-arriba') + pg.inner_text('.rsp-abajo'))
+    ok('arriba solo quedan los puntos de nivel; la frase está en el bloque de abajo', pg.inner_text('.rsp-arriba').strip() == '' and pg.locator('.rsp-abajo .rsp-frase').count() == 1)
 
     # 3 · Cada respiración: fase, nivel, puntos y su frase
     mal = []
@@ -125,16 +126,16 @@ with sync_playwright() as p:
         pg.get_by_role('button', name='Empezar').click(); pg.clock.run_for(100)
         r = Reloj(pg); r.t = -PREP + 0.1; r.ir(1)
         m = pg.evaluate("""(frases) => { const q = s => document.querySelector(s), fr = q('.rsp-frase'), R = e => e.getBoundingClientRect();
-          const lh = parseFloat(getComputedStyle(fr).lineHeight); let lineas = 0, ancho = 0;
-          for (const t of frases) { fr.textContent = t; lineas = Math.max(lineas, Math.round(R(fr).height / lh)); ancho = Math.max(ancho, fr.scrollWidth); }
-          fr.textContent = frases[6];
-          const cresta = innerHeight * (innerWidth > 700 ? 0.47 - 0.17 : 0.45 - 0.15);
-          return { lineas, frBottom: Math.round(R(fr).bottom), rotuloTop: Math.round(cresta - 12 - 16), cabe: ancho <= innerWidth - 40,
-            abajoTop: Math.round(R(q('.rsp-abajo')).top), valle: Math.round(innerHeight * (innerWidth > 700 ? 0.47 : 0.45) + 55),
+          const lh = parseFloat(getComputedStyle(fr).lineHeight); let lineas = 0, arriba = 1e9; const faseTop = new Set();
+          for (const t of frases) { fr.textContent = t; lineas = Math.max(lineas, Math.round(R(fr).height / lh)); arriba = Math.min(arriba, R(fr).top); faseTop.add(Math.round(R(q('.rsp-fase')).top)); }
+          fr.textContent = frases[18];
+          return { lineas, frTop: Math.round(arriba), valle: Math.round(innerHeight * (innerWidth > 700 ? 0.47 : 0.45) + 55), cabe: R(fr).left >= 20 && R(fr).right <= innerWidth - 20,
+            pegada: Math.round(R(q('.rsp-fase')).top - R(fr).bottom), faseQuieta: faseTop.size === 1, puntosTop: Math.round(R(q('.rsp-niveles')).top),
             mandosTop: Math.round(R(q('.rsp-mandos')).top), cuentaBottom: Math.round(R(q('.rsp-cuenta')).bottom), desborda: document.documentElement.scrollWidth > innerWidth + 1 || document.documentElement.scrollHeight > innerHeight + 1 } }""",
           frases_todas + ['Ponte cómodo y cierra la boca', 'Quédate un momento así'])
-        ok(f'{w}×{h}: la frase cabe en dos líneas, por encima de la onda; el texto de abajo, entre la onda y los botones',
-           m['lineas'] <= 2 and m['cabe'] and m['frBottom'] <= m['rotuloTop'] and m['abajoTop'] >= m['valle'] and m['cuentaBottom'] <= m['mandosTop'] - 8 and not m['desborda'] and not errs, m)
+        ok(f'{w}×{h}: la frase va pegada encima de «Coge aire» (que no se mueve), en dos líneas como mucho, entre la onda y los botones',
+           m['lineas'] <= 2 and m['cabe'] and 8 <= m['pegada'] <= 16 and m['faseQuieta'] and m['frTop'] >= m['valle'] and m['cuentaBottom'] <= m['mandosTop'] - 8 and m['puntosTop'] > 20 and not m['desborda'] and not errs, m)
+        if (w, h) in ((320, 568), (1280, 720)): pg.screenshot(path=str(OUT / f'tam-{w}.png'))
         ctx.close()
 
     # 7 · Con «reducir movimiento», la frase cambia sin fundido y la foto no se mueve

@@ -59,7 +59,8 @@ with sync_playwright() as p:
     s, e = sim(pg), ve(pg)
     hecho = [l for l in s['llamadas'] if l[0] == '/hecho']
     ok('al terminar se apunta la sesión (5 min, zona horaria y nonce de la página)', len(hecho) == 1 and hecho[0][1] == {'minutos': 5, 'tz': 'Europe/Madrid'} and hecho[0][2] == 'nonce-de-prueba', hecho)
-    ok('pantalla final: «Primer día hecho.» y nada del recordatorio', e['estado'] == 'fin' and e['racha'] == 'Primer día hecho.' and not e['caja'] and e['linea'] == '' and e['volver'], e)
+    ok('pantalla final: «Primer día hecho.», nada del recordatorio y, con NR 3.0, sin botón del módulo', e['estado'] == 'fin' and e['racha'] == 'Primer día hecho.' and not e['caja'] and e['linea'] == '' and e['volver']
+       and pg.frames[1].evaluate("document.querySelector('.rsa-modulo').hidden") is True, e)
     ok('NR 3.0: en ningún momento se pide permiso de avisos ni se toca el recordatorio', not [l for l in s['llamadas'] if l[0] in ('subscribe', '/recordatorio')] and pg.locator('#nrr-avisos').is_hidden(), s['llamadas'])
     pg.screenshot(path=str(OUT / 'nr3-fin.png'))
     ok('NR 3.0: sin errores ni peticiones fuera', not errs and not fuera, (errs, fuera))
@@ -129,6 +130,19 @@ with sync_playwright() as p:
     f.get_by_role('button', name='Activar recordatorio').click()
     f.locator('.rsp[data-puerta="abierta"]').wait_for(timeout=5000)
     ok('con el permiso ya dado se suscribe sin enseñar el cuadro', pg.locator('#nrr-avisos').is_hidden() and ['subscribe'] in sim(pg)['llamadas'] and ve(pg)['empezar'])
+    ctx.close()
+
+    # 4b · Cuenta gratuita, al terminar: el botón para leer el módulo VII, que lleva a su página en la app
+    pg, ctx, f, errs, fuera = abrir(b, '?rec=07:45&sus=1&permiso=granted&lang=fr', reloj=True)
+    f.get_by_role('button', name='Commencer').click(); pg.clock.run_for(100)
+    pg.clock.fast_forward(int((4 + TOTAL + 0.5) * 1000)); pg.clock.run_for(200); pg.clock.fast_forward(6200); pg.clock.run_for(300)
+    pg.wait_for_function("window.__sim.llamadas.some(l => l[0] === '/hecho')", timeout=5000); pg.clock.run_for(200)
+    bm = f.get_by_role('button', name='Lire le module sur le nerf vague')
+    ok('gratis, al terminar: aparece el botón del módulo', bm.is_visible() and ve(pg)['racha'] != '', ve(pg))
+    pg.screenshot(path=str(OUT / 'gratis-fin.png'))
+    idas = []; pg.on('framenavigated', lambda fr: idas.append(fr.url) if fr == pg.main_frame else None)
+    bm.click(); pg.wait_for_timeout(600)
+    ok('y lleva a la página del módulo en su idioma (/fr/nr30/m07/)', any(u.endswith('/fr/nr30/m07/') for u in idas), idas)
     ctx.close()
 
     # 5 · Si la página no contesta (snippet apagado) o se abre fuera de la app, el ejercicio funciona igual

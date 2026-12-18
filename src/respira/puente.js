@@ -49,6 +49,8 @@ export function crearPuente(lang = 'es') {
     avisos: () => tras(() => enviar('nrp-status', null, 5000)),
     // Si hay que pedir permiso, la página de la app enseña su botón (el permiso solo puede pedirse con un toque allí)
     activarAvisos: () => tras(() => enviar('nrp-enable', null, 180000)),
-    salir() { try { window.top.location.href = (origen !== '*' ? origen : APP) + (lang && lang !== 'es' ? '/' + lang : '') + '/home/'; } catch (e) {} },
+    // Llevar la página de la app a otra ruta suya, en el idioma en que está
+    ir(ruta) { try { window.top.location.href = (origen !== '*' ? origen : APP) + (lang && lang !== 'es' ? '/' + lang : '') + ruta; } catch (e) {} },
+    salir() { this.ir('/home/'); },
   };
 }

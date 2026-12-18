@@ -24,7 +24,7 @@ document.documentElement.dir = lang === 'ea' ? 'rtl' : 'ltr';
 
 const puente = crearPuente(lang);
 const enApp = puente.dentro && consulta.get('app') === '1';
-const app = enApp ? crearApp(puente, T) : null;
+const app = enApp ? crearApp(puente, T, lang) : null;
 const escena = montarRespira(document.getElementById('root'), {
   fondo: { v: fondoV, h: fondoH },
   textos: T,

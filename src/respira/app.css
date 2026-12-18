@@ -11,6 +11,8 @@
 .rsp[data-puerta="cargando"] .rsp-inicio .rsp-dur,.rsp[data-puerta="cargando"] .rsp-inicio .rsp-boton{visibility:hidden}
 
 .rsa-racha{margin:14px 0 0;font-size:15.5px;font-weight:600;color:#f6c48a}
+.rsp .rsa-modulo{margin-top:18px;min-height:50px;padding:0 26px;border:0;border-radius:999px;background:var(--crema);color:#2a2420;font-size:16px;font-weight:600;text-shadow:none}
+.rsa-modulo[hidden]{display:none}
 .rsa-rec{margin:20px 0 0;width:100%;max-width:23em;padding:16px 16px 14px;border-radius:18px;background:rgba(20,16,14,.58);border:1px solid rgba(243,237,228,.22);text-shadow:none;text-align:start}
 .rsa-rec[hidden],.rsa-racha[hidden],.rsa-rec-x[hidden],.rsa-rec-p[hidden],.rsa-linea[hidden]{display:none}
 .rsa-rec-t{margin:0;font-size:16.5px;font-weight:600;line-height:1.25}

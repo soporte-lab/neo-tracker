@@ -10,6 +10,7 @@ import './app.css';
 export const TEXTOS_APP_ES = {
   volver: 'Volver a la app',
   racha: (n) => (n === 1 ? 'Primer día hecho.' : `Llevas ${n} días seguidos.`),
+  modulo: 'Leer el módulo del nervio vago',
   puertaTitulo: 'Activa tu recordatorio para empezar',
   puertaTexto: 'Este ejercicio funciona haciéndolo cada día a la misma hora. Elige la tuya y te avisamos.',
   recTitulo: 'Recordatorio diario',
@@ -42,12 +43,15 @@ export function horaPropuesta(ahora = new Date()) {
 }
 
 /** Devuelve lo que la escena necesita ({ pieFin, alTerminar }) y `montar(raiz)` para lo de la pantalla de inicio. */
-export function crearApp(puente, T = TEXTOS_APP_ES) {
+export function crearApp(puente, T = TEXTOS_APP_ES, lang = 'es') {
   let estado = null;                       // { exige, rec: { activo, hora }, racha, hoy }, o null si la app no contesta
   let avisos = null;                       // { supported, permission, subscribed, needsInstall }
   let raiz = null, editando = false;
 
   const racha = el('p', 'rsa-racha'); racha.hidden = true;
+  // Con cuenta gratuita, al terminar: el módulo VII, que puede leer entero (no existe en árabe)
+  const modulo = el('button', 'rsa-modulo', T.modulo); modulo.type = 'button'; modulo.hidden = true;
+  modulo.addEventListener('click', () => puente.ir('/nr30/m07/'));
 
   // Tarjeta del recordatorio (solo cuentas gratuitas)
   const caja = el('div', 'rsa-rec'); caja.hidden = true;
@@ -76,6 +80,7 @@ export function crearApp(puente, T = TEXTOS_APP_ES) {
   function pinta(mensaje) {
     if (estado && estado.racha > 0) { racha.textContent = T.racha(estado.racha); racha.hidden = false; } else racha.hidden = true;
     const exige = !!(estado && estado.exige), ok = puesto();
+    modulo.hidden = !(exige && lang !== 'ea');
     const cerrada = exige && (!ok || editando);
     if (raiz) raiz.dataset.puerta = cerrada ? 'cerrada' : 'abierta';
     caja.hidden = !cerrada;
@@ -129,7 +134,7 @@ export function crearApp(puente, T = TEXTOS_APP_ES) {
   cambiar.addEventListener('click', () => { editando = true; pinta(); hora.focus({ preventScroll: true }); });
 
   return {
-    pieFin(div) { div.append(racha); },
+    pieFin(div) { div.append(racha, modulo); },
     alTerminar(r) {
       puente.hecho(r && r.segundos > 450 ? 10 : 5).then((e) => { if (e) { estado = e; pinta(); } });
     },

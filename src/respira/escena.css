@@ -21,24 +21,32 @@
 
 /* Durante el ejercicio */
 .rsp-arriba{position:absolute;left:0;right:0;top:7%;padding:0 22px;text-align:center}
-.rsp-arriba,.rsp-abajo{text-shadow:0 1px 14px rgba(15,12,10,.55)}
+.rsp-arriba,.rsp-abajo{text-shadow:0 1px 3px rgba(15,12,10,.55),0 0 18px rgba(15,12,10,.7)}
 /* Arriba, los nueve niveles como puntos que se van encendiendo. Abajo, una sola línea: «Coge aire» o «Suelta el aire» */
 .rsp-niveles{display:flex;justify-content:center;gap:9px}
 .rsp-niveles span{width:7px;height:7px;border-radius:50%;background:rgba(243,237,228,.26);transition:background .8s,box-shadow .8s}
 .rsp-niveles span.is-on{background:#f6c48a;box-shadow:0 0 8px rgba(246,196,138,.7)}
-.rsp-abajo{position:absolute;left:0;right:0;top:72%;padding:0 22px;text-align:center}
-.rsp-fase{margin:0;font:400 clamp(32px,8.4vw,48px)/1.05 'Newsreader',Georgia,serif;letter-spacing:-.01em}
+.rsp-abajo{position:absolute;left:0;right:0;top:calc(var(--valle,45%) + 38px);padding:0 22px;text-align:center}   /* justo debajo de la onda: se mira a un solo sitio */
+.rsp-fase{margin:0;font:400 clamp(25px,6.6vw,34px)/1.1 'Newsreader',Georgia,serif;letter-spacing:-.008em}
+.rsp-sube{margin:7px 0 0;font-size:14px;font-weight:600;letter-spacing:.05em;color:#f6c48a;opacity:0;transition:opacity .7s}
+.rsp-sube.is-on{opacity:.95}
 .rsp-mandos{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
 .rsp-mando{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(243,237,228,.28);background:rgba(243,237,228,.08);font-size:14px;font-weight:500}
 .rsp-mando:hover{background:rgba(243,237,228,.16)}
 
 /* Capas: inicio, pausa y final */
-.rsp-capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:28px 26px;text-align:center;
+.rsp-capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:0;padding:28px 26px;text-align:center;overflow-y:auto;
   background:linear-gradient(180deg,rgba(20,16,14,.2),rgba(20,16,14,.5));backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);text-shadow:0 1px 16px rgba(15,12,10,.6)}
 .rsp-capa[hidden]{display:none}
 .rsp-titulo{margin:0;font:500 clamp(30px,7.6vw,46px)/1.08 'Newsreader',Georgia,serif;letter-spacing:-.012em;max-width:14em}
 .rsp-texto{margin:16px 0 0;max-width:30em;font-size:clamp(16px,4vw,18px);line-height:1.5;opacity:.9}
-.rsp-salud{margin:22px 0 0;max-width:32em;font-size:13.5px;line-height:1.45;opacity:.66}
+.rsp-salud{margin:20px 0 0;max-width:34em;font-size:13.5px;line-height:1.45;opacity:.7}
+/* Cinco o diez minutos */
+.rsp-dur{display:flex;gap:4px;margin-top:22px;padding:4px;border-radius:999px;background:rgba(20,16,14,.42);border:1px solid rgba(243,237,228,.22)}
+.rsp-dur .rsp-dur-b{min-height:40px;min-width:92px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:inherit;font-size:15.5px;font-weight:500;opacity:.8;transition:background .2s,opacity .2s}
+.rsp-dur .rsp-dur-b[aria-pressed="true"]{background:rgba(243,237,228,.94);color:#2a2420;font-weight:600;opacity:1;text-shadow:none}
+.rsp-inicio .rsp-boton{margin-top:16px}
+@media (max-height:620px){.rsp-capa{padding:18px 22px}.rsp-inicio .rsp-titulo{font-size:27px}.rsp-inicio .rsp-texto{margin-top:12px;font-size:15px;line-height:1.45}.rsp-dur{margin-top:16px}.rsp-inicio .rsp-salud{margin-top:14px;font-size:12.5px}}
 .rsp-boton{margin-top:26px;min-height:52px;padding:0 34px;border:0;border-radius:999px;background:var(--terra);color:#fff8ef;font-size:17px;font-weight:600;
   box-shadow:0 10px 26px rgba(176,106,68,.35);transition:background .2s,transform .2s}
 .rsp-boton:hover{background:#9c5b38}
@@ -56,6 +64,5 @@
 
 @media (min-width:700px){
   .rsp-arriba{top:8%}
-  .rsp-abajo{top:71%}
 }
-@media (prefers-reduced-motion:reduce){.rsp-foto{transform:none}.rsp-niveles span,.rsp-lienzo{transition:none}.rsp-boton{transition:none}}
+@media (prefers-reduced-motion:reduce){.rsp-foto{transform:none}.rsp-niveles span,.rsp-lienzo,.rsp-sube{transition:none}.rsp-boton{transition:none}}

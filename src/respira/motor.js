@@ -2,7 +2,7 @@
  *
  * Una onda avanza de derecha a izquierda y una luz la recorre: en las crestas se coge aire por la nariz,
  * en los valles se suelta por la nariz, un poco más despacio de lo que entró (módulo VII de NeoRejuvenation 3.0).
- * Nueve niveles; en cada uno la salida se alarga un poco. Unos cinco minutos en total.
+ * Nueve niveles; en cada uno la salida se alarga un poco. Cinco minutos, o diez con el doble de respiraciones por nivel.
  * El fondo (la foto del lago) lo pone la escena; aquí se pintan la onda, la luz y su reflejo en el agua.
  *
  * crearRespira(lienzo, { niveles, alFase, alNivel, alFin, alTick, reducido, ahora })
@@ -20,6 +20,11 @@ export const NIVELES = [
   { n: 8, entra: 6, sale: 8, veces: 3 },
   { n: 9, entra: 6, sale: 9, veces: 4 },
 ];
+
+/** Los niveles para una sesión de 5 o de 10 minutos: en la de 10, cada nivel dura el doble. */
+export function nivelesPara(minutos = 5) {
+  return minutos >= 10 ? NIVELES.map((n) => ({ ...n, veces: n.veces * 2 })) : NIVELES;
+}
 
 /** Las fases en orden, con su inicio y su duración en segundos. */
 export function planificar(niveles = NIVELES) {
@@ -58,7 +63,7 @@ export function alturaEn(plan, t) {
 }
 
 export function crearRespira(lienzo, op = {}) {
-  const plan = planificar(op.niveles || NIVELES);
+  let plan = planificar(op.niveles || NIVELES);
   const ahora = op.ahora || (() => performance.now() / 1000);
   const ctx = lienzo.getContext('2d');
   let w = 0, h = 0, dpr = 1, horizonte = 0.6;
@@ -72,6 +77,7 @@ export function crearRespira(lienzo, op = {}) {
     lienzo.width = Math.round(w * dpr); lienzo.height = Math.round(h * dpr);
     const hz = parseFloat(getComputedStyle(lienzo).getPropertyValue('--hz'));   // dónde cae el horizonte de la foto
     if (hz > 0) horizonte = hz / 100;
+    if (lienzo.parentElement) lienzo.parentElement.style.setProperty('--valle', geo().valle.toFixed(1) + 'px');   // para colocar el texto justo debajo de la onda
   }
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { medir(); pintar(); }) : null;
   if (ro) ro.observe(lienzo); medir();
@@ -114,25 +120,22 @@ export function crearRespira(lienzo, op = {}) {
     trazo(desde, t, 'rgba(243,237,228,0.95)', 2.6);
     trazo(t, hasta, 'rgba(243,237,228,0.32)', 1.6);
 
-    // Rótulos: en cada cresta cuánto entra, en cada valle cuánto sale; y el número de nivel donde empieza cada uno
-    ctx.font = `500 ${w > 700 ? 14 : 12.5}px 'Hanken Grotesk', system-ui, sans-serif`;
+    // En la onda, solo los segundos: arriba lo que dura la entrada, abajo lo que dura la salida.
+    // Y un anillo pequeño sobre la línea donde empieza cada nivel.
+    ctx.font = `500 ${w > 700 ? 15 : 13.5}px 'Hanken Grotesk', system-ui, sans-serif`;
     ctx.textAlign = 'center';
     for (const f of plan.fases) {
       const xf = X(f.t0 + f.dur);
-      if (xf < -40 || xf > w + 40) continue;
-      const pasado = f.t0 + f.dur <= t;
-      ctx.fillStyle = `rgba(243,237,228,${pasado ? 0.5 : 0.72})`;
-      if (f.tipo === 'entra') { ctx.textBaseline = 'bottom'; ctx.fillText(`entra ${f.dur}`, xf, g.cresta - 12); }
-      else { ctx.textBaseline = 'top'; ctx.fillText(`sale ${f.dur}`, xf, g.valle + 12); }
-      if (f.tipo === 'entra' && f.k === 1) {
-        const xn = X(f.t0), yn = g.valle + (w > 700 ? 44 : 40);
-        if (xn > -20 && xn < w + 20) {
-          ctx.strokeStyle = 'rgba(243,237,228,0.55)'; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.arc(xn, yn, 11, 0, 6.2832); ctx.stroke();
-          ctx.fillStyle = 'rgba(243,237,228,0.8)'; ctx.textBaseline = 'middle';
-          ctx.font = `600 ${w > 700 ? 12 : 11}px 'Hanken Grotesk', system-ui, sans-serif`;
-          ctx.fillText(String(f.nivel), xn, yn + 0.5);
-          ctx.font = `500 ${w > 700 ? 14 : 12.5}px 'Hanken Grotesk', system-ui, sans-serif`;
+      if (xf > -40 && xf < w + 40) {
+        ctx.fillStyle = `rgba(243,237,228,${f.t0 + f.dur <= t ? 0.45 : 0.72})`;
+        if (f.tipo === 'entra') { ctx.textBaseline = 'bottom'; ctx.fillText(String(f.dur), xf, g.cresta - 11); }
+        else { ctx.textBaseline = 'top'; ctx.fillText(String(f.dur), xf, g.valle + 11); }
+      }
+      if (f.tipo === 'entra' && f.k === 1 && f.t0 > t) {
+        const xn = X(f.t0);
+        if (xn > -10 && xn < w + 10) {
+          ctx.fillStyle = '#2a2420'; ctx.strokeStyle = 'rgba(246,196,138,0.85)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(xn, g.valle, 4.5, 0, 6.2832); ctx.fill(); ctx.stroke();
         }
       }
     }
@@ -173,8 +176,8 @@ export function crearRespira(lienzo, op = {}) {
   raf = requestAnimationFrame(bucle);
 
   return {
-    plan,
-    empezar(prepara = 0) { inicio = ahora() + prepara; pausaEn = null; acumuladoPausa = 0; faseAnterior = null; nivelAnterior = 0; terminado = false; },
+    get plan() { return plan; },
+    empezar(prepara = 0, niveles = null) { if (niveles) plan = planificar(niveles); inicio = ahora() + prepara; pausaEn = null; acumuladoPausa = 0; faseAnterior = null; nivelAnterior = 0; terminado = false; },
     pausar() { if (inicio !== null && pausaEn === null && !terminado) pausaEn = ahora(); },
     seguir() { if (pausaEn !== null) { acumuladoPausa += ahora() - pausaEn; pausaEn = null; } },
     parar() { inicio = null; pausaEn = null; terminado = false; faseAnterior = null; nivelAnterior = 0; },

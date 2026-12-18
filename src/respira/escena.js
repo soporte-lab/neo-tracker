@@ -1,24 +1,27 @@
 /* Respira · la escena del ejercicio (DOM + motor). La usan la app (/respira/) y la landing.
  *
- * montarRespira(contenedor, { fondo: {v, h}, textos, sonido, alTerminar, pieFin, reducido }) → { destruir, empezar }
+ * montarRespira(contenedor, { fondo: {v, h}, textos, minutos, sonido, alTerminar, pieFin, reducido }) → { destruir, empezar }
  *   pieFin(div, { otraVez }): para poner en la pantalla final lo de cada sitio (en la landing, el botón de alta).
  */
-import { crearRespira } from './motor.js';
+import { crearRespira, nivelesPara } from './motor.js';
 
 export const TEXTOS_ES = {
   reto: '¿Llegas al nivel 9?',
-  intro: 'Coge aire por la nariz cuando la luz sube y suéltalo por la nariz cuando baja. En cada nivel, la salida se alarga un poco. Son cinco minutos.',
-  salud: 'Si te mareas, respira normal un momento y sigue cuando pase. Si tienes un problema respiratorio o del corazón, consúltalo antes con tu médico.',
+  // El texto del ejercicio del módulo VII de NeoRejuvenation 3.0, con la luz en el lugar del círculo
+  intro: 'Este ejercicio dura cinco o diez minutos. Solo hay que sentarse cómodo, cerrar la boca y seguir la luz: cuando sube, se coge aire por la nariz; cuando baja, se suelta por la nariz, un poco más despacio de lo que entró. No hace falta llenar los pulmones ni contar nada; la luz lleva el ritmo.',
+  salud: 'Si en algún momento aparece mareo, se respira normal un momento y se sigue cuando pase. Quien tenga un problema respiratorio o del corazón debe consultarlo antes con su médico.',
+  duracion: 'Duración', min5: '5 min', min10: '10 min',
   empezar: 'Empezar',
   entra: 'Coge aire',
   sale: 'Suelta el aire',
   prepara: 'Suelta todo el aire',
   cierra: 'Respira a tu ritmo',
+  nivelN: (n) => `Nivel ${n}`,
   nivelDe: (n) => `Nivel ${n} de 9`,                      // para lectores de pantalla (a la vista, los puntos)
   pausa: 'Pausa', seguir: 'Seguir', enPausa: 'En pausa', salir: 'Salir',
   sonidoSi: 'Música: sí', sonidoNo: 'Música: no',
   finTitulo: 'Has llegado al nivel 9',
-  finTexto: 'Cinco minutos con el freno puesto. Hecho cada día a la misma hora, es como mejor funciona.',
+  finTexto: (min) => `${min >= 10 ? 'Diez' : 'Cinco'} minutos con el freno puesto. Hecho cada día a la misma hora, es como mejor funciona.`,
   otraVez: 'Otra vez',
 };
 
@@ -101,7 +104,8 @@ export function montarRespira(cont, op = {}) {
   const puntos = el('div', 'rsp-niveles'); puntos.setAttribute('role', 'img'); puntos.setAttribute('aria-label', T.nivelDe(0));
   for (let i = 0; i < 9; i++) puntos.append(el('span'));
   arriba.append(puntos);
-  let relojCierre = 0, cerrojo = null;
+  let relojCierre = 0, relojSube = 0, cerrojo = null;
+  let minutos = op.minutos >= 10 ? 10 : 5;
   function marcar(n) { [...puntos.children].forEach((p, i) => p.classList.toggle('is-on', i < n)); puntos.setAttribute('aria-label', T.nivelDe(n)); }
   // Que la pantalla del móvil no se apague durante los cinco minutos
   function despierta() { try { navigator.wakeLock && navigator.wakeLock.request('screen').then((c) => { cerrojo = c; }, () => {}); } catch (e) {} }
@@ -109,7 +113,8 @@ export function montarRespira(cont, op = {}) {
 
   const abajo = el('div', 'rsp-abajo');
   const fase = el('p', 'rsp-fase'); fase.setAttribute('aria-live', 'polite');
-  abajo.append(fase);                                      // a la vista, solo esto: «Coge aire» o «Suelta el aire»
+  const sube = el('p', 'rsp-sube'); sube.setAttribute('aria-hidden', 'true');   // «Nivel 4», solo un momento al subir
+  abajo.append(fase, sube);                                // a la vista, «Coge aire» o «Suelta el aire», justo debajo de la onda
 
   const mandos = el('div', 'rsp-mandos');
   const bPausa = el('button', 'rsp-mando', T.pausa); bPausa.type = 'button';
@@ -123,7 +128,15 @@ export function montarRespira(cont, op = {}) {
   const iTxt = el('p', 'rsp-texto', T.intro);
   const iSalud = el('p', 'rsp-salud', T.salud);
   const bEmpezar = el('button', 'rsp-boton', T.empezar); bEmpezar.type = 'button';
-  inicio.append(iTit, iTxt, bEmpezar, iSalud);
+  const iDur = el('div', 'rsp-dur'); iDur.setAttribute('role', 'group'); iDur.setAttribute('aria-label', T.duracion);
+  const bDur = [[5, T.min5], [10, T.min10]].map(([min, texto]) => {
+    const bt = el('button', 'rsp-dur-b', texto); bt.type = 'button'; bt.dataset.min = String(min);
+    bt.addEventListener('click', () => { minutos = min; pintaDur(); });
+    iDur.append(bt); return bt;
+  });
+  const pintaDur = () => bDur.forEach((bt) => bt.setAttribute('aria-pressed', String(+bt.dataset.min === minutos)));
+  pintaDur();
+  inicio.append(iTit, iTxt, iDur, bEmpezar, iSalud);
 
   // Pausa
   const pausa = el('div', 'rsp-capa rsp-pausa');
@@ -135,7 +148,8 @@ export function montarRespira(cont, op = {}) {
   const fin = el('div', 'rsp-capa rsp-fin');
   const bOtra = el('button', 'rsp-boton rsp-boton-2', T.otraVez); bOtra.type = 'button';
   const finPie = el('div', 'rsp-fin-pie');
-  fin.append(el('h2', 'rsp-titulo', T.finTitulo), el('p', 'rsp-texto', T.finTexto), finPie, bOtra);
+  const finTxt = el('p', 'rsp-texto', T.finTexto(minutos));
+  fin.append(el('h2', 'rsp-titulo', T.finTitulo), finTxt, finPie, bOtra);
   fin.hidden = true;
 
   raiz.append(cielo, lienzo, arriba, abajo, mandos, inicio, pausa, fin);
@@ -144,7 +158,11 @@ export function montarRespira(cont, op = {}) {
 
   const motor = crearRespira(lienzo, {
     reducido,
-    alNivel(n) { raiz.dataset.nivel = String(n); marcar(n); if (n > 1 && conSonido) sonido.nivel(); },
+    alNivel(n) {
+      raiz.dataset.nivel = String(n); marcar(n); if (n > 1 && conSonido) sonido.nivel();
+      sube.textContent = T.nivelN(n); sube.classList.add('is-on');
+      clearTimeout(relojSube); relojSube = setTimeout(() => sube.classList.remove('is-on'), 2500);
+    },
     alFase(f) {
       fase.textContent = f.tipo === 'entra' ? T.entra : T.sale;
       raiz.dataset.fase = f.tipo;
@@ -153,7 +171,7 @@ export function montarRespira(cont, op = {}) {
     },
     alTick(t, total) { raiz.style.setProperty('--noche', Math.max(0, Math.min(1, t / total)).toFixed(3)); },
     alFin(r) {                                             // un momento de calma antes de la pantalla final
-      sonido.callar(6); raiz.dataset.estado = 'cierre'; mandos.hidden = true; duerme();
+      sonido.callar(6); raiz.dataset.estado = 'cierre'; mandos.hidden = true; duerme(); sube.classList.remove('is-on');
       fase.textContent = T.cierra;
       op.alTerminar && op.alTerminar(r);
       relojCierre = setTimeout(() => {
@@ -167,9 +185,10 @@ export function montarRespira(cont, op = {}) {
     if (conSonido) sonido.entrar();
     inicio.hidden = true; fin.hidden = true; pausa.hidden = true; mandos.hidden = false;
     raiz.dataset.estado = 'activo'; raiz.style.setProperty('--noche', '0');
-    clearTimeout(relojCierre); marcar(0); despierta();
+    clearTimeout(relojCierre); clearTimeout(relojSube); sube.classList.remove('is-on'); marcar(0); despierta();
     fase.textContent = T.prepara;
-    motor.empezar(4);                                      // cuatro segundos para soltar el aire antes de la primera subida
+    finTxt.textContent = T.finTexto(minutos);
+    motor.empezar(4, nivelesPara(minutos));                // cuatro segundos para soltar el aire antes de la primera subida
     bPausa.focus({ preventScroll: true });
   }
   function pausar() { if (raiz.dataset.estado !== 'activo') return; motor.pausar(); sonido.callar(); duerme(); raiz.dataset.estado = 'pausa'; pausa.hidden = false; bSeguir.focus({ preventScroll: true }); }
@@ -190,6 +209,6 @@ export function montarRespira(cont, op = {}) {
 
   return {
     raiz, motor, empezar,
-    destruir() { motor.destruir(); sonido.cerrar(); duerme(); clearTimeout(relojCierre); document.removeEventListener('visibilitychange', alOcultar); raiz.remove(); },
+    destruir() { motor.destruir(); sonido.cerrar(); duerme(); clearTimeout(relojCierre); clearTimeout(relojSube); document.removeEventListener('visibilitychange', alOcultar); raiz.remove(); },
   };
 }

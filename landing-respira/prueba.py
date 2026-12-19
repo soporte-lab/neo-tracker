@@ -60,7 +60,7 @@ with sync_playwright() as p:
         raya: r.innerText.includes('—'), tema: ['#main-header', '#main-footer', '.main_title'].map(s => getComputedStyle(q(s)).display).join(),
         h2: getComputedStyle(q('.nrv-h2')).fontFamily.split(',')[0], cuerpo: getComputedStyle(r).fontFamily.split(',')[0], lang: document.documentElement.lang,
         tres0: q('a[href*="3-0-es"]') ? q('a[href*="3-0-es"]').href : '' } }""")
-    ok('titular, firma de Antonio encima y nada del tema de la web', d['h1'].replace('\xa0', ' ') == 'Baja el estrés en cinco minutos' and d['firma'] == 'Antonio Moll Autor de NeoRejuvenation' and d['tema'] == 'none,none,none' and d['lang'] == 'es', d)
+    ok('titular, firma de Antonio encima y nada del tema de la web', d['h1'].replace('\xa0', ' ') == 'Baja el estrés en 5 minutos' and d['firma'] == 'Antonio Moll Autor de NeoRejuvenation' and d['tema'] == 'none,none,none' and d['lang'] == 'es', d)
     ok('tipos de NeoRejuvenation 3.0 (Newsreader y Hanken Grotesk) y ninguna raya larga', 'Newsreader' in d['h2'] and 'Hanken' in d['cuerpo'] and not d['raya'], (d['h2'], d['cuerpo']))
     ok('todos los botones llevan al alta de Respira, marcados como venidos de la landing y con los parámetros de la campaña', len(d['ctas']) == 5 and all(u == 'https://neorejuvenation.app/respira/?desde=landing&utm_source=meta&utm_campaign=respira' for u in d['ctas']), d['ctas'])
     ok('«Ya tengo cuenta» lleva al login con vuelta a Respira; NR 3.0 enlaza a su landing', d['entrar'] == 'https://neorejuvenation.app/respira/?entrar=1' and d['tres0'] == 'https://neorejuvenation.com/3-0-es/', d)

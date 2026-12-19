@@ -66,8 +66,10 @@
   .rsp-arriba{top:8%}
 }
 @media (prefers-reduced-motion:reduce){.rsp-foto{transform:none}.rsp-niveles span,.rsp-lienzo,.rsp-sube{transition:none}.rsp-boton{transition:none}}
-/* Dentro de la landing: la página ya dice qué es; aquí, solo elegir duración y empezar */
-.rsp--landing .rsp-inicio .rsp-texto{display:none}   /* el reto («¿Llegas al nivel 9?») sí se ve: el titular de la landing ya no lo dice */
+/* Dentro de la landing: la página ya dice qué es; aquí, solo el reto («¿Llegas al nivel 9?») y empezar.
+   Sin elegir duración: la prueba es la de cinco minutos (la de diez queda para la app). */
+.rsp--landing .rsp-inicio .rsp-texto,.rsp--landing .rsp-inicio .rsp-dur{display:none}
+.rsp--landing .rsp-inicio .rsp-boton{margin-top:24px}
 .rsp--landing .rsp-fin .rsp-texto{display:none}
 .rsl-txt{margin:14px 0 0;max-width:24em;font-size:16px;line-height:1.5;opacity:.92}
 .rsp .rsl-cta{margin-top:18px}

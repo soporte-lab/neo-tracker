@@ -74,7 +74,7 @@ with sync_playwright() as p:
     pg, ctx, errs, idas = abrir(b, 390, 844, '?utm_source=meta', reloj=True)
     f = pg.frame_locator('#nrv-ejercicio'); fr = pg.frames[1]
     ini = fr.evaluate("() => { const q = s => document.querySelector(s), v = e => !!e && e.getClientRects().length > 0; return { titulo: v(q('.rsp-inicio .rsp-titulo')), texto: v(q('.rsp-inicio .rsp-texto')), dur: v(q('.rsp-dur')), salud: v(q('.rsp-salud')), volver: !!q('.rsa-volver') } }")
-    ok('dentro de la landing: el reto del nivel 9, duración, «Empezar» y el aviso de salud', ini == {'titulo': True, 'texto': False, 'dur': True, 'salud': True, 'volver': False}, ini)
+    ok('dentro de la landing: el reto del nivel 9, «Empezar» y el aviso de salud, sin elegir duración', ini == {'titulo': True, 'texto': False, 'dur': False, 'salud': True, 'volver': False}, ini)
     f.get_by_role('button', name='Empezar').click(); pg.clock.run_for(100)
     pg.clock.fast_forward(20000); pg.clock.run_for(100)
     ok('el ejercicio arranca dentro de la página', fr.evaluate("document.querySelector('.rsp').dataset.estado") == 'activo' and fr.evaluate("document.querySelectorAll('.rsp-niveles .is-on').length") >= 1)

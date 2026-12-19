@@ -60,7 +60,7 @@ with sync_playwright() as p:
         raya: r.innerText.includes('—'), tema: ['#main-header', '#main-footer', '.main_title'].map(s => getComputedStyle(q(s)).display).join(),
         h2: getComputedStyle(q('.nrv-h2')).fontFamily.split(',')[0], cuerpo: getComputedStyle(r).fontFamily.split(',')[0], lang: document.documentElement.lang,
         tres0: q('a[href*="3-0-es"]') ? q('a[href*="3-0-es"]').href : '' } }""")
-    ok('titular, firma de Antonio encima y nada del tema de la web', d['h1'].replace('\xa0', ' ') == '¿Llegas al nivel 9?' and d['firma'] == 'Antonio Moll Autor de NeoRejuvenation' and d['tema'] == 'none,none,none' and d['lang'] == 'es', d)
+    ok('titular, firma de Antonio encima y nada del tema de la web', d['h1'].replace('\xa0', ' ') == 'Baja el estrés en cinco minutos' and d['firma'] == 'Antonio Moll Autor de NeoRejuvenation' and d['tema'] == 'none,none,none' and d['lang'] == 'es', d)
     ok('tipos de NeoRejuvenation 3.0 (Newsreader y Hanken Grotesk) y ninguna raya larga', 'Newsreader' in d['h2'] and 'Hanken' in d['cuerpo'] and not d['raya'], (d['h2'], d['cuerpo']))
     ok('todos los botones llevan al alta de Respira, marcados como venidos de la landing y con los parámetros de la campaña', len(d['ctas']) == 5 and all(u == 'https://neorejuvenation.app/respira/?desde=landing&utm_source=meta&utm_campaign=respira' for u in d['ctas']), d['ctas'])
     ok('«Ya tengo cuenta» lleva al login con vuelta a Respira; NR 3.0 enlaza a su landing', d['entrar'] == 'https://neorejuvenation.app/respira/?entrar=1' and d['tres0'] == 'https://neorejuvenation.com/3-0-es/', d)
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     pg, ctx, errs, idas = abrir(b, 390, 844, '?utm_source=meta', reloj=True)
     f = pg.frame_locator('#nrv-ejercicio'); fr = pg.frames[1]
     ini = fr.evaluate("() => { const q = s => document.querySelector(s), v = e => !!e && e.getClientRects().length > 0; return { titulo: v(q('.rsp-inicio .rsp-titulo')), texto: v(q('.rsp-inicio .rsp-texto')), dur: v(q('.rsp-dur')), salud: v(q('.rsp-salud')), volver: !!q('.rsa-volver') } }")
-    ok('dentro de la landing: solo duración, «Empezar» y el aviso de salud', ini == {'titulo': False, 'texto': False, 'dur': True, 'salud': True, 'volver': False}, ini)
+    ok('dentro de la landing: el reto del nivel 9, duración, «Empezar» y el aviso de salud', ini == {'titulo': True, 'texto': False, 'dur': True, 'salud': True, 'volver': False}, ini)
     f.get_by_role('button', name='Empezar').click(); pg.clock.run_for(100)
     pg.clock.fast_forward(20000); pg.clock.run_for(100)
     ok('el ejercicio arranca dentro de la página', fr.evaluate("document.querySelector('.rsp').dataset.estado") == 'activo' and fr.evaluate("document.querySelectorAll('.rsp-niveles .is-on').length") >= 1)
